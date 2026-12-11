@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Bygger sajten Fabians simuleringar till mappen _site.
+
+Varje mapp i repots rot som har en index.html blir en simulering.
+Startsidan skapas från varje simulerings <title>, <meta name="description">,
+<meta name="arskurs"> och <meta name="amne">. En valfri bild.png (eller
+bild.jpg/bild.webp) i mappen visas på kortet.
+
+Körs av GitHub Actions vid varje push till main. Lokalt:
+    python3 scripts/bygg_sajt.py && python3 -m http.server -d _site
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+import shutil
+import sys
+from datetime import datetime, timezone
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROT = Path(__file__).resolve().parent.parent
+UT = ROT / "_site"
+HOPPA_OVER = {"scripts", "_site", "mall", "node_modules"}
+BILDER = ("bild.png", "bild.jpg", "bild.webp")
+
+# Ord som aldrig får finnas i en publicerad fil (repot är publikt).
+# Klasskoder som Sh7e/Sh9c och "elev:"-listor stoppar bygget.
+FORBJUDET = [
+    (re.compile(r"\bSh[789][a-z]\b"), "klasskod (t.ex. Sh7e)"),
+    (re.compile(r"\b1[123][A-E]\b"), "klasskod (t.ex. 12E)"),
+]
+
+
+class Meta(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.title = ""
+        self.meta: dict[str, str] = {}
+        self._i_title = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "title":
+            self._i_title = True
+        elif tag == "meta" and a.get("name") and a.get("content") is not None:
+            self.meta[a["name"].lower()] = a["content"].strip()
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._i_title = False
+
+    def handle_data(self, data):
+        if self._i_title:
+            self.title += data
+
+
+def las_simulering(mapp: Path) -> dict:
+    text = (mapp / "index.html").read_text(encoding="utf-8")
+    for monster, vad in FORBJUDET:
+        traff = monster.search(text)
+        if traff:
+            sys.exit(f"STOPP: {mapp.name}/index.html innehåller {vad}: '{traff.group(0)}'. "
+                     "Repot är publikt och får inte innehålla något om elever.")
+    p = Meta()
+    p.feed(text)
+    bild = next((b for b in BILDER if (mapp / b).exists()), None)
+    return {
+        "slug": mapp.name,
+        "titel": p.title.strip() or mapp.name.replace("-", " ").capitalize(),
+        "beskrivning": p.meta.get("description", ""),
+        "arskurs": p.meta.get("arskurs", ""),
+        "amne": p.meta.get("amne", "Kemi"),
+        "bild": bild,
+    }
+
+
+def hitta_simuleringar() -> list[dict]:
+    sims = []
+    for mapp in sorted(ROT.iterdir()):
+        if (not mapp.is_dir() or mapp.name.startswith((".", "_"))
+                or mapp.name in HOPPA_OVER or not (mapp / "index.html").exists()):
+            continue
+        sims.append(las_simulering(mapp))
+
+    def nyckel(s):
+        ak = re.findall(r"\d", s["arskurs"])
+        return (int(ak[0]) if ak else 99, s["titel"].lower())
+
+    return sorted(sims, key=nyckel)
+
+
+def kort(s: dict) -> str:
+    e = html.escape
+    ak = f'<span class="chip">Åk {e(s["arskurs"])}</span>' if s["arskurs"] else ""
+    amne = f'<span class="chip amne">{e(s["amne"])}</span>' if s["amne"] else ""
+    bild = (f'<img src="{e(s["slug"])}/{e(s["bild"])}" alt="" loading="lazy">'
+            if s["bild"] else f'<div class="ph" aria-hidden="true">{e(s["titel"][:1])}</div>')
+    return f"""
+    <a class="kort" href="{e(s["slug"])}/" data-sim>
+      {bild}
+      <div class="txt">
+        <div class="chips">{ak}{amne}</div>
+        <h2>{e(s["titel"])}</h2>
+        <p>{e(s["beskrivning"])}</p>
+      </div>
+    </a>"""
+
+
+def startsida(sims: list[dict]) -> str:
+    korten = "".join(kort(s) for s in sims) or '<p class="tom">Inga simuleringar ännu.</p>'
+    uppdaterad = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
+    return f"""<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabians simuleringar</title>
+<meta name="description" content="Interaktiva simuleringar i kemi och biologi för högstadiet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+:root{{color-scheme:light;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}}
+*{{box-sizing:border-box}}
+html{{font-size:clamp(15px,.45vw + 10px,20px)}}
+body{{margin:0;background:#fff;color:var(--ink);font:1rem/1.4 var(--font)}}
+header{{padding:1.1rem max(18px,4vw) .8rem;border-bottom:3px solid var(--accent)}}
+h1{{margin:0;font-size:clamp(1.6rem,1.6vw + 1rem,2.5rem);line-height:1.05;color:var(--accent);letter-spacing:-.015em}}
+header p{{margin:.3rem 0 0;color:var(--muted)}}
+main{{padding:1.2rem max(18px,4vw) 2rem}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1rem}}
+.kort{{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:.9rem;overflow:hidden;color:inherit;text-decoration:none;background:#fff;transition:border-color .15s,transform .15s}}
+.kort:hover{{border-color:var(--accent);transform:translateY(-2px)}}
+.kort:focus-visible{{outline:3px solid #e0a100;outline-offset:2px}}
+.kort img,.ph{{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--soft);border-bottom:1.5px solid var(--line)}}
+.ph{{display:grid;place-items:center;font-size:3rem;font-weight:700;color:var(--accent)}}
+.txt{{padding:.7rem .9rem .9rem}}
+.chips{{display:flex;gap:.35rem;flex-wrap:wrap}}
+.chip{{font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:999px;background:var(--accent);color:#fff}}
+.chip.amne{{background:var(--soft);color:var(--accent)}}
+h2{{margin:.45rem 0 .25rem;font-size:1.2rem;line-height:1.15;color:var(--accent)}}
+.txt p{{margin:0;color:var(--muted);font-size:.92rem}}
+footer{{padding:0 max(18px,4vw) 1.5rem;color:var(--muted);font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fabians simuleringar</h1>
+  <p>Interaktiva simuleringar i kemi och biologi för högstadiet. Klicka på en simulering för att öppna den.</p>
+</header>
+<main>
+  <div class="grid">{korten}
+  </div>
+</main>
+<footer>Uppdaterad {uppdaterad}.</footer>
+<script>
+// Inbäddad (t.ex. i Google Sites): öppna simuleringen i en ny flik så att den får hela skärmen.
+if (window.self !== window.top) {{
+  document.querySelectorAll("a[data-sim]").forEach(a => {{ a.target = "_blank"; a.rel = "noopener"; }});
+}}
+</script>
+</body>
+</html>
+"""
+
+
+def main() -> None:
+    sims = hitta_simuleringar()
+    if UT.exists():
+        shutil.rmtree(UT)
+    UT.mkdir()
+    for s in sims:
+        shutil.copytree(ROT / s["slug"], UT / s["slug"])
+    (UT / "index.html").write_text(startsida(sims), encoding="utf-8")
+    (UT / "simuleringar.json").write_text(
+        json.dumps(sims, ensure_ascii=False, indent=2), encoding="utf-8")
+    (UT / ".nojekyll").write_text("")
+    print(f"Byggde {len(sims)} simulering(ar) till {UT}:")
+    for s in sims:
+        print(f"  {s['slug']}/  {s['titel']}  (åk {s['arskurs'] or '?'})")
+
+
+if __name__ == "__main__":
+    main()
