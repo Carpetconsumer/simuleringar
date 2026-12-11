@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektrokemi – metaller, joner och elektroner</title>
+<meta name="description" content="Lägg metaller i jonlösningar, bygg ett galvaniskt element, skydda järn mot rost och gör elektrolys – och se hur atomer, joner och elektroner rör sig.">
+<meta name="arskurs" content="9">
+<meta name="amne" content="Kemi">
+<meta name="claude:search" content="Interaktiv simulering i partikelmodellen av elektrokemi för årskurs 9. Fyra delar: metallbit i jonlösning med spänningsserien, galvaniskt element med saltbrygga, lampa och voltmeter, korrosionsskydd med offeranod och skyddande lager, samt elektrolys. Metallatomer, joner och orange elektroner rör sig. Ser ut som en levande sida ur ett kemihäfte och är gjord för att visas på projektor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+/* VOICE  vardagligt klassrumsverktyg: lugnt, tydligt, läsbart från sista bänkraden
+   IDEA   föreläsningens bilder får liv: metallatomer i en stav, joner i vattnet, orange elektroner i metall och ledning
+   PICTURE en metallbit, två bägare med saltbrygga, ett järnstycke i saltvatten, en elektrolys med strömkälla
+   COLOUR vitt papper, bläck #10232d, rubrikblå #0f4761; orange = elektroner, blå = minuspol, röd = pluspol
+   TYPE   Andika (gjord för läsning, tydliga l, I och 0) 700 för rubrik, siffror och knappar, 400 för text
+   LAYOUT en skärm: rubrikrad med fyra delar, figur, knappar, räknare och en förklarande rad; staplas under 900 px */
+:root{color-scheme:light;--bg:#fff;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--el:#e67e22;--minus:#2e86c1;--plus:#d64541;--hl:#ffd23f;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{font-size:clamp(15px,.55vw + 9px,21px);height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.35 var(--font);overflow-x:clip}
+button{font:inherit;color:inherit}
+sub,sup{font-size:.7em;line-height:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .9rem;padding:.5rem max(16px,1.2vw);border-bottom:3px solid var(--accent)}
+h1{margin:0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:.3rem;margin-right:auto}
+.tab{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .65rem 0 .35rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.87rem;cursor:pointer;white-space:nowrap}
+.tab i{font-style:normal;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.82rem}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected=true] i{background:#fff}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.seg{display:inline-flex;min-height:44px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:0 .5rem;font-weight:700;font-size:.85rem;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-checked=true]{background:var(--accent);color:#fff}
+.tb{min-height:44px;padding:0 .7rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.85rem;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb:hover,.tab:hover,.seg:hover,.sub:hover,.cnt:hover,.mc:not(:disabled):hover,.serie button:not(:disabled):hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+main{flex:1 0 auto;display:flex;flex-direction:column}
+.lab{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lab.one{grid-template-columns:minmax(0,1fr)}
+.panel{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto auto;gap:.5rem;padding:.6rem max(16px,1.2vw) .7rem;min-height:0}
+.panel+.panel{border-left:2px solid var(--line)}
+.panel>:not(.fig){align-self:start}
+.subs{display:flex;flex-wrap:wrap;gap:.4rem}
+.sub{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.28rem .8rem .28rem .6rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.1}
+.sub b{display:block;font-size:1rem}
+.sub small{display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+.sub i{flex:none;width:.72rem;height:.72rem;border-radius:50%;background:var(--c,#7f8a92);box-shadow:0 0 0 1.5px var(--ink)}
+.sub[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sub[aria-checked=true] small{color:#d2e3ec}
+.sub[aria-checked=true] i{box-shadow:0 0 0 2px #fff}
+.sub.kort{padding:.28rem .55rem}
+.subs.sex{display:block;container-type:inline-size}
+.sexin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+@container (min-width:636px){.sexin{display:flex;flex-wrap:nowrap}}
+/* spänningsserien som väljare */
+.serie{position:relative;display:grid;grid-template-columns:auto repeat(13,minmax(0,1fr));grid-template-rows:auto .95rem auto auto;gap:0 3px;align-items:stretch}
+.serie .rl{font-size:.74rem;font-weight:700;color:var(--muted);align-self:center;padding-right:.4rem;white-space:nowrap;line-height:1.05}
+.serie button{position:relative;min-height:37px;padding:0 1px;border:1.5px solid var(--line);border-radius:.45rem;background:#fff;font-weight:700;font-size:.86rem;cursor:pointer;line-height:1;white-space:nowrap}
+.serie button.h{background:#e9edf0}
+.serie button[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.serie button:disabled{color:#a9b6bd;background:#f5f8f9;border-style:dashed;cursor:not-allowed}
+.serie .ax{grid-column:2/-1;display:flex;justify-content:space-between;margin-top:.15rem;font-size:.72rem;font-weight:700;color:var(--muted)}
+.serie .gap{grid-column:1/-1}
+.serie svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.par{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1.2rem}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem}
+.grp .rl{font-size:.8rem;font-weight:700;color:var(--muted);margin-right:.2rem}
+.mc{min-width:2.55rem;min-height:42px;padding:0 .45rem;border:1.5px solid var(--line);border-radius:.5rem;background:#fff;font-weight:700;font-size:.92rem;cursor:pointer}
+.mc[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.fig{position:relative;min-height:0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:.7rem;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;font-size:1.02rem;cursor:pointer;white-space:nowrap}
+.btn svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.alt{background:#fff;color:var(--accent)}
+.btn.rst{background:#fff;color:var(--muted);border-color:var(--line);margin-left:auto}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.15)}
+.btn.rst:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+.leg{display:flex;flex-wrap:wrap;gap:.4rem}
+.cnt{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.2rem .7rem .2rem .4rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.05}
+.cnt img{display:block;flex:none}
+.cnt b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cnt small{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
+.cnt[aria-pressed=true]{border-color:#d99a00;background:#fff4cf;box-shadow:inset 0 0 0 2px var(--hl)}
+.cap{margin:0;font-size:1rem;min-height:2.7em}
+.cap b{color:var(--accent)}
+.cap .mi{color:var(--minus)}
+.cap .pl{color:var(--plus)}
+.cap .eq{white-space:nowrap;font-weight:700}
+dialog{width:min(42rem,calc(100% - 32px));border:0;border-radius:1rem;padding:1.3rem 1.5rem;color:var(--ink);background:#fff;box-shadow:0 24px 60px -20px rgba(16,35,45,.55)}
+dialog::backdrop{background:rgba(16,35,45,.45)}
+dialog h2{margin:0 0 .6rem;font-size:1.45rem;line-height:1.1;color:var(--accent)}
+dialog ul{margin:0;padding-left:1.1rem;display:grid;gap:.45rem}
+dialog .keys{margin:.9rem 0 0;font-size:.86rem;color:var(--muted)}
+dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (min-width:900px){.lab:not(.one){grid-template-rows:auto minmax(200px,1fr) auto auto auto}.lab:not(.one)>.panel{grid-row:1/span 5;grid-template-rows:subgrid}}
+@media (min-width:900px) and (min-height:600px){body{height:100%}main{flex:1 1 0;min-height:0}.lab{flex:1 1 0;min-height:0}}
+@media (min-width:900px) and (max-height:599px){.fig{aspect-ratio:640/420}.wide .fig{aspect-ratio:960/480}}
+@media (max-width:899px){.lab{flex:0 0 auto;grid-template-columns:minmax(0,1fr)}.panel+.panel{border-left:0;border-top:3px solid var(--line)}.fig{aspect-ratio:640/420}.wide .fig{aspect-ratio:960/480}.cap{min-height:0}.serie{overflow-x:auto}}
+@media (min-width:900px) and (max-width:1340px){h1{font-size:1.5rem}.top{gap:.4rem .7rem}.tab{font-size:.8rem;padding:0 .55rem 0 .3rem;gap:.3rem}.tab i{width:1.35rem;height:1.35rem;font-size:.75rem}.tools{gap:.25rem}.seg button{padding:0 .42rem;font-size:.8rem}.tb{padding:0 .55rem;font-size:.8rem}}
+@media (max-width:560px){.btn{padding:0 .8rem}.btn.rst span{display:none}}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Elektrokemi</h1>
+  <nav class="tabs" role="tablist" aria-label="Delar">
+    <button type="button" class="tab" role="tab" id="t1" aria-controls="v1" data-v="1"><i>1</i>Metall i lösning</button>
+    <button type="button" class="tab" role="tab" id="t2" aria-controls="v2" data-v="2"><i>2</i>Galvaniskt element</button>
+    <button type="button" class="tab" role="tab" id="t3" aria-controls="v3" data-v="3"><i>3</i>Korrosionsskydd</button>
+    <button type="button" class="tab" role="tab" id="t4" aria-controls="v4" data-v="4"><i>4</i>Elektrolys</button>
+  </nav>
+  <div class="tools">
+    <div class="seg" role="radiogroup" aria-label="Fart" id="fart">
+      <button type="button" role="radio" data-f="0.3">Sakta</button><button type="button" role="radio" data-f="1">Normal</button><button type="button" role="radio" data-f="3">Snabbt</button>
+    </div>
+    <button type="button" class="tb" id="bPause" aria-pressed="false">Paus</button>
+    <button type="button" class="tb" id="bFull">Helskärm</button>
+    <button type="button" class="tb" id="bInfo">Om modellen</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1 Metall i lösning -->
+  <section class="lab vy" id="v1" role="tabpanel" aria-labelledby="t1">
+    <div class="panel" id="m1" aria-label="Metallbit A">
+      <div class="serie"></div>
+      <div class="fig"><canvas role="img" aria-label="Metallbit A"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn ner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>Sänk ner</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+    <div class="panel" id="m2" aria-label="Metallbit B">
+      <div class="serie"></div>
+      <div class="fig"><canvas role="img" aria-label="Metallbit B"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn ner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg><span>Sänk ner</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 2 Galvaniskt element -->
+  <section class="lab one vy" id="v2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="panel wide" id="g1" aria-label="Galvaniskt element">
+      <div class="par"></div>
+      <div class="fig"><canvas role="img" aria-label="Galvaniskt element"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn alt bryt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h5l9-6M17 15h4"/><circle cx="8" cy="15" r="1.6"/><circle cx="17" cy="15" r="1.6"/></svg><span>Bryt ledningen</span></button>
+        <button type="button" class="btn alt brygga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v12"/></svg><span>Ta bort saltbryggan</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 3 Korrosionsskydd -->
+  <section class="lab vy" id="v3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="panel" id="k1" aria-label="Järnbit A">
+      <div class="subs" role="radiogroup" aria-label="Skydd för järnet A"></div>
+      <div class="fig"><canvas role="img" aria-label="Järnbit A"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offeranod</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+    <div class="panel" id="k2" aria-label="Järnbit B">
+      <div class="subs" role="radiogroup" aria-label="Skydd för järnet B"></div>
+      <div class="fig"><canvas role="img" aria-label="Järnbit B"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offeranod</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 4 Elektrolys -->
+  <section class="lab one vy" id="v4" role="tabpanel" aria-labelledby="t4" hidden>
+    <div class="panel wide" id="e1" aria-label="Elektrolys">
+      <div class="subs" role="radiogroup" aria-label="Lösning och elektroder"></div>
+      <div class="fig"><canvas role="img" aria-label="Elektrolys"></canvas></div>
+      <div class="acts">
+        <button type="button" class="btn strom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg><span>Slå på strömmen</span></button>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="leg"></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="info" aria-labelledby="infoT">
+  <h2 id="infoT">Om modellen</h2>
+  <ul>
+    <li><b>Atomer, joner och elektroner.</b> Metallatomerna sitter tätt packade i metallen. Jonerna har laddning och rör sig fritt i vattnet. Elektronerna är de små orange prickarna.</li>
+    <li><b>Elektroner går bara i metall och ledningar</b>, aldrig genom vattnet. I vattnet och i saltbryggan är det jonerna som rör sig.</li>
+    <li><b>Spänningsserien.</b> Joner av en ädlare metall tar elektroner från en oädlare metall. Ju längre ifrån varandra metallerna står, desto högre spänning.</li>
+    <li><b>Spänningarna</b> i elementet är teoretiska värden. I labbet blir de oftast lägre.</li>
+    <li><b>Rost.</b> Syret i vattnet tar elektroner från metallen. Då bildas hydroxidjoner, som tillsammans med järnjonerna blir rost. Här visas rosten som bruna korn. Åren i korrosionsskyddet är ungefärliga.</li>
+    <li><b>Elektrolys.</b> Strömkällan tvingar fram en reaktion som inte sker av sig själv.</li>
+    <li><b>Förenklingar.</b> Det finns mycket färre partiklar än i verkligheten, och allt går fortare. Vattenmolekylerna visas inte. Aluminium har i verkligheten ett skyddande oxidskikt och reagerar ofta långsamt. Litium och natrium reagerar med vattnet och finns därför inte som metallbit.</li>
+  </ul>
+  <p class="keys">Tangenter: 1–4 byter del, P paus, S byter fart. Klicka på en räknare för att markera de partiklarna.</p>
+  <div class="row"><button type="button" class="btn" id="bClose">Stäng</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+// ===== a-bas.js
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const FONT = '"Andika","Segoe UI",system-ui,-apple-system,sans-serif';
+const INK = '#10232d', MUTED = '#566b75', VATTEN = '#e4f1fb', BLA = '#0f4761';
+const ELF = '#e67e22', MIF = '#2e86c1', PLF = '#d64541';
+const D = 22, DY = 19.05, RA = 10.8, RJ = 13.2, RE = 5.4;   // gitteravstånd, atomradie, jonradie, elektronradie
+
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const komma = (v, d = 1) => v.toFixed(d).replace('.', ',');
+const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
+let spare = null;
+const gauss = () => {
+  if (spare !== null) { const g = spare; spare = null; return g; }
+  let u = 0; while (!u) u = Math.random();
+  const v = Math.random(), m = Math.sqrt(-2 * Math.log(u));
+  spare = m * Math.sin(2 * Math.PI * v);
+  return m * Math.cos(2 * Math.PI * v);
+};
+const ui = { fart: 1, paused: false, vy: 1 };
+
+// ---------- formler: Cu^2+ → Cu²⁺, SO4^2- → SO₄²⁻ (laddningen ritas med tydliga streck)
+const PF = {};
+function parseF(s) {
+  if (PF[s]) return PF[s];
+  let t = s, ch = '';
+  const k = t.indexOf('^');
+  if (k >= 0) { ch = t.slice(k + 1); t = t.slice(0, k); }
+  const parts = []; let cur = '', sub = false;
+  for (const c of t) {
+    const d = c >= '0' && c <= '9';
+    if (cur && d !== sub) { parts.push([cur, sub]); cur = ''; }
+    sub = d; cur += c;
+  }
+  if (cur) parts.push([cur, sub]);
+  return (PF[s] = { parts, sign: ch ? ch.slice(-1) : '', num: ch ? ch.slice(0, -1) : '' });
+}
+function fW(c, s, size) {
+  const f = parseF(s); let w = 0;
+  for (const [t, sub] of f.parts) { c.font = `700 ${sub ? size * 0.68 : size}px ${FONT}`; w += c.measureText(t).width; }
+  if (f.sign) {
+    if (f.num) { c.font = `700 ${size * 0.62}px ${FONT}`; w += c.measureText(f.num).width + size * 0.04; }
+    w += size * 0.56;
+  }
+  return w;
+}
+function drawF(c, s, x, y, size, col, left) {
+  const f = parseF(s), w = fW(c, s, size), base = y + size * 0.35;
+  let cx = left ? x : x - w / 2;
+  c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  for (const [t, sub] of f.parts) {
+    c.font = `700 ${sub ? size * 0.68 : size}px ${FONT}`;
+    c.fillText(t, cx, sub ? base + size * 0.2 : base);
+    cx += c.measureText(t).width;
+  }
+  if (f.sign) {
+    if (f.num) {
+      c.font = `700 ${size * 0.62}px ${FONT}`; cx += size * 0.04;
+      c.fillText(f.num, cx, base - size * 0.43); cx += c.measureText(f.num).width;
+    }
+    const L = size * 0.17, sx = cx + size * 0.08 + L, sy = base - size * 0.66;
+    c.strokeStyle = col; c.lineWidth = Math.max(1.1, size * 0.12); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(sx - L, sy); c.lineTo(sx + L, sy);
+    if (f.sign === '+') { c.moveTo(sx, sy - L); c.lineTo(sx, sy + L); }
+    c.stroke();
+  }
+  return w;
+}
+const fHTML = s => { const f = parseF(s); return f.parts.map(([t, sub]) => (sub ? `<sub>${t}</sub>` : t)).join('') + (f.sign ? `<sup>${f.num}${f.sign === '+' ? '+' : '−'}</sup>` : ''); };
+// reaktionsformler: "Cu^2+ + 2 e^- → Cu" – tal före en formel är koefficienter
+const eqTok = s => s.split(' ').filter(Boolean).map(t => (/^\d+$/.test(t) ? { k: 'n', t } : t === '+' || t === '→' ? { k: 'op', t } : { k: 'f', t }));
+function eqW(c, s, size) {
+  let w = 0;
+  for (const o of eqTok(s)) {
+    if (o.k === 'f') w += fW(c, o.t, size);
+    else { c.font = `700 ${size}px ${FONT}`; w += c.measureText(o.t).width + (o.k === 'op' ? size * 0.7 : size * 0.18); }
+  }
+  return w;
+}
+function drawEq(c, s, x, y, size, col, align = 'c') {
+  const w = eqW(c, s, size);
+  let cx = align === 'l' ? x : align === 'r' ? x - w : x - w / 2;
+  for (const o of eqTok(s)) {
+    if (o.k === 'f') { cx += drawF(c, o.t, cx, y, size, col, true); continue; }
+    c.font = `700 ${size}px ${FONT}`; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    if (o.k === 'op') { cx += size * 0.35; c.fillText(o.t, cx, y + size * 0.35); cx += c.measureText(o.t).width + size * 0.35; }
+    else { c.fillText(o.t, cx, y + size * 0.35); cx += c.measureText(o.t).width + size * 0.18; }
+  }
+  return w;
+}
+const eqHTML = s => `<span class="eq">${eqTok(s).map(o => (o.k === 'f' ? fHTML(o.t) : o.k === 'n' ? o.t + '&#8239;' : ` ${o.t} `)).join('')}</span>`;
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join(''); };
+
+// ---------- metallerna i spänningsserien (normalpotential i volt, laddning på jonen)
+const MET = {
+  Li: { namn: 'litium', E: -3.04, n: 1, atom: '#d6dbdf', ion: '#ffffff', an: 'Cl', lsg: 'litiumklorid', ej: 'reagerar med vattnet' },
+  Na: { namn: 'natrium', E: -2.71, n: 1, atom: '#d0d6db', ion: '#b9a3e3', an: 'Cl', lsg: 'natriumklorid', ej: 'reagerar med vattnet' },
+  Mg: { namn: 'magnesium', E: -2.37, n: 2, atom: '#cbd0d4', ion: '#ffffff', an: 'SO4', lsg: 'magnesiumsulfat' },
+  Al: { namn: 'aluminium', E: -1.66, n: 3, atom: '#c1c9d0', ion: '#ffffff', an: 'SO4', lsg: 'aluminiumsulfat' },
+  Zn: { namn: 'zink', E: -0.76, n: 2, atom: '#a7b1b8', ion: '#f4f7f9', an: 'SO4', lsg: 'zinksulfat' },
+  Fe: { namn: 'järn', E: -0.44, n: 2, atom: '#7f8a92', aink: '#fff', ion: '#b7d7ae', an: 'SO4', lsg: 'järnsulfat', tint: '#d3ead0' },
+  Ni: { namn: 'nickel', E: -0.25, n: 2, atom: '#b3b19c', ion: '#8fd3c0', an: 'SO4', lsg: 'nickelsulfat', tint: '#bde8da' },
+  Pb: { namn: 'bly', E: -0.13, n: 2, atom: '#6c7480', aink: '#fff', ion: '#ffffff', an: 'NO3', lsg: 'blynitrat' },
+  H: { namn: 'väte', E: 0, n: 1, ion: '#ffffff', an: 'Cl', lsg: 'saltsyra', ej: 'väte är ingen metall' },
+  Cu: { namn: 'koppar', E: 0.34, n: 2, atom: '#b87333', aink: '#fff', ion: '#2e86c1', iink: '#fff', an: 'SO4', lsg: 'kopparsulfat', tint: '#a6cbef' },
+  Ag: { namn: 'silver', E: 0.80, n: 1, atom: '#dde2e6', ion: '#ffffff', an: 'NO3', lsg: 'silvernitrat' },
+  Pt: { namn: 'platina', E: 1.18, n: 2, atom: '#b8bdc3', ion: '#f6e3a6', an: 'Cl', lsg: 'platinaklorid', tint: '#f3e5b5' },
+  Au: { namn: 'guld', E: 1.50, n: 3, atom: '#e3b23c', ion: '#ffe680', an: 'Cl', lsg: 'guldklorid', tint: '#f9e9a2' },
+};
+const SERIE = ['Li', 'Na', 'Mg', 'Al', 'Zn', 'Fe', 'Ni', 'Pb', 'H', 'Cu', 'Ag', 'Pt', 'Au'];
+const ANJ = { SO4: 2, NO3: 1, Cl: 1, Br: 1, OH: 1 };
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const ko = n => (n === 1 ? '' : n + ' ');
+function totalEq(M, X) {   // M (metall) + X-joner → M-joner + X (eller vätgas)
+  const nM = MET[M].n, nX = MET[X].n, e = (nM * nX) / gcd(nM, nX);
+  let a = e / nM, b = e / nX;
+  const ion = k => `${k}^${MET[k].n === 1 ? '' : MET[k].n}+`;
+  if (X === 'H') { const h = b / 2; if (h !== Math.floor(h)) { a *= 2; b *= 2; } return `${ko(a)}${M} + ${ko(b)}${ion('H')} → ${ko(a)}${ion(M)} + ${ko(b / 2)}H2`; }
+  return `${ko(a)}${M} + ${ko(b)}${ion(X)} → ${ko(a)}${ion(M)} + ${ko(b)}${X}`;
+}
+const halvOx = M => `${M} → ${M}^${MET[M].n === 1 ? '' : MET[M].n}+ + ${ko(MET[M].n)}e^-`;
+const halvRed = X => `${X}^${MET[X].n === 1 ? '' : MET[X].n}+ + ${ko(MET[X].n)}e^- → ${X}`;
+
+// ---------- partiklarna
+const SP = {};
+for (const k in MET) {
+  const m = MET[k];
+  if (m.atom) SP[k] = { typ: 'atom', txt: k, fyll: m.atom, ink: m.aink || INK, en: m.namn + 'atom', fl: m.namn + 'atomer' };
+  SP[k + 'j'] = { typ: 'jon', txt: `${k}^${m.n === 1 ? '' : m.n}+`, fyll: m.ion, ink: m.iink || INK, rf: m.n === 1 ? 0.95 : 1, en: m.namn + 'jon', fl: m.namn + 'joner' };
+}
+Object.assign(SP, {
+  C: { typ: 'atom', txt: 'C', fyll: '#454d55', ink: '#fff', en: 'kolatom', fl: 'kolatomer' },
+  Kj: { typ: 'jon', txt: 'K^+', fyll: '#d8c6ee', ink: INK, rf: 0.95, en: 'kaliumjon', fl: 'kaliumjoner' },
+  SO4: { typ: 'jon', txt: 'SO4^2-', fyll: '#f3e3b5', ink: INK, rf: 1.22, en: 'sulfatjon', fl: 'sulfatjoner' },
+  NO3: { typ: 'jon', txt: 'NO3^-', fyll: '#f5d3c6', ink: INK, rf: 1.14, en: 'nitratjon', fl: 'nitratjoner' },
+  Cl: { typ: 'jon', txt: 'Cl^-', fyll: '#3fae4a', ink: '#ffffff', rf: 1.04, en: 'kloridjon', fl: 'kloridjoner' },
+  Br: { typ: 'jon', txt: 'Br^-', fyll: '#d9925a', ink: INK, rf: 1.06, en: 'bromidjon', fl: 'bromidjoner' },
+  OH: { typ: 'jon', txt: 'OH^-', fyll: '#f08a84', ink: INK, rf: 1.12, en: 'hydroxidjon', fl: 'hydroxidjoner' },
+  H2: { typ: 'mol', txt: 'H2', fyll: '#f4f6f7', ink: INK, en: 'vätgasmolekyl', fl: 'vätgasmolekyler' },
+  Cl2: { typ: 'mol', txt: 'Cl2', fyll: '#cfe68a', ink: INK, en: 'klormolekyl', fl: 'klormolekyler' },
+  Br2: { typ: 'mol', txt: 'Br2', fyll: '#9c4a1d', ink: '#ffffff', en: 'brommolekyl', fl: 'brommolekyler' },
+  O2: { typ: 'mol', txt: 'O2', fyll: '#d6e8f8', ink: INK, en: 'syremolekyl', fl: 'syremolekyler' },
+  Hat: { typ: 'liten', txt: 'H', fyll: '#ffffff', ink: INK, r: 8, en: 'väteatom', fl: 'väteatomer' },
+  Clat: { typ: 'liten', txt: 'Cl', fyll: '#cfe68a', ink: INK, r: 9.6, en: 'kloratom', fl: 'kloratomer' },
+  Brat: { typ: 'liten', txt: 'Br', fyll: '#9c4a1d', ink: '#ffffff', r: 9.6, en: 'bromatom', fl: 'bromatomer' },
+  e: { typ: 'e', r: RE, en: 'elektron', fl: 'elektroner' },
+  rost: { typ: 'klump', fyll: '#9a4a1c', kant: '#5c2a0b', r: 9, en: 'rostkorn', fl: 'rostkorn' },
+  vit: { typ: 'klump', fyll: '#f6f6f1', kant: '#76808a', r: 9, en: 'vitt korn', fl: 'vita korn' },
+});
+
+function measure() {
+  const c = document.createElement('canvas').getContext('2d');
+  for (const k in SP) {
+    const s = SP[k];
+    if (s.typ === 'atom') { s.r = RA; s.fs = Math.min(RA * 1.02, (RA * 1.62) / (fW(c, s.txt, 100) / 100)); }
+    else if (s.typ === 'jon') { s.r = RJ * s.rf; s.fs = Math.min(s.r * 0.98, (s.r * 1.6) / (fW(c, s.txt, 100) / 100)); }
+    else if (s.typ === 'liten') s.fs = Math.min(s.r * 1.05, (s.r * 1.6) / (fW(c, s.txt, 100) / 100));
+    else if (s.typ === 'mol') { s.h = 20; s.fs = 12; s.w = Math.max(s.h * 1.7, fW(c, s.txt, s.fs) + s.h * 0.9); s.r = (s.w + s.h) / 4; }
+    if (s.typ !== 'mol') s.w = s.h = 2 * s.r;
+  }
+}
+function boll(c, x, y, r, fyll, kant, lw) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fyll; c.fill(); c.lineWidth = lw; c.strokeStyle = kant; c.stroke(); }
+function ritaPartikel(c, k) {
+  const s = SP[k];
+  if (s.typ === 'atom') { boll(c, 0, 0, s.r, s.fyll, INK, 1.3); drawF(c, s.txt, 0, 0, s.fs, s.ink); return; }
+  if (s.typ === 'jon') { boll(c, 0, 0, s.r, s.fyll, INK, 1.8); drawF(c, s.txt, 0, 0, s.fs, s.ink); return; }
+  if (s.typ === 'liten') { boll(c, 0, 0, s.r, s.fyll, INK, 1.4); drawF(c, s.txt, 0, 0, s.fs, s.ink); return; }
+  if (s.typ === 'e') {
+    boll(c, 0, 0, s.r, ELF, '#93480b', 1.1);
+    c.strokeStyle = '#fff'; c.lineWidth = 1.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-2.4, 0); c.lineTo(2.4, 0); c.stroke(); return;
+  }
+  if (s.typ === 'klump') {
+    for (const [x, y, r] of [[-3.6, 2.4, 5.6], [3.2, -3.2, 5.4], [3.8, 3.8, 4.8], [-2, -3.4, 4.2]]) boll(c, x, y, r, s.fyll, s.kant, 1.2);
+    for (const [x, y, r] of [[-3.6, 2.4, 4.4], [3.2, -3.2, 4.2], [3.8, 3.8, 3.6], [-2, -3.4, 3]]) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = s.fyll; c.fill(); }
+    return;
+  }
+  rr(c, -s.w / 2, -s.h / 2, s.w, s.h, s.h / 2);
+  c.fillStyle = s.fyll; c.fill(); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke();
+  drawF(c, s.txt, 0, 0, s.fs, s.ink);
+}
+function sprite(k, scale) {
+  const s = SP[k], pad = 3, w = s.w + pad * 2, h = s.h + pad * 2;
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.ceil(w * scale)); cv.height = Math.max(1, Math.ceil(h * scale));
+  const c = cv.getContext('2d');
+  c.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); c.translate(w / 2, h / 2);
+  ritaPartikel(c, k);
+  return { cv, w, h };
+}
+const ICON = {};
+function bygg() { measure(); for (const k in SP) ICON[k] = sprite(k, 3).cv.toDataURL(); }
+
+// ---------- en polylinje (ledningar, elektronernas vägar)
+function poly(pts) {
+  const seg = []; let len = 0;
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); len += l; }
+  return { pts, seg, len };
+}
+function polyPos(P, s) {
+  if (P.pts.length === 1) return P.pts[0];
+  for (let i = 0; i < P.seg.length; i++) {
+    if (s <= P.seg[i] || i === P.seg.length - 1) {
+      const t = P.seg[i] ? clamp(s / P.seg[i], 0, 1) : 1, a = P.pts[i], b = P.pts[i + 1];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    }
+    s -= P.seg[i];
+  }
+  return P.pts[P.pts.length - 1];
+}
+
+// ---------- en metallbit: atomer i ett tätpackat gitter (varannan rad förskjuten)
+class Bit {
+  constructor({ cols, rows, cx, top, pad = 2, padB = 2 }) {
+    this.cx = cx; this.pad = pad; this.cols = cols + 2 * pad; this.rows = rows + padB; this.n = this.cols * this.rows;
+    this.s = new Array(this.n).fill(null);
+    this.born = new Float64Array(this.n).fill(-9); this.glod = new Float64Array(this.n).fill(-9);
+    this.res = new Uint8Array(this.n);
+    this.x0 = cx - ((this.cols - 1) * D) / 2 - D / 4; this.y0 = top; this.dx = 0; this.dy = 0;
+    this.ys = -1e9; this.yb = 1e9; this.xl = -1e9; this.xr = 1e9;
+    this.NB = new Int32Array(this.n * 6);
+    for (let k = 0; k < this.n; k++) {
+      const j = (k / this.cols) | 0, i = k - j * this.cols;
+      const L = j & 1 ? [[-1, 0], [1, 0], [0, -1], [1, -1], [0, 1], [1, 1]] : [[-1, 0], [1, 0], [-1, -1], [0, -1], [-1, 1], [0, 1]];
+      for (let q = 0; q < 6; q++) this.NB[k * 6 + q] = this.at(i + L[q][0], j + L[q][1]);
+    }
+  }
+  at(i, j) { return i < 0 || j < 0 || i >= this.cols || j >= this.rows ? -1 : j * this.cols + i; }
+  kar(i, j) { return this.at(i + this.pad, j); }
+  px(k) { const j = (k / this.cols) | 0; return this.x0 + this.dx + (k - j * this.cols) * D + (j & 1 ? D / 2 : 0); }
+  py(k) { return this.y0 + this.dy + ((k / this.cols) | 0) * DY; }
+  vat(k) { const x = this.px(k), y = this.py(k); return y > this.ys + 4 && y < this.yb && x > this.xl && x < this.xr; }
+  nf(k) { let f = 0; for (let q = 0; q < 6; q++) { const m = this.NB[k * 6 + q]; if (m >= 0 && this.s[m]) f++; } return f; }
+  exponerad(k) {
+    if (!this.s[k] || !this.vat(k)) return false;
+    for (let q = 0; q < 6; q++) { const m = this.NB[k * 6 + q]; if (m < 0 || (!this.s[m] && this.vat(m))) return true; }
+    return false;
+  }
+  lista(f) { const r = []; for (let k = 0; k < this.n; k++) if (f(k)) r.push(k); return r; }
+  antal(sp) { let c = 0; for (let k = 0; k < this.n; k++) if (this.s[k] === sp) c++; return c; }
+  slat(lst) {   // slumpa en ytatom, helst en som sticker ut, så att metallen löses jämnt i stället för att få hål
+    let sum = 0; const w = lst.map(k => { const v = (6 - this.nf(k)) ** 2; sum += v; return v; });
+    let r = Math.random() * sum; for (let i = 0; i < lst.length; i++) { r -= w[i]; if (r <= 0) return lst[i]; }
+    return lst[lst.length - 1];
+  }
+  narmast(lst, x, y) { let b = -1, bd = Infinity; for (const k of lst) { const d = (this.px(k) - x) ** 2 + (this.py(k) - y) ** 2; if (d < bd) { bd = d; b = k; } } return b; }
+  utat(k) {
+    let nx = 0, ny = 0;
+    for (let q = 0; q < 6; q++) { const m = this.NB[k * 6 + q]; if (m >= 0 && this.s[m]) { nx -= this.px(m) - this.px(k); ny -= this.py(m) - this.py(k); } }
+    const d = Math.hypot(nx, ny); return d < 1e-6 ? [0, 1] : [nx / d, ny / d];
+  }
+  plats(x, y) {   // där en jon fastnar: en tom plats i vattnet bredvid metallen, nära (x, y)
+    let b = -1, bd = Infinity;
+    for (let k = 0; k < this.n; k++) {
+      if (this.s[k] || this.res[k] || !this.vat(k)) continue;
+      const f = this.nf(k); if (!f) continue;
+      const d = (this.px(k) - x) ** 2 + (this.py(k) - y) ** 2 - f * 70;
+      if (d < bd) { bd = d; b = k; }
+    }
+    return b;
+  }
+  krock(p, rp) {   // knuffa ut en partikel ur metallen; ger första atomen den rörde vid
+    const jy = Math.round((p.y - this.y0 - this.dy) / DY);
+    if (jy < -2 || jy > this.rows + 1) return -1;
+    let hit = -1;
+    for (let j = jy - 2; j <= jy + 2; j++) {
+      if (j < 0 || j >= this.rows) continue;
+      const ix = Math.round((p.x - this.x0 - this.dx - (j & 1 ? D / 2 : 0)) / D);
+      for (let i = ix - 2; i <= ix + 2; i++) {
+        if (i < 0 || i >= this.cols) continue;
+        const k = j * this.cols + i;
+        if (!this.s[k]) continue;
+        const dx = p.x - this.px(k), dy = p.y - this.py(k), md = rp + RA, d2 = dx * dx + dy * dy;
+        if (d2 >= md * md) continue;
+        const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d;
+        p.x += nx * (md - d); p.y += ny * (md - d);
+        const vn = p.vx * nx + p.vy * ny;
+        if (vn < 0) { p.vx -= 1.6 * vn * nx; p.vy -= 1.6 * vn * ny; }
+        if (hit < 0) hit = k;
+      }
+    }
+    return hit;
+  }
+  overlap(x, y, r) { for (let k = 0; k < this.n; k++) if (this.s[k] && (this.px(k) - x) ** 2 + (this.py(k) - y) ** 2 < (r + RA) ** 2) return true; return false; }
+}
+
+// ---------- en ledning full av elektroner: alla flyttar sig samtidigt, som ett band
+class Ledning {
+  constructor(pts, gap = 26) { this.gap0 = gap; this.off = 0; this.satt(pts); }
+  satt(pts) { this.P = poly(pts); this.n = Math.max(1, Math.round(this.P.len / this.gap0)); this.gap = this.P.len / this.n; this.off = Math.min(this.off, this.gap * 0.98); }
+  flytta(d, kan, byt) {   // kan(): finns det en elektron att ta in och plats att lämna en? byt(): gör det
+    let m = 0;
+    while (d > 1e-9) {
+      const rest = this.gap - this.off;
+      if (d < rest) { this.off += d; return m + d; }
+      if (!kan()) { const st = Math.max(0, rest - 0.6); this.off += st; return m + st; }
+      this.off = 0; d -= rest; m += rest; byt();
+    }
+    return m;
+  }
+  pos(i) { return polyPos(this.P, this.off + i * this.gap); }
+}
+
+// ---------- grunden för en figur: canvas, partiklar, elektroner som flyger, effekter, räknare
+class Scen {
+  constructor(el, W, H) {
+    this.el = el; this.box = $('.fig', el); this.cv = $('canvas', el); this.c = this.cv.getContext('2d');
+    this.W = W; this.H = H; this.sc = 0; this.ox = 0; this.oy = 0; this.dpr = 1; this.spr = {};
+    this.hl = new Set(); this.ariaT = 0; this._cap = null; this.SIG = 40; this.legB = {};
+    this.tom();
+    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.box);
+  }
+  tom() { this.t = 0; this.ps = []; this.fx = []; this.fl = []; this.later = []; this.tok = []; this.eN = 0; }
+  resize() {
+    const r = this.box.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    const sc = Math.min(w / this.W, h / this.H);
+    this.ox = (w - this.W * sc) / 2; this.oy = (h - this.H * sc) / 2;
+    if (Math.abs(sc * dpr - this.sc * this.dpr) > 0.001) this.spr = {};
+    this.sc = sc; this.dpr = dpr;
+    if (this.efterResize) this.efterResize();
+  }
+  nyaSprites() { this.spr = {}; }
+  sprite(k) { return this.spr[k] || (this.spr[k] = sprite(k, Math.max(0.2, this.sc * this.dpr))); }
+  blit(k, x, y, sc = 1, al = 1) {
+    if (al <= 0.01) return;
+    const S = this.sprite(k), c = this.c;
+    if (al < 1 || sc !== 1) {
+      c.save(); c.globalAlpha = Math.min(1, al); c.translate(x, y); if (sc !== 1) c.scale(sc, sc);
+      c.drawImage(S.cv, -S.w / 2, -S.h / 2, S.w, S.h); c.restore();
+    } else c.drawImage(S.cv, x - S.w / 2, y - S.h / 2, S.w, S.h);
+  }
+  ritaP(p, al = 1) { const k = p.born > -1 ? ease((this.t - p.born) / 0.3) : 1; this.blit(p.sp, p.x, p.y, 0.55 + 0.45 * k, al * (0.25 + 0.75 * k)); }
+  efter(d, fn) { this.later.push({ at: this.t + d, fn }); }
+  ny(sp, x, y, pool, fade = true) {
+    return { sp, x, y, vx: gauss() * 18, vy: gauss() * 18, pool, st: 'liq', born: fade ? this.t : -9, busy: false, dead: false, cd: 0, fast: -1 };
+  }
+  flyg(pts, v, slut, data) { const f = { P: poly(pts), s: 0, v, slut, data }; this.fl.push(f); return f; }
+  blixt(x, y, lugn) { this.fx.push({ k: 'f', x, y, t0: this.t, dur: lugn ? 0.45 : 0.6, lugn }); }
+  spoke(sp, x, y) { this.fx.push({ k: 'g', sp, x, y, t0: this.t, dur: 0.35 }); }
+  krusning(x, y) { this.fx.push({ k: 'r', x, y, t0: this.t, dur: 0.8 }); }
+  // placera n partiklar slumpvis i en bassäng, utan att hamna i metallen eller för nära varandra
+  strö(sp, n, P, undvik) {
+    for (let i = 0; i < n; i++) {
+      const r = SP[sp].r; let x = 0, y = 0;
+      for (let f = 0; f < 60; f++) {
+        x = rnd(P.L + r + 2, P.R - r - 2); y = rnd(P.T + r + 4, P.B - r - 2);
+        if (undvik && undvik(x, y, r)) continue;
+        if (P.bits.some(b => b.overlap(x, y, r + 3))) continue;
+        if (P.hinder && P.hinder.some(h => x > h.x0 - r && x < h.x1 + r && y > h.y0 - r && y < h.y1 + r)) continue;
+        if (this.ps.some(q => q.pool === P && (q.x - x) ** 2 + (q.y - y) ** 2 < (r + SP[q.sp].r + 4) ** 2)) continue;
+        break;
+      }
+      this.ps.push(this.ny(sp, x, y, P, false));
+    }
+  }
+  // ett tidssteg för partiklarna: värmerörelse, knuffar, väggar och metallen
+  rorelse(dt) {
+    const sq = Math.sqrt(dt), SIG = this.SIG;
+    for (const p of this.ps) {
+      if (p.dead || p.busy || p.fast >= 0) continue;
+      if (p.st === 'bubbla') { p.vy += (-75 - p.vy) * Math.min(1, dt * 3); p.vx += -p.vx * dt * 2 + 25 * sq * gauss(); }
+      else if (p.st === 'sjunk') { p.vy += (26 - p.vy) * Math.min(1, dt * 2); p.vx += -p.vx * dt * 2 + 8 * sq * gauss(); }
+      else {
+        p.vx += -p.vx * dt + SIG * sq * gauss(); p.vy += -p.vy * dt + SIG * sq * gauss();
+        if (p.ax) { p.vx += p.ax * dt; p.vy += p.ay * dt; }
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (this.flode && p.st === 'liq') { const f = this.flode(p.x, p.y, p.pool); p.x += f[0] * dt; p.y += f[1] * dt; }
+    }
+    const L = this.ps.filter(p => !p.dead && p.pool && p.st !== 'ror');
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i], rp = SP[p.sp].r, pf = p.busy || p.fast >= 0;
+      for (let j = i + 1; j < L.length; j++) {
+        const q = L[j];
+        if (q.pool !== p.pool) continue;
+        const qf = q.busy || q.fast >= 0;
+        if (pf && qf) continue;
+        const md = rp + SP[q.sp].r, dx = q.x - p.x, dy = q.y - p.y;
+        if (dx > md || dx < -md || dy > md || dy < -md) continue;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= md * md) continue;
+        const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, o = md - d;
+        const wp = pf ? 0 : qf ? 1 : 0.5, wq = 1 - wp;
+        p.x -= nx * o * wp; p.y -= ny * o * wp; q.x += nx * o * wq; q.y += ny * o * wq;
+        const rv = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (rv < 0) { if (!pf) { p.vx += rv * nx * (qf ? 2 : 1); p.vy += rv * ny * (qf ? 2 : 1); } if (!qf) { q.vx -= rv * nx * (pf ? 2 : 1); q.vy -= rv * ny * (pf ? 2 : 1); } }
+      }
+    }
+    for (const p of L) {
+      if (p.dead || p.busy || p.fast >= 0) continue;
+      const P = p.pool, s = SP[p.sp], r = s.r;
+      for (const b of P.bits) {
+        const k = b.krock(p, s.typ === 'mol' ? s.h / 2 + 2 : r);
+        if (k >= 0 && p.st === 'bubbla') { const c = b.cx + b.dx; p.vx += (p.x > c + 1 ? 1 : p.x < c - 1 ? -1 : p.vx >= 0 ? 1 : -1) * 40; }   // bubblan glider ut under staven
+        if (k >= 0 && this.kontakt) this.kontakt(p, b, k);
+        if (p.dead || p.busy || p.fast >= 0) break;
+      }
+      if (P.hinder) for (const h of P.hinder) hinderKrock(p, r, h);
+      const ex = s.typ === 'mol' ? s.w / 2 : r, ey = s.typ === 'mol' ? s.h / 2 : r;
+      if (p.x < P.L + ex) { p.x = P.L + ex; p.vx = Math.abs(p.vx); } else if (p.x > P.R - ex) { p.x = P.R - ex; p.vx = -Math.abs(p.vx); }
+      if (p.y < P.T + ey) { p.y = P.T + ey; p.vy = Math.abs(p.vy) * 0.5; } else if (p.y > P.B - ey) { p.y = P.B - ey; p.vy = p.st === 'sjunk' ? 0 : -Math.abs(p.vy); }
+    }
+  }
+  stegFlyg(dt) {
+    for (let i = this.fl.length - 1; i >= 0; i--) {
+      const f = this.fl[i]; f.s += f.v * dt;
+      if (f.s >= f.P.len) { this.fl.splice(i, 1); if (f.slut) f.slut(f); }
+    }
+  }
+  stegTid(dt) {
+    this.t += dt;
+    for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.t) this.later.splice(i, 1)[0].fn();
+    for (let i = this.fx.length - 1; i >= 0; i--) if (this.t - this.fx[i].t0 >= this.fx[i].dur) this.fx.splice(i, 1);
+  }
+  stada() { if (this.ps.some(p => p.dead)) this.ps = this.ps.filter(p => !p.dead); }
+
+  // ---- rita
+  borja() {
+    const c = this.c, d = this.dpr, s = this.sc;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+    if (!s || this.cv.width < 4) return false;
+    c.setTransform(s * d, 0, 0, s * d, this.ox * d, this.oy * d);
+    return true;
+  }
+  glans(x, y, r) { const c = this.c; c.beginPath(); c.arc(x, y, r + 7, 0, Math.PI * 2); c.fill(); }
+  hlFarg() { return `rgba(255,200,30,${0.55 + 0.15 * Math.sin(performance.now() / 240)})`; }
+  ritaBit(b) {
+    const c = this.c, t = this.t;
+    if (this.hl.size) {
+      c.fillStyle = this.hlFarg();
+      for (let k = 0; k < b.n; k++) if (b.s[k] && this.hl.has(b.s[k])) this.glans(b.px(k), b.py(k), RA - 2);
+    }
+    for (let k = 0; k < b.n; k++) {
+      if (!b.s[k]) continue;
+      const e = ease((t - b.born[k]) / 0.35);
+      this.blit(b.s[k], b.px(k), b.py(k), 0.6 + 0.4 * e, 0.3 + 0.7 * e);
+    }
+    for (let k = 0; k < b.n; k++) {
+      const g = t - b.glod[k];
+      if (g >= 0 && g < 0.45 && b.s[k]) {
+        c.strokeStyle = `rgba(230,126,34,${0.95 - g * 1.6})`; c.lineWidth = 3;
+        c.beginPath(); c.arc(b.px(k), b.py(k), RA + 2 + 6 * g, 0, Math.PI * 2); c.stroke();
+      }
+    }
+  }
+  ritaPartiklar(filter) {
+    const c = this.c;
+    if (this.hl.size) {
+      c.fillStyle = this.hlFarg();
+      for (const p of this.ps) {
+        if (p.dead || !this.hl.has(p.hk || p.sp) || (filter && !filter(p))) continue;
+        const s = SP[p.sp];
+        if (s.typ === 'mol') { rr(c, p.x - s.w / 2 - 7, p.y - s.h / 2 - 7, s.w + 14, s.h + 14, s.h / 2 + 7); c.fill(); }
+        else this.glans(p.x, p.y, s.r);
+      }
+    }
+    for (const p of this.ps) if (!p.dead && (!filter || filter(p))) this.ritaP(p, p.al == null ? 1 : p.al);
+  }
+  ritaFlyg() {
+    const hl = this.hl.has('e');
+    for (const f of this.fl) {
+      const [x, y] = polyPos(f.P, f.s);
+      if (hl) { this.c.fillStyle = this.hlFarg(); this.glans(x, y, RE - 2); }
+      this.blit('e', x, y);
+    }
+  }
+  ritaE(x, y) { if (this.hl.has('e')) { this.c.fillStyle = this.hlFarg(); this.glans(x, y, RE - 2); } this.blit('e', x, y); }
+  ritaFx() {
+    const c = this.c, t = this.t;
+    for (const f of this.fx) {
+      const e = (t - f.t0) / f.dur;
+      if (f.k === 'g') this.blit(f.sp, f.x, f.y, 1 + 0.35 * e, 1 - e);
+      else if (f.k === 'f') {
+        c.strokeStyle = f.lugn ? `rgba(80,140,200,${0.7 * (1 - e)})` : `rgba(255,165,0,${0.95 * (1 - e)})`;
+        c.lineWidth = 1 + 3 * (1 - e);
+        c.beginPath(); c.arc(f.x, f.y, 8 + 26 * ease(e), 0, Math.PI * 2); c.stroke();
+      } else if (f.k === 'r') {
+        c.strokeStyle = `rgba(47,99,201,${0.55 * (1 - e)})`; c.lineWidth = 1.6;
+        c.beginPath(); c.ellipse(f.x, f.y, 4 + 26 * e, 1.5 + 5 * e, 0, 0, Math.PI * 2); c.stroke();
+      }
+    }
+  }
+  bagare(x0, x1, rim, yb) {
+    const c = this.c;
+    c.strokeStyle = INK; c.lineWidth = 4.5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0 - 13, rim - 8); c.lineTo(x0, rim + 5); c.lineTo(x0, yb - 10);
+    c.quadraticCurveTo(x0, yb, x0 + 10, yb); c.lineTo(x1 - 10, yb); c.quadraticCurveTo(x1, yb, x1, yb - 10);
+    c.lineTo(x1, rim + 5); c.lineTo(x1 + 13, rim - 8); c.stroke();
+  }
+  vatska(x0, x1, ys, yb, farg) {
+    const c = this.c;
+    c.fillStyle = farg; c.fillRect(x0, ys, x1 - x0, yb - ys);
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0 + 12, ys + 14); c.lineTo(x0 + 12, yb - 22); c.stroke();
+  }
+  yta(x0, x1, ys) { const c = this.c; c.strokeStyle = 'rgba(47,99,201,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, ys); c.lineTo(x1, ys); c.stroke(); }
+  text(t, x, y, size, col, align = 'left', vikt = 700) {
+    const c = this.c; c.font = `${vikt} ${size}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y);
+    return c.measureText(t).width;
+  }
+  bricka(x, y, txt, fyll) {   // runt märke: bokstav eller tecken
+    const c = this.c; c.beginPath(); c.arc(x, y, 17, 0, Math.PI * 2); c.fillStyle = fyll; c.fill();
+    this.text(txt, x, y + 1, 21, '#fff', 'center');
+  }
+  pol(x, y, minus) {   // minuspol / pluspol med tecken
+    const c = this.c, col = minus ? MIF : PLF;
+    c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fillStyle = col; c.fill();
+    c.strokeStyle = '#fff'; c.lineWidth = 3.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y); if (!minus) { c.moveTo(x, y - 6); c.lineTo(x, y + 6); } c.stroke();
+  }
+
+  // ---- räknare och bildtext
+  legend(items) {
+    const key = items.map(i => i.id + i.fl).join('|');
+    if (this.legFor === key) { this.leg = items; return; }
+    this.legFor = key; this.leg = items;
+    const el = $('.leg', this.el); el.innerHTML = ''; this.legB = {};
+    for (const it of items) {
+      const s = SP[it.ik || it.id], b = document.createElement('button');
+      b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', String(this.hl.has(it.id))); b.title = 'Markera i figuren';
+      b.innerHTML = `<img alt="" width="${Math.round((s.w + 6) * 1.15)}" height="${Math.round((s.h + 6) * 1.15)}" style="height:${((s.h + 6) * 0.066).toFixed(2)}rem;width:auto"><span><b>0</b><small></small></span>`;
+      $('img', b).src = ICON[it.ik || it.id] || '';
+      b.addEventListener('click', () => { if (this.hl.has(it.id)) this.hl.delete(it.id); else this.hl.add(it.id); b.setAttribute('aria-pressed', String(this.hl.has(it.id))); });
+      el.append(b); this.legB[it.id] = b;
+    }
+  }
+  uiLeg() {
+    if (!this.leg) return;
+    for (const it of this.leg) {
+      const b = this.legB[it.id]; if (!b) continue;
+      const n = it.n(), txt = n === 1 ? it.en : it.fl;
+      if (b._n !== n || b._t !== txt) { b._n = n; b._t = txt; $('b', b).textContent = n; $('small', b).textContent = txt; }
+    }
+  }
+  rensaHl() { this.hl.clear(); for (const k in this.legB) this.legB[k].setAttribute('aria-pressed', 'false'); }
+  cap(html) { if (this._cap !== html) { this._cap = html; $('.cap', this.el).innerHTML = html; } }
+  aria(txt) { if (performance.now() - this.ariaT > 800) { this.ariaT = performance.now(); this.cv.setAttribute('aria-label', txt); } }
+}
+function hinderKrock(p, r, h) {   // rektangulärt hinder, t.ex. saltbryggans ben
+  if (p.x < h.x0 - r || p.x > h.x1 + r || p.y < h.y0 - r || p.y > h.y1 + r) return;
+  const dl = p.x - (h.x0 - r), dr = h.x1 + r - p.x, du = p.y - (h.y0 - r), dd = h.y1 + r - p.y, m = Math.min(dl, dr, du, dd);
+  if (m === dl) { p.x = h.x0 - r; p.vx = -Math.abs(p.vx); } else if (m === dr) { p.x = h.x1 + r; p.vx = Math.abs(p.vx); }
+  else if (m === du) { p.y = h.y0 - r; p.vy = -Math.abs(p.vy); } else { p.y = h.y1 + r; p.vy = Math.abs(p.vy); }
+}
+function poolFarg(ps, P, bas, extra) {   // vätskans färg av de färgade jonerna (kopparjoner blå osv.)
+  let w = 0, r = 0, g = 0, b = 0;
+  for (const p of ps) {
+    if (p.dead || p.pool !== P) continue;
+    const m = p.sp.endsWith('j') && MET[p.sp.slice(0, -1)];
+    const t = m && m.tint; if (!t) continue;
+    const [a1, a2, a3] = hex(t); r += a1; g += a2; b += a3; w++;
+  }
+  if (extra) for (const [t, n] of extra) { const [a1, a2, a3] = hex(t); r += a1 * n; g += a2 * n; b += a3 * n; w += n; }
+  if (!w) return bas;
+  const snitt = '#' + [r, g, b].map(v => Math.round(v / w).toString(16).padStart(2, '0')).join('');
+  return mix(bas, snitt, Math.min(1, w / 9) * 0.95);
+}
+
+// ===== b-metall.js
+// ---------- 1 Metall i lösning: en metallbit i en lösning med joner av en annan metall
+class MetallScen extends Scen {
+  constructor(el, bok, M, X) {
+    super(el, 640, 420);
+    this.SIG = 66;
+    this.bok = bok; this.cx = 400;
+    this.x0 = 36; this.x1 = 604; this.rim = 132; this.ys = 160; this.yb = 410;
+    this.P = { L: this.x0 + 4, R: this.x1 - 4, T: this.ys, B: this.yb - 4, bits: [] };
+    this.farg = VATTEN; this.lamnar = new Set();
+    this.byggVal();
+    $('.ner', el).addEventListener('click', () => (this.lage === 'uppe' ? this.sank() : this.lyft()));
+    $('.rst', el).addEventListener('click', () => this.reset());
+    this.reset(M, X);
+  }
+  flode(x, y, P) {   // långsam omblandning i vätskan (två virvlar som sakta byter styrka)
+    const u = (x - P.L) / (P.R - P.L), v = (y - P.T) / (P.B - P.T), A = 26 * Math.sin(this.t * 0.21 + 0.6);
+    return [A * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * v) * 0.55, -A * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * v)];
+  }
+  get kanReagera() { return this.M !== this.X && MET[this.M].E < MET[this.X].E; }
+
+  byggVal() {
+    const s = this.serie = $('.serie', this.el);
+    const knapp = (k, rad) => {
+      const m = MET[k], dis = rad === 'm' && !!m.ej;
+      const tit = rad === 'm' ? (dis ? `${stor(m.namn)} – ${m.ej}` : `${stor(m.namn)}bit`) : `${stor(m.lsg)}, ${SP[k + 'j'].fl}`;
+      return `<button type="button" role="radio" data-${rad}="${k}"${k === 'H' ? ' class="h"' : ''}${dis ? ' disabled' : ''} title="${tit}" aria-label="${tit}">${rad === 'm' ? k : fHTML(SP[k + 'j'].txt)}</button>`;
+    };
+    s.innerHTML = `<div role="radiogroup" aria-label="Metallbit" style="display:contents"><span class="rl">Metallbit</span>${SERIE.map(k => knapp(k, 'm')).join('')}</div>`
+      + `<div class="gap" aria-hidden="true"></div>`
+      + `<div role="radiogroup" aria-label="Lösning" style="display:contents"><span class="rl">Lösning</span>${SERIE.map(k => knapp(k, 'x')).join('')}</div>`
+      + `<div class="ax" aria-hidden="true"><span>← oädlare</span><span>ädlare →</span></div>`
+      + `<svg aria-hidden="true"></svg>`;
+    this.svg = $('svg', s); this.mB = {}; this.xB = {};
+    for (const b of $$('button', s)) {
+      const rad = b.dataset.m ? 'm' : 'x', k = b.dataset.m || b.dataset.x;
+      (rad === 'm' ? this.mB : this.xB)[k] = b;
+      b.addEventListener('click', () => { if (rad === 'm' && k !== this.M) this.reset(k, null); else if (rad === 'x' && k !== this.X) this.reset(null, k); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const rd = $$(`button[data-${rad}]`, s).filter(x => !x.disabled), i = rd.indexOf(b), n = rd[(i + d + rd.length) % rd.length];
+        n.focus(); n.click();
+      });
+    }
+    new ResizeObserver(() => { this._pil = null; this.pil(); }).observe(s);
+  }
+
+  reset(M, X) {
+    if (M) this.M = M;
+    if (X) this.X = X;
+    this.tom(); this.bank = []; this.nH2 = 0; this.aktiva = 0; this.paus = 0; this.nereT = -1; this.harReag = false;
+    this.vill = null; this.anim = null; this.lamnar = new Set(); this.slut = false;
+    const B = this.bit = new Bit({ cols: 4, rows: 18, cx: this.cx, top: 52, pad: 2, padB: 2 });
+    for (let j = 0; j < 18; j++) for (let i = 0; i < 4; i++) B.s[B.kar(i, j)] = this.M;
+    B.ys = this.ys; B.yb = this.yb - 8; B.xl = this.x0 + 6; B.xr = this.x1 - 6;
+    this.upp = -(B.py(B.kar(0, 17)) - this.ys) - 18;
+    B.dy = this.upp; this.lage = 'uppe';
+    this.P.bits = [B];
+    const nX = MET[this.X].n, N = nX === 3 ? 8 : 12, an = (this.an = MET[this.X].an);
+    this.N0 = N;
+    const bort = x => Math.abs(x - this.cx) < 74;
+    this.strö(this.X + 'j', N, this.P, bort);
+    this.strö(an, (N * nX) / ANJ[an], this.P, bort);
+    for (const p of this.ps) p.m = p.sp.endsWith('j') ? p.sp.slice(0, -1) : null;
+    this.farg = poolFarg(this.ps, this.P, VATTEN);
+    this.rensaHl();
+    this.uiFast();
+  }
+  sank() { if (this.lage !== 'uppe') return; this.lage = 'ner'; this.anim = { a: this.bit.dy, b: 0, t0: this.t, dur: 1.4 }; this.uiFast(); }
+  lyft() { if (this.lage !== 'nere' || this.vill) return; this.vill = 'upp'; this.uiFast(); }
+
+  // ---- kemin
+  kontakt() {}
+  // jonerna nära metallytan kan ta elektroner: ju ädlare jonens metall är jämfört med bitens, desto oftare
+  nara(dt) {
+    if (this.lage !== 'nere' || this.vill || !this.kanReagera || this.t < this.paus) return;
+    const b = this.bit, M = this.M, X = this.X;
+    const kand = this.ps.filter(p => p.m === X && !p.busy && !p.dead && p.st === 'liq' && this.t >= p.cd);
+    if (!kand.length) return;
+    const fria = b.lista(i => b.s[i] === M && !this.lamnar.has(i) && b.exponerad(i));
+    if (this.bank.length + fria.length * MET[M].n < MET[X].n) { this.slut = !fria.length; return; }
+    this.slut = false;
+    const yta = b.lista(i => b.exponerad(i)), takt = 2.4 + 3 * Math.pow((MET[X].E - MET[M].E) / 2.7, 0.6);
+    for (const p of kand) {
+      const rp = SP[p.sp].r, k = b.narmast(yta, p.x, p.y);
+      if (k < 0) return;
+      const dx = p.x - b.px(k), dy = p.y - b.py(k), d = Math.hypot(dx, dy) || 1;
+      if (d > rp + RA + 20 || Math.random() > takt * dt) continue;
+      // jonen lägger sig mot ytan och tar elektroner
+      const tx = b.px(k) + (dx / d) * (rp + RA), ty = b.py(k) + (dy / d) * (rp + RA), fx = p.x, fy = p.y;
+      this.paus = this.t + 0.2;
+      this.reagera(p, b, k, fria);
+      this.tok.push({ t0: this.t, dur: 0.15, steg: e => { if (!p.inPlats) { p.x = fx + (tx - fx) * e; p.y = fy + (ty - fy) * e; } }, slut: () => {} });
+      return;
+    }
+  }
+  reagera(p, b, k, fria) {
+    this.aktiva++; this.harReag = true;
+    p.busy = true; p.vx = p.vy = 0; p.site = k; p.need = MET[p.m].n; p.inc = 0; p.got = 0;
+    while (p.inc < p.need && this.bank.length) { const [x, y] = this.taBank(p.x, p.y); p.inc++; this.skicka(x, y, p); }
+    const lst = fria.slice();
+    while (p.inc < p.need && lst.length) {
+      const i = b.narmast(lst, p.x, p.y);
+      lst.splice(lst.indexOf(i), 1);
+      this.oxidera(b, i, p);
+    }
+  }
+  oxidera(b, i, mal) {   // atomen lämnar elektroner och blir en jon som släpper från metallen
+    const M = this.M, nM = MET[M].n, till = Math.min(nM, mal.need - mal.inc);
+    mal.inc += till; b.glod[i] = this.t; this.lamnar.add(i);
+    this.efter(0.38, () => {
+      this.lamnar.delete(i);
+      const x = b.px(i), y = b.py(i), [nx, ny] = b.utat(i);
+      b.s[i] = null;
+      for (let e = 0; e < nM; e++) {
+        const ex = x + rnd(-3, 3), ey = y + rnd(-3, 3);
+        if (e < till) this.skicka(ex, ey, mal); else this.tillBank(b, ex, ey);
+      }
+      const j = this.ny(M + 'j', x + nx * 3, y + ny * 3, this.P); j.m = M; j.vx = nx * 85 + gauss() * 10; j.vy = ny * 85 + gauss() * 10;
+      this.ps.push(j); this.spoke(M, x, y); this.blixt(x, y);
+    });
+  }
+  skicka(x, y, mal) {   // en elektron går genom metallen till jonen som tar den
+    const b = this.bit, sx = b.px(mal.site), sy = b.py(mal.site);
+    const dx = mal.x - sx, dy = mal.y - sy, d = Math.hypot(dx, dy) || 1;
+    this.flyg([[x, y], [sx + (dx / d) * (RA - 1), sy + (dy / d) * (RA - 1)]], 110, () => { mal.got++; this.eN++; if (mal.got >= mal.need) this.deponera(mal); });
+  }
+  tillBank(b, x, y) {
+    const k = b.narmast(b.lista(i => !!b.s[i] && !this.lamnar.has(i)), x, y);
+    if (k >= 0) this.bank.push({ k, ox: rnd(-4, 4), oy: rnd(-4, 4) });
+  }
+  taBank(x, y) {
+    const b = this.bit; let bi = 0, bd = Infinity;
+    this.bank.forEach((e, i) => { const d = (b.px(e.k) - x) ** 2 + (b.py(e.k) - y) ** 2; if (d < bd) { bd = d; bi = i; } });
+    const e = this.bank.splice(bi, 1)[0];
+    return [b.px(e.k) + e.ox, b.py(e.k) + e.oy];
+  }
+  deponera(p) {   // jonen har fått sina elektroner och blir en atom på metallbiten
+    const b = this.bit, X = p.m;
+    if (X === 'H') {
+      const sx = b.px(p.site), sy = b.py(p.site), dx = p.x - sx, dy = p.y - sy, d = Math.hypot(dx, dy) || 1;
+      this.spoke(p.sp, p.x, p.y);
+      p.sp = 'Hat'; p.born = this.t; p.got = 0; p.m = null; p.hT = this.t;
+      p.x = sx + (dx / d) * (RA + SP.Hat.r - 1); p.y = sy + (dy / d) * (RA + SP.Hat.r - 1);
+      this.aktiva--; this.blixt(p.x, p.y, true);
+      return;
+    }
+    const i = b.plats(p.x, p.y);
+    if (i < 0) { p.busy = false; p.got = 0; this.aktiva--; return; }
+    b.res[i] = 1; p.inPlats = true;
+    const fx = p.x, fy = p.y, tx = b.px(i), ty = b.py(i);
+    this.tok.push({ t0: this.t, dur: 0.3, steg: e => { p.x = fx + (tx - fx) * e; p.y = fy + (ty - fy) * e; }, slut: () => {
+      b.res[i] = 0; b.s[i] = X; b.born[i] = this.t; p.dead = true; p.got = 0;
+      this.spoke(p.sp, tx, ty); this.blixt(tx, ty); this.aktiva--;
+    } });
+  }
+  parH() {   // två väteatomer blir en vätgasmolekyl som bubblar upp
+    const H = this.ps.filter(q => q.sp === 'Hat' && !q.dead && !q.par);
+    while (H.length >= 2) {
+      const a = H.shift();
+      let bi = -1, bd = Infinity;
+      H.forEach((q, i) => { const d = (q.x - a.x) ** 2 + (q.y - a.y) ** 2; if (d < bd) { bd = d; bi = i; } });
+      if (bd > 95 * 95 && this.t - a.hT < 2.5) continue;
+      const q = H.splice(bi, 1)[0], fx = q.x, fy = q.y;
+      a.par = q.par = true;
+      this.tok.push({ t0: this.t, dur: 0.35, steg: e => { q.x = fx + (a.x - fx) * e; q.y = fy + (a.y - fy) * e; }, slut: () => {
+        a.dead = q.dead = true;
+        const m = this.ny('H2', a.x, a.y, this.P); m.st = 'bubbla'; m.vy = -25; m.vx = (a.x > this.cx ? 1 : -1) * 20;
+        this.ps.push(m); this.blixt(a.x, a.y, true);
+      } });
+    }
+  }
+
+  // ---- ett tidssteg
+  steg(dt) {
+    this.stegTid(dt);
+    const b = this.bit;
+    if (this.vill === 'upp' && this.aktiva === 0 && !this.fl.length) {
+      this.vill = null; this.lage = 'upp'; this.anim = { a: b.dy, b: this.upp, t0: this.t, dur: 1.2 };
+      for (const p of this.ps) if (p.sp === 'Hat' && !p.dead) { p.dead = true; this.spoke('Hat', p.x, p.y); }
+      for (const e of this.bank.splice(0)) this.eN += 0;
+    }
+    if (this.anim) {
+      const A = this.anim, e = ease((this.t - A.t0) / A.dur), botten = () => b.py(b.kar(0, 17)) + RA;
+      const fore = botten() > this.ys;
+      b.dy = A.a + (A.b - A.a) * e;
+      if (fore !== botten() > this.ys) for (const x of [-48, 0, 48]) this.krusning(this.cx + x, this.ys);
+      if (e >= 1) { this.anim = null; this.lage = this.lage === 'ner' ? 'nere' : 'uppe'; if (this.lage === 'nere') this.nereT = this.t; this.uiFast(); }
+    }
+    for (let i = this.tok.length - 1; i >= 0; i--) { const k = this.tok[i], e = ease((this.t - k.t0) / k.dur); k.steg(e); if (e >= 1) { this.tok.splice(i, 1); k.slut(); } }
+    this.stegFlyg(dt);
+    this.rorelse(dt);
+    this.nara(dt);
+    for (const p of this.ps) if (p.st === 'bubbla' && !p.dead && p.y <= this.ys + SP.H2.h / 2 + 1.5) { p.dead = true; this.nH2++; this.krusning(p.x, this.ys); }
+    for (const e of this.bank) if (!b.s[e.k]) { const k = b.narmast(b.lista(i => !!b.s[i]), b.px(e.k), b.py(e.k)); if (k >= 0) e.k = k; }
+    if (this.X === 'H') this.parH();
+    this.stada();
+  }
+
+  // ---- rita
+  rita() {
+    if (!this.borja()) return;
+    const c = this.c, b = this.bit, t = this.t;
+    this.farg = mix(this.farg, poolFarg(this.ps, this.P, VATTEN), 0.04);
+    this.vatska(this.x0, this.x1, this.ys, this.yb, this.farg);
+    const topp = b.py(b.kar(0, 0)) - RA;
+    c.fillStyle = '#5b6770'; c.fillRect(this.cx - 4, -30, 8, topp + 34);
+    rr(c, this.cx - 34, topp - 12, 68, 15, 4); c.fill();
+    this.ritaBit(b);
+    for (const e of this.bank) this.ritaE(b.px(e.k) + e.ox, b.py(e.k) + e.oy);
+    this.yta(this.x0, this.x1, this.ys);
+    this.ritaPartiklar();
+    for (const p of this.ps) if (p.got && !p.dead) for (let q = 0; q < p.got; q++) { const a = q * 2.1 + t * 3; this.ritaE(p.x + Math.cos(a) * (SP[p.sp].r + 1), p.y + Math.sin(a) * (SP[p.sp].r + 1)); }
+    this.ritaFlyg();
+    this.ritaFx();
+    this.bagare(this.x0, this.x1, this.rim, this.yb);
+    this.bricka(30, 30, this.bok, BLA);
+    this.text(`${stor(MET[this.M].namn)}bit i ${MET[this.X].lsg}`, 56, 24, 19, INK);
+    let x = 56;
+    x += drawF(c, SP[this.X + 'j'].txt, x, 49, 15, MUTED, true);
+    x += this.text(' och ', x, 49, 15, MUTED, 'left', 400);
+    x += drawF(c, SP[this.an].txt, x, 49, 15, MUTED, true);
+    this.text(' i vatten', x, 49, 15, MUTED, 'left', 400);
+    if (this.eN) {
+      const txt = `${this.eN} ${this.eN === 1 ? 'elektron har' : 'elektroner har'} flyttat`;
+      this.blit('e', 37, 76); this.text(txt, 47, 76, 15, '#a24f0c');
+    }
+  }
+
+  // ---- knappar, räknare, text
+  uiFast() {
+    const el = this.el;
+    for (const k in this.mB) this.mB[k].setAttribute('aria-checked', String(k === this.M));
+    for (const k in this.xB) this.xB[k].setAttribute('aria-checked', String(k === this.X));
+    const nb = $('.ner', el), upp = this.lage === 'uppe';
+    $('span', nb).textContent = upp ? 'Sänk ner' : 'Lyft upp';
+    $('svg', nb).innerHTML = upp ? '<path d="M12 4v15M6 13l6 6 6-6"/>' : '<path d="M12 20V5M6 11l6-6 6 6"/>';
+    nb.disabled = !(this.lage === 'uppe' || (this.lage === 'nere' && !this.vill));
+    const M = this.M, X = this.X, items = [{ id: M, en: SP[M].en, fl: SP[M].fl, n: () => this.bit.antal(M) }];
+    const raknaP = sp => () => this.ps.reduce((a, p) => a + (!p.dead && p.sp === sp ? 1 : 0), 0);
+    items.push({ id: X + 'j', en: SP[X + 'j'].en, fl: SP[X + 'j'].fl, n: raknaP(X + 'j') });
+    if (X !== M) {
+      items.push({ id: M + 'j', en: SP[M + 'j'].en, fl: SP[M + 'j'].fl, n: raknaP(M + 'j') });
+      if (X === 'H') items.push({ id: 'H2', en: 'vätgasmolekyl', fl: 'vätgasmolekyler', n: () => this.nH2 + this.ps.reduce((a, p) => a + (!p.dead && p.sp === 'H2' ? 1 : 0), 0) });
+      else items.push({ id: X, en: SP[X].en, fl: SP[X].fl, n: () => this.bit.antal(X) });
+    }
+    this.legend(items);
+    this._cap = null; this._pil = null;
+  }
+  visaPil() { return this.harReag || (this.lage === 'nere' && this.t - this.nereT > 2); }
+  pil() {
+    const vis = this.visaPil() && this.M !== this.X, s = this.serie;
+    const key = vis ? `${this.M}|${this.X}|${s.clientWidth}|${s.clientHeight}` : '-';
+    if (key === this._pil) return;
+    this._pil = key;
+    if (!vis) { this.svg.innerHTML = ''; return; }
+    const g = s.getBoundingClientRect(), a = this.mB[this.M].getBoundingClientRect(), bx = this.xB[this.X].getBoundingClientRect();
+    if (!a.width || !bx.width) { this._pil = null; return; }
+    const x1 = a.left + a.width / 2 - g.left, y1 = a.bottom - g.top + 1, x2 = bx.left + bx.width / 2 - g.left, y2 = bx.top - g.top - 1.5, ym = (y1 + y2) / 2;
+    const ok = this.kanReagera, col = ok ? ELF : '#9aa7ae', id = 'ah' + this.bok, xm = (x1 + x2) / 2;
+    this.svg.innerHTML = `<defs><marker id="${id}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>`
+      + `<path d="M${x1} ${y1}V${ym}H${x2}V${y2}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round"${ok ? ` marker-end="url(#${id})"` : ' stroke-dasharray="4 3"'}/>`
+      + `<g transform="translate(${xm} ${ym})"><rect x="-17" y="-8" width="34" height="16" rx="8" fill="${ok ? ELF : '#fff'}" stroke="${col}" stroke-width="1.5"/>`
+      + `<text x="0" y="4.2" text-anchor="middle" font-family='${FONT}' font-weight="700" font-size="12" fill="${ok ? '#fff' : '#6b7a82'}">${ok ? 'e⁻' : 'nej'}</text></g>`;
+  }
+  uiTick() {
+    this.uiLeg(); this.pil();
+    const M = this.M, X = this.X, m = MET[M], x = MET[X];
+    const kvar = this.ps.some(p => !p.dead && p.sp === X + 'j');
+    let cap;
+    if (this.lage === 'uppe' && !this.harReag) cap = `Vad tror du händer när en ${m.namn}bit sänks ner i ${x.lsg}? Tryck på <b>Sänk ner</b>.`;
+    else if (this.lage === 'ner' && !this.harReag) cap = 'Metallbiten sänks ner i lösningen …';
+    else if (X === M) cap = `Samma metall i biten som i jonerna. <b>Inget händer.</b>`;
+    else if (!this.kanReagera) cap = this.t - this.nereT > 2 || this.lage !== 'nere'
+      ? `<b>Ingen reaktion.</b> ${stor(x.namn)}jonerna tar inga elektroner från ${m.namn}atomerna. ${stor(m.namn)} är ädlare än ${x.namn}.`
+      : 'Jonerna krockar med metallbiten. Titta noga!';
+    else if (!this.harReag) cap = 'Jonerna krockar med metallbiten. Titta noga!';
+    else if (!kvar && !this.aktiva) cap = X === 'H'
+      ? `Alla vätejoner har blivit vätgas. I vattnet finns nu ${m.namn}joner. ${eqHTML(totalEq(M, X))}`
+      : `Alla ${x.namn}joner har blivit ${x.namn}atomer på biten. I vattnet finns nu ${m.namn}joner. ${eqHTML(totalEq(M, X))}`;
+    else if (this.slut) cap = `${stor(m.namn)}atomerna vid ytan är slut eller täckta. Reaktionen har stannat.`;
+    else cap = `<b>${stor(x.namn)}jonerna tar elektroner från ${m.namn}atomerna.</b> ${stor(x.namn)} är ädlare än ${m.namn}${X === 'H' ? ', och det bildas vätgas' : ''}. ${eqHTML(totalEq(M, X))}`;
+    this.cap(cap);
+    const n = it => `${it.n()} ${it.n() === 1 ? it.en : it.fl}`;
+    this.aria(`Metallbit ${this.bok}: ${m.namn}bit i ${x.lsg}, ${this.lage === 'nere' ? 'nere i lösningen' : 'ovanför lösningen'}. ${this.leg.map(n).join(', ')}. ${this.eN} elektroner har flyttat.`);
+  }
+}
+
+// ===== c-element.js
+// ---------- 2 Galvaniskt element: två metaller i var sin jonlösning, ledning med lampa, voltmeter och saltbrygga
+const ELMET = ['Mg', 'Al', 'Zn', 'Fe', 'Ni', 'Pb', 'Cu', 'Ag', 'Pt', 'Au'];
+class ElementScen extends Scen {
+  constructor(el) {
+    super(el, 960, 480);
+    this.SIG = 50;
+    this.CX = [200, 760]; this.JY = 104; this.WY = 44; this.SW = [270, 318];
+    this.BX = [[40, 410], [550, 920]]; this.rim = 228; this.ys = 250; this.yb = 470;
+    this.P = [0, 1].map(i => ({ L: this.BX[i][0] + 4, R: this.BX[i][1] - 4, T: this.ys, B: this.yb - 4, bits: [], hinder: [], i }));
+    this.LEG = [386, 574]; this.BT = 186; this.BB = 380;
+    this.tub = poly([[386, 380], [386, 186], [574, 186], [574, 380]]);
+    this.met = ['Zn', 'Cu']; this.farg = [VATTEN, VATTEN];
+    this.byggVal();
+    $('.bryt', el).addEventListener('click', () => { this.stangd = !this.stangd; this.uiFast(); });
+    $('.brygga', el).addEventListener('click', () => this.vaxlaBrygga());
+    $('.rst', el).addEventListener('click', () => this.reset());
+    this.reset();
+  }
+  flode(x, y, P) {
+    const u = (x - P.L) / (P.R - P.L), v = (y - P.T) / (P.B - P.T), A = 16 * Math.sin(this.t * 0.23 + P.i * 2);
+    return [A * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * v) * 0.6, -A * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * v)];
+  }
+  byggVal() {
+    const par = $('.par', this.el);
+    par.innerHTML = [0, 1].map(i => `<div class="grp" role="radiogroup" aria-label="Metall i bägare ${i + 1}"><span class="rl">Bägare ${i + 1}</span>${ELMET.map(k => `<button type="button" class="mc" role="radio" data-i="${i}" data-k="${k}" title="${stor(MET[k].namn)} i ${MET[k].lsg}" aria-label="${stor(MET[k].namn)} i ${MET[k].lsg}">${k}</button>`).join('')}</div>`).join('');
+    for (const b of $$('.mc', par)) {
+      b.addEventListener('click', () => { const i = +b.dataset.i; if (this.met[i] !== b.dataset.k) { this.met[i] = b.dataset.k; this.reset(); } });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const rd = $$(`.mc[data-i="${b.dataset.i}"]`, par), n = rd[(rd.indexOf(b) + d + rd.length) % rd.length];
+        n.focus(); n.click();
+      });
+    }
+  }
+  reset() {
+    this.tom();
+    const [A, B] = this.met;
+    this.lika = A === B; this.E = Math.abs(MET[B].E - MET[A].E);
+    this.m = MET[A].E <= MET[B].E ? 0 : 1; this.p = 1 - this.m;
+    this.rod = [0, 1].map(i => {
+      const b = new Bit({ cols: 4, rows: 18, cx: this.CX[i], top: 112, pad: 2, padB: 1 });
+      for (let j = 0; j < 18; j++) for (let c = 0; c < 4; c++) b.s[b.kar(c, j)] = this.met[i];
+      b.ys = this.ys; b.yb = this.yb - 6; b.xl = this.BX[i][0] + 6; b.xr = this.BX[i][1] - 6;
+      this.P[i].bits = [b];
+      return b;
+    });
+    this.sattHinder(true);
+    for (const i of [0, 1]) {
+      const k = this.met[i], n = MET[k].n, an = MET[k].an;
+      const N = this.lika ? [8, 6, 4][n - 1] : i === this.p ? [12, 8, 6][n - 1] : [5, 4, 2][n - 1];
+      const bort = (x, y, r) => Math.abs(x - this.CX[i]) < 60 + r;
+      this.strö(k + 'j', N, this.P[i], bort);
+      this.strö(an, (N * n) / ANJ[an], this.P[i], bort);
+    }
+    for (const p of this.ps) p.m = p.sp.endsWith('j') ? p.sp.slice(0, -1) : null;
+    this.farg = this.P.map(P => poolFarg(this.ps, P, VATTEN));
+    this.br = [];
+    for (let i = 0; i < 10; i++) this.br.push({ sp: i % 2 ? 'NO3' : 'Kj', s: 32 + i * 57, vs: 0, mal: null, born: -9, dead: false });
+    this.stangd = true; this.bryggaIn = true; this.bA = 1;
+    this.ladd = [0, 0]; this.vag = [0, 0]; this.ko = 0; this.upp = 0; this.ned = 0; this.bank = [];
+    this.strom = 0; this.lamp = 0; this.volt = 0; this.nastaOx = 0; this.lamnar = new Set(); this.ut = [0, 0];
+    const C = this.CX, pts = [[C[0], this.JY], [C[0], this.WY], [C[1], this.WY], [C[1], this.JY]];
+    this.ledn = new Ledning(this.m === 0 ? pts : pts.slice().reverse(), 26);
+    this.rensaHl();
+    this.uiFast();
+  }
+  sattHinder(inne) {
+    for (const i of [0, 1]) this.P[i].hinder = inne ? [{ x0: this.LEG[i] - 15, x1: this.LEG[i] + 15, y0: this.ys - 20, y1: this.BB + 15 }] : [];
+  }
+  vaxlaBrygga() {
+    this.bryggaIn = !this.bryggaIn;
+    if (!this.bryggaIn) for (const q of this.br) if (q.mal != null) { this.vag[q.mal] -= q.sp === 'NO3' ? -1 : 1; q.mal = null; }
+    this.uiFast();
+  }
+  laddEff(i) { return this.ladd[i] + this.vag[i]; }
+  get brygga() { return this.bryggaIn && this.bA > 0.5; }
+
+  // ---- minuspolen: atomer lämnar elektroner som går upp genom staven
+  pipeline() {
+    if (this.ko + this.upp >= 4 || this.t < this.nastaOx) return;
+    const b = this.rod[this.m], M = this.met[this.m];
+    const lst = b.lista(k => b.s[k] === M && !this.lamnar.has(k) && b.exponerad(k));
+    if (!lst.length) return;
+    const k = b.slat(lst), nM = MET[M].n;
+    this.lamnar.add(k); b.glod[k] = this.t; this.nastaOx = this.t + 0.3; this.upp += nM;
+    this.efter(0.35, () => {
+      this.lamnar.delete(k);
+      const x = b.px(k), y = b.py(k), [nx, ny] = b.utat(k), cx = this.CX[this.m];
+      b.s[k] = null;
+      for (let e = 0; e < nM; e++) this.flyg([[x + rnd(-3, 3), y + rnd(-3, 3)], [cx, y], [cx, this.JY]], 220, () => { this.upp--; this.ko++; });
+      const j = this.ny(M + 'j', x + nx * 3, y + ny * 3, this.P[this.m]); j.m = M; j.vx = nx * 85; j.vy = ny * 85;
+      this.ps.push(j); this.spoke(M, x, y); this.blixt(x, y);
+    });
+  }
+  // ---- ledningen: elektronerna flyttar sig som ett band
+  kan() { const G = this.brygga ? 3 : 2; return this.ko > 0 && this.bank.length + this.ned < Math.max(4, 2 * MET[this.met[this.p]].n) && this.laddEff(this.m) < G && this.laddEff(this.p) > -G; }
+  byt() {
+    this.ko--; this.ned++; this.eN++; this.ladd[this.m]++; this.ladd[this.p]--;
+    const b = this.rod[this.p], cx = this.CX[this.p], X = this.met[this.p];
+    const yta = b.lista(k => b.exponerad(k));
+    if (!yta.length) { this.ned--; return; }
+    let k = pick(yta), bd = Infinity;
+    for (const q of this.ps) if (q.m === X && q.pool === this.P[this.p] && !q.busy) { const kk = b.narmast(yta, q.x, q.y), d = (b.px(kk) - q.x) ** 2 + (b.py(kk) - q.y) ** 2; if (d < bd) { bd = d; k = kk; } }
+    const tx = b.px(k), ty = b.py(k);
+    this.flyg([[cx, this.JY], [cx, ty], [tx, ty]], 240, () => { this.ned--; this.bank.push({ k, ox: rnd(-3, 3), oy: rnd(-3, 3) }); });
+  }
+  // ---- pluspolen: jonerna tar upp elektroner och blir atomer på staven
+  plusSida(dt) {
+    const b = this.rod[this.p], X = this.met[this.p], nX = MET[X].n, P = this.P[this.p];
+    const fria = this.ps.filter(q => q.m === X && q.pool === P && !q.busy && !q.dead);
+    for (const q of fria) q.ax = q.ay = 0;
+    if (this.bank.length < nX) return;
+    const yta = b.lista(k => b.exponerad(k));
+    if (!yta.length) return;
+    let best = null, bd = Infinity, bk = -1;
+    for (const q of fria) { const k = b.narmast(yta, q.x, q.y), d = Math.hypot(q.x - b.px(k), q.y - b.py(k)); if (d < bd) { bd = d; best = q; bk = k; } }
+    if (!best) return;
+    const dx = b.px(bk) - best.x, dy = b.py(bk) - best.y, d = Math.hypot(dx, dy) || 1, rp = SP[best.sp].r;
+    best.ax = (dx / d) * 70; best.ay = (dy / d) * 70;
+    if (d < rp + RA + 16 && Math.random() < 6 * dt) {
+      const q = best, fx = q.x, fy = q.y, tx = b.px(bk) - (dx / d) * (rp + RA), ty = b.py(bk) - (dy / d) * (rp + RA);
+      q.busy = true; q.vx = q.vy = q.ax = q.ay = 0; q.got = 0; q.need = nX; q.site = bk;
+      this.tok.push({ t0: this.t, dur: 0.15, steg: e => { if (!q.inPlats) { q.x = fx + (tx - fx) * e; q.y = fy + (ty - fy) * e; } }, slut: () => {} });
+      for (let e = 0; e < nX; e++) {
+        let bi = 0, be = Infinity;
+        this.bank.forEach((E, i) => { const dd = (b.px(E.k) - tx) ** 2 + (b.py(E.k) - ty) ** 2; if (dd < be) { be = dd; bi = i; } });
+        const E = this.bank.splice(bi, 1)[0], sx = b.px(E.k) + E.ox, sy = b.py(E.k) + E.oy;
+        this.flyg([[sx, sy], [b.px(bk) - (dx / d) * (RA - 1), b.py(bk) - (dy / d) * (RA - 1)]], 120, () => { q.got++; if (q.got >= q.need) this.deponera(q, b); });
+      }
+    }
+  }
+  deponera(q, b) {
+    const i = b.plats(q.x, q.y), X = q.m;
+    if (i < 0) { q.busy = false; q.got = 0; return; }
+    b.res[i] = 1; q.inPlats = true;
+    const fx = q.x, fy = q.y, tx = b.px(i), ty = b.py(i);
+    this.tok.push({ t0: this.t, dur: 0.3, steg: e => { q.x = fx + (tx - fx) * e; q.y = fy + (ty - fy) * e; }, slut: () => {
+      b.res[i] = 0; b.s[i] = X; b.born[i] = this.t; q.dead = true; q.got = 0;
+      this.spoke(q.sp, tx, ty); this.blixt(tx, ty);
+    } });
+  }
+  // ---- saltbryggan: kaliumjoner och nitratjoner jämnar ut laddningen
+  stegBrygga(dt) {
+    const L = this.tub.len;
+    if (this.brygga) for (const i of [0, 1]) {
+      let n = 0;
+      while (this.laddEff(i) >= 1 && n++ < 6) if (!this.skickaBrygga('NO3', i)) break;
+      n = 0;
+      while (this.laddEff(i) <= -1 && n++ < 6) if (!this.skickaBrygga('Kj', i)) break;
+    }
+    for (const q of this.br) {
+      if (q.dead) continue;
+      if (q.mal != null) {
+        const dir = q.mal === 0 ? -1 : 1; q.s += dir * 80 * dt;
+        if ((dir < 0 && q.s <= 0) || (dir > 0 && q.s >= L)) this.utBrygga(q);
+        continue;
+      }
+      q.vs += -q.vs * dt * 1.5 + 26 * Math.sqrt(dt) * gauss(); q.s += q.vs * dt;
+    }
+    const idle = this.br.filter(q => q.mal == null && !q.dead).sort((a, b) => a.s - b.s);
+    for (let i = 1; i < idle.length; i++) { const a = idle[i - 1], b = idle[i], md = 31; if (b.s - a.s < md) { const o = (md - (b.s - a.s)) / 2; a.s -= o; b.s += o; } }
+    for (const q of idle) q.s = clamp(q.s, 18, L - 18);
+    this.br = this.br.filter(q => !q.dead);
+    for (const sp of ['Kj', 'NO3']) {
+      const n = this.br.filter(q => q.sp === sp).length;
+      if (n < 5 && !idle.some(q => Math.abs(q.s - L / 2) < 30)) this.br.push({ sp, s: L / 2 + rnd(-4, 4), vs: 0, mal: null, born: this.t, dead: false });
+    }
+  }
+  skickaBrygga(sp, i) {
+    const ande = i === 0 ? 0 : this.tub.len;
+    const kand = this.br.filter(q => q.sp === sp && q.mal == null && !q.dead).sort((a, b) => Math.abs(a.s - ande) - Math.abs(b.s - ande));
+    if (!kand.length) return false;
+    kand[0].mal = i; this.vag[i] += sp === 'NO3' ? -1 : 1;
+    return true;
+  }
+  utBrygga(q) {
+    q.dead = true;
+    const i = q.mal, [x, y] = polyPos(this.tub, i === 0 ? 0 : this.tub.len);
+    const p = this.ny(q.sp, x, y + 18, this.P[i], false); p.vy = 55; p.vx = (i === 0 ? -1 : 1) * 25;
+    this.ps.push(p);
+    const z = q.sp === 'NO3' ? -1 : 1;
+    this.vag[i] -= z; this.ladd[i] += z; this.ut[i]++;
+  }
+
+  // ---- ett tidssteg
+  steg(dt) {
+    this.stegTid(dt);
+    const mal = this.bryggaIn ? 1 : 0;
+    this.bA = clamp(this.bA + clamp(mal - this.bA, -dt / 0.6, dt / 0.6), 0, 1);
+    this.sattHinder(this.bA > 0.5);
+    let v = 0, flytt = 0;
+    if (!this.lika && this.stangd) {
+      this.pipeline();
+      v = (0.5 + 0.35 * this.E) * this.ledn.gap;
+      flytt = this.ledn.flytta(v * dt, () => this.kan(), () => this.byt());
+    }
+    const nu = v ? flytt / (v * dt) : 0;
+    this.strom += (nu - this.strom) * (1 - Math.exp(-dt / 0.4));
+    this.volt += ((this.strom > 0.3 ? this.E : 0) - this.volt) * (1 - Math.exp(-dt / 0.35));
+    if (Math.abs(this.volt - (this.strom > 0.3 ? this.E : 0)) < 0.004) this.volt = this.strom > 0.3 ? this.E : 0;
+    this.stegBrygga(dt);
+    for (let i = this.tok.length - 1; i >= 0; i--) { const k = this.tok[i], e = ease((this.t - k.t0) / k.dur); k.steg(e); if (e >= 1) { this.tok.splice(i, 1); k.slut(); } }
+    this.stegFlyg(dt);
+    if (!this.lika) this.plusSida(dt);
+    this.rorelse(dt);
+    const b = this.rod[this.p];
+    for (const e of this.bank) if (!b.s[e.k]) { const k = b.narmast(b.lista(i => !!b.s[i]), b.px(e.k), b.py(e.k)); if (k >= 0) e.k = k; }
+    this.stada();
+  }
+  status() {
+    if (this.lika) return 'lika';
+    if (!this.stangd) return 'bruten';
+    const X = this.met[this.p], M = this.met[this.m], bm = this.rod[this.m];
+    const kvarX = this.ps.some(q => q.m === X && q.pool === this.P[this.p] && !q.dead);
+    const kvarM = bm.lista(k => bm.s[k] === M && bm.exponerad(k)).length > 0 || this.ko + this.upp > 0;
+    if (!kvarX && this.strom < 0.2) return 'slutX';
+    if (!kvarM && this.strom < 0.2) return 'slutM';
+    if (!this.brygga) return this.strom < 0.15 && this.t - this.bortT > 1 ? 'utan' : 'tar';
+    return this.strom > 0.2 || this.t < 2.5 ? 'gar' : 'start';
+  }
+
+  // ---- rita
+  rita() {
+    if (!this.borja()) return;
+    const c = this.c, t = this.t, C = this.CX, WY = this.WY, JY = this.JY;
+    for (const i of [0, 1]) {
+      this.farg[i] = mix(this.farg[i], poolFarg(this.ps, this.P[i], VATTEN), 0.04);
+      this.vatska(this.BX[i][0], this.BX[i][1], this.ys, this.yb, this.farg[i]);
+    }
+    // saltbryggan
+    const by = -26 * (1 - this.bA), ba = this.bA;
+    if (ba < 0.98) {
+      c.save(); c.setLineDash([7, 6]); c.strokeStyle = '#9fb2bd'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(386, 380); c.lineTo(386, 186); c.lineTo(574, 186); c.lineTo(574, 380); c.stroke(); c.restore();
+    }
+    c.save(); c.globalAlpha = ba; c.translate(0, by);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = INK; c.lineWidth = 32; c.beginPath(); c.moveTo(386, 380); c.lineTo(386, 186); c.lineTo(574, 186); c.lineTo(574, 380); c.stroke();
+    c.strokeStyle = '#f4f0fa'; c.lineWidth = 27; c.stroke();
+    for (const x of [386, 574]) { c.fillStyle = '#e9e2d0'; c.beginPath(); c.arc(x, 388, 11, 0, Math.PI * 2); c.fill(); }
+    c.restore();
+    for (const q of this.br) {
+      const [x, y] = polyPos(this.tub, q.s), k = q.born > -1 ? ease((t - q.born) / 0.4) : 1;
+      if (this.hl.has(q.sp)) { c.fillStyle = this.hlFarg(); this.glans(x, y + by, SP[q.sp].r); }
+      this.blit(q.sp, x, y + by, 0.6 + 0.4 * k, ba * k);
+    }
+    for (const i of [0, 1]) this.ritaBit(this.rod[i]);
+    const bp = this.rod[this.p];
+    for (const e of this.bank) this.ritaE(bp.px(e.k) + e.ox, bp.py(e.k) + e.oy);
+    for (let q = 0; q < this.ko; q++) this.ritaE(C[this.m], JY + 10 + q * 11);
+    for (const i of [0, 1]) this.yta(this.BX[i][0], this.BX[i][1], this.ys);
+    this.ritaPartiklar();
+    for (const p of this.ps) if (p.got && !p.dead) for (let q = 0; q < p.got; q++) { const a = q * 2.1 + t * 3; this.ritaE(p.x + Math.cos(a) * (SP[p.sp].r + 1), p.y + Math.sin(a) * (SP[p.sp].r + 1)); }
+    this.ritaFlyg();
+    this.ritaFx();
+    for (const i of [0, 1]) this.bagare(this.BX[i][0], this.BX[i][1], this.rim, this.yb);
+
+    // ledningen med strömbrytare, lampa och voltmeter
+    c.strokeStyle = '#37434b'; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(C[0], JY - 2); c.lineTo(C[0], WY); c.lineTo(this.SW[0], WY);
+    c.moveTo(this.SW[1], WY); c.lineTo(C[1], WY); c.lineTo(C[1], JY - 2); c.stroke();
+    const vinkel = this.stangd ? 0 : -0.55, L = this.SW[1] - this.SW[0];
+    c.beginPath(); c.moveTo(this.SW[0], WY); c.lineTo(this.SW[0] + Math.cos(vinkel) * L, WY + Math.sin(vinkel) * L); c.stroke();
+    for (const x of this.SW) boll(c, x, WY, 4.5, '#fff', '#37434b', 2.5);
+    c.strokeStyle = '#5b6770'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(424, WY); c.lineTo(424, 96); c.moveTo(536, WY); c.lineTo(536, 96); c.stroke();
+    for (const x of [424, 536]) { c.fillStyle = '#37434b'; c.beginPath(); c.arc(x, WY, 4, 0, Math.PI * 2); c.fill(); }
+    rr(c, 414, 94, 132, 46, 9); c.fillStyle = '#2f3b43'; c.fill();
+    rr(c, 423, 101, 114, 32, 5); c.fillStyle = '#dfe9d3'; c.fill();
+    this.text(`${komma(this.volt, 2)} V`, 480, 117.5, 21, '#1d2a22', 'center');
+    this.text('voltmeter', 480, 153, 13, MUTED, 'center', 400);
+    const lj = clamp(this.strom, 0, 1) * (0.35 + 0.65 * Math.min(1, this.E / 2.2));
+    if (lj > 0.02) {
+      const g = c.createRadialGradient(480, WY, 10, 480, WY, 62);
+      g.addColorStop(0, `rgba(255,214,64,${0.75 * lj})`); g.addColorStop(1, 'rgba(255,214,64,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(480, WY, 62, 0, Math.PI * 2); c.fill();
+    }
+    boll(c, 480, WY, 16, mix('#ffffff', '#ffd23f', lj), INK, 2.6);
+    c.strokeStyle = INK; c.lineWidth = 2.2; c.beginPath(); c.moveTo(469, WY - 11); c.lineTo(491, WY + 11); c.moveTo(491, WY - 11); c.lineTo(469, WY + 11); c.stroke();
+    if (!this.lika) for (let i = 0; i < this.ledn.n; i++) {
+      const [x, y] = this.ledn.pos(i);
+      if (!this.stangd && y === WY && x > this.SW[0] - 2 && x < this.SW[1] + 2) continue;
+      this.ritaE(x, y);
+    }
+
+    // texter: poler, halvreaktioner, lösningar, saltbrygga, laddning
+    for (const i of [0, 1]) {
+      const M = this.met[i], vanster = i === 0, x0 = this.BX[i][0];
+      const etk = `${i + 1} · ${MET[M].lsg}`; c.font = `700 14px ${FONT}`; const bw = c.measureText(etk).width;
+      this.text(etk, vanster ? C[0] - 57 : C[1] + 57, 196, Math.min(14, 14 * 136 / bw), MUTED, vanster ? 'right' : 'left', 700);
+      if (this.lika) continue;
+      const minus = i === this.m, col = minus ? MIF : PLF, bx = vanster ? C[i] - 84 : C[i] + 84;
+      this.pol(bx, 124, minus);
+      this.text(minus ? 'minuspol' : 'pluspol', vanster ? bx - 20 : bx + 20, 125, 16, col, vanster ? 'right' : 'left');
+      const eq = minus ? halvOx(M) : halvRed(M);
+      drawEq(c, eq, vanster ? C[i] - 14 : C[i] + 14, 72, 17, col, vanster ? 'r' : 'l');
+    }
+    this.text(ba > 0.5 ? 'saltbrygga, KNO₃' : 'ingen saltbrygga', 480, 212, 13, MUTED, 'center', 700);
+    if (this.bA < 0.5) for (const i of [0, 1]) {
+      const q = this.ladd[i]; if (!q) continue;
+      const txt = (q > 0 ? '+' : '−').repeat(Math.min(6, Math.abs(q))).split('').join(' '), x = this.BX[i][0] + (i === 0 ? 70 : 300);
+      c.font = `700 15px ${FONT}`; const w = c.measureText(txt).width + 18;
+      rr(c, x - w / 2, 262, w, 24, 12); c.fillStyle = q > 0 ? PLF : MIF; c.fill();
+      this.text(txt, x, 274.5, 15, '#fff', 'center');
+    }
+  }
+
+  // ---- knappar, räknare, text
+  uiFast() {
+    const el = this.el;
+    for (const b of $$('.mc', el)) b.setAttribute('aria-checked', String(this.met[+b.dataset.i] === b.dataset.k));
+    const bryt = $('.bryt', el); $('span', bryt).textContent = this.stangd ? 'Bryt ledningen' : 'Koppla ihop'; bryt.disabled = this.lika;
+    const br = $('.brygga', el); $('span', br).textContent = this.bryggaIn ? 'Ta bort saltbryggan' : 'Sätt i saltbryggan'; br.disabled = this.lika;
+    if (!this.bryggaIn) this.bortT = this.t;
+    const M = this.met[this.m], X = this.met[this.p], raknaP = (sp, P) => () => this.ps.reduce((a, q) => a + (!q.dead && q.sp === sp && (!P || q.pool === P) ? 1 : 0), 0);
+    const items = this.lika
+      ? [{ id: M, en: SP[M].en, fl: SP[M].fl, n: () => this.rod[0].antal(M) + this.rod[1].antal(M) }, { id: M + 'j', en: SP[M + 'j'].en, fl: SP[M + 'j'].fl, n: raknaP(M + 'j') }]
+      : [
+        { id: M, en: SP[M].en, fl: SP[M].fl, n: () => this.rod[this.m].antal(M) },
+        { id: M + 'j', en: SP[M + 'j'].en, fl: SP[M + 'j'].fl, n: raknaP(M + 'j') },
+        { id: 'e', en: 'elektron genom lampan', fl: 'elektroner genom lampan', n: () => this.eN },
+        { id: X + 'j', en: SP[X + 'j'].en, fl: SP[X + 'j'].fl, n: raknaP(X + 'j') },
+        { id: X, en: SP[X].en, fl: SP[X].fl, n: () => this.rod[this.p].antal(X) },
+        { id: 'NO3', en: `nitratjon i ${MET[M].namn}bägaren`, fl: `nitratjoner i ${MET[M].namn}bägaren`, n: raknaP('NO3', this.P[this.m]) },
+        { id: 'Kj', en: `kaliumjon i ${MET[X].namn}bägaren`, fl: `kaliumjoner i ${MET[X].namn}bägaren`, n: raknaP('Kj', this.P[this.p]) },
+      ];
+    this.legend(items);
+    this._cap = null;
+  }
+  uiTick() {
+    this.uiLeg();
+    const M = this.met[this.m], X = this.met[this.p], mm = MET[M], xx = MET[X], st = this.status();
+    const V = `${komma(this.E, 2)} V`;
+    let cap;
+    if (st === 'lika') cap = `Samma metall i båda bägarna. <b>Ingen spänning och ingen ström.</b>`;
+    else if (st === 'bruten') cap = `<b>Ledningen är bruten.</b> Elektronerna kan inte gå runt, så det blir ingen ström. Lampan släcks och reaktionerna stannar.`;
+    else if (st === 'slutX') cap = `<b>${stor(xx.namn)}jonerna är slut.</b> Batteriet är urladdat – men elektronerna har inte tagit slut. De finns kvar i metallen och ledningen.`;
+    else if (st === 'slutM') cap = `<b>${stor(mm.namn)}atomerna under vätskeytan är slut.</b> Batteriet är urladdat – men elektronerna har inte tagit slut.`;
+    else if (st === 'utan') cap = `<b>Utan saltbrygga stannar strömmen.</b> ${stor(mm.namn)}bägaren blir positivt laddad och ${xx.namn}bägaren negativt laddad. Sätt i saltbryggan igen!`;
+    else if (st === 'tar') cap = `Saltbryggan är borta. Titta på lampan och laddningen i bägarna …`;
+    else cap = `<b class="mi">${stor(mm.namn)}</b> är oädlare och blir <b class="mi">minuspol</b>: ${mm.namn}atomer lämnar elektroner. Elektronerna går genom ledningen till <b class="pl">pluspolen</b>, där ${xx.namn}joner tar upp dem. I saltbryggan går nitratjoner till ${mm.namn}bägaren och kaliumjoner till ${xx.namn}bägaren. Spänning ${V}.`;
+    this.cap(cap);
+    this.aria(this.lika ? `Galvaniskt element med ${mm.namn} i båda bägarna. Ingen spänning.`
+      : `Galvaniskt element: ${mm.namn} är minuspol och ${xx.namn} är pluspol. Voltmetern visar ${komma(this.volt, 2)} volt. Ledningen är ${this.stangd ? 'sluten' : 'bruten'} och saltbryggan är ${this.bryggaIn ? 'isatt' : 'borttagen'}. ${this.eN} elektroner har gått genom lampan.`);
+  }
+}
+
+// ===== d-korrosion.js
+// ---------- 3 Korrosionsskydd: järn i saltvatten med syre, med eller utan skydd
+const SKYDD = {
+  jarn: { namn: 'Bara järn', sm: 'inget skydd', titel: 'Bara järn', m: 'Fe' },
+  zink: { namn: 'Zink', sm: 'offeranod', titel: 'Järn med zink', m: 'Zn', block: true, offer: true, best: 'Zinken' },
+  magnesium: { namn: 'Magnesium', sm: 'offeranod', titel: 'Järn med magnesium', m: 'Mg', block: true, offer: true, best: 'Magnesiumet' },
+  koppar: { namn: 'Koppar', sm: 'ädlare metall', titel: 'Järn med koppar', m: 'Cu', block: true },
+  zinklager: { namn: 'Zinklager', sm: 'med en repa', titel: 'Förzinkat järn', m: 'Zn', lager: true },
+  nickellager: { namn: 'Nickellager', sm: 'med en repa', titel: 'Förnicklat järn', m: 'Ni', lager: true },
+};
+class KorrScen extends Scen {
+  constructor(el, bok, val) {
+    super(el, 640, 420);
+    this.bok = bok; this.SIG = 46;
+    this.x0 = 36; this.x1 = 604; this.rim = 122; this.ys = 150; this.yb = 410; this.cx = 340;
+    this.P = { L: this.x0 + 4, R: this.x1 - 4, T: this.ys, B: this.yb - 4, bits: [] };
+    this.farg = VATTEN; this.lamnar = new Set();
+    const subs = $('.subs', el); subs.classList.add('sex');
+    subs.innerHTML = '<div class="sexin">' + Object.entries(SKYDD).map(([k, o]) => `<button type="button" class="sub kort" role="radio" data-k="${k}"><span><b>${o.namn}</b><small>${o.sm}</small></span></button>`).join('') + '</div>';
+    const bs = $$('.sub', subs);
+    bs.forEach((b, i) => {
+      b.addEventListener('click', () => { if (b.dataset.k !== this.val) this.reset(b.dataset.k); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = bs[(i + d + bs.length) % bs.length]; n.focus(); n.click();
+      });
+    });
+    $('.ny', el).addEventListener('click', () => this.nyOffer());
+    $('.rst', el).addEventListener('click', () => this.reset());
+    this.reset(val);
+  }
+  flode(x, y, P) {
+    const u = (x - P.L) / (P.R - P.L), v = (y - P.T) / (P.B - P.T), A = 14 * Math.sin(this.t * 0.19 + 1.3);
+    return [A * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * v) * 0.55, -A * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * v)];
+  }
+  get O() { return SKYDD[this.val]; }
+  reset(val) {
+    if (val) this.val = val;
+    this.tom(); this.lamnar = new Set(); this.par = []; this.paus = 1.2; this.o2T = 0; this.nRost = 0; this.nVit = 0;
+    const o = this.O, B = this.bit = new Bit({ cols: 8, rows: 16, cx: this.cx, top: 50, pad: 1, padB: 1 });
+    for (let j = 0; j < 16; j++) for (let c = 0; c <= 4; c++) B.s[B.kar(c, j)] = o.lager && (c === 0 || c === 4 || j === 15) ? o.m : 'Fe';
+    if (o.lager) for (const j of [9, 10]) B.s[B.kar(4, j)] = null;
+    if (o.block) for (let j = 8; j <= 13; j++) for (let c = 5; c <= 7; c++) B.s[B.kar(c, j)] = o.m;
+    B.ys = this.ys; B.yb = this.yb - 6; B.xl = this.x0 + 6; B.xr = this.x1 - 6;
+    this.P.bits = [B];
+    this.holdX = B.px(B.kar(2, 0));
+    const bort = (x, y, r) => x > B.px(B.kar(0, 0)) - 30 - r && x < B.px(B.kar(o.block ? 7 : 4, 1)) + 30 + r;
+    this.strö('O2', 7, this.P, bort);
+    this.strö('Naj', 3, this.P, bort);
+    this.strö('Cl', 3, this.P, bort);
+    this.rensaHl();
+    this.uiFast();
+  }
+  nyOffer() {
+    const o = this.O, B = this.bit;
+    if (!o.offer) return;
+    for (let j = 8; j <= 13; j++) for (let c = 5; c <= 7; c++) { const k = B.kar(c, j); if (!B.s[k] && !this.lamnar.has(k)) { B.s[k] = o.m; B.born[k] = this.t; } }
+    for (const p of this.ps) if (p.fast >= 0 && !B.s[p.fast]) p.fast = -1;
+    this.nyT = this.t;
+  }
+  oxKand() {   // de atomer som kan lämna elektroner: den oädlaste metallen vid ytan
+    const b = this.bit, lst = b.lista(i => b.s[i] && !this.lamnar.has(i) && b.exponerad(i));
+    let emin = Infinity; for (const i of lst) emin = Math.min(emin, MET[b.s[i]].E);
+    return lst.filter(i => MET[b.s[i]].E === emin);
+  }
+  // syret i vattnet tar elektroner från metallen
+  nara(dt) {
+    if (this.t < this.paus) return;
+    const b = this.bit, kand = this.oxKand();
+    if (!kand.length) return;
+    const ox = b.s[kand[0]], yta = b.lista(k => b.exponerad(k));
+    for (const p of this.ps) {
+      if (p.sp !== 'O2' || p.busy || p.dead || p.st !== 'liq') continue;
+      const k = b.narmast(yta, p.x, p.y);
+      if (k < 0) return;
+      const dx = p.x - b.px(k), dy = p.y - b.py(k), d = Math.hypot(dx, dy) || 1;
+      if (d > SP.O2.h / 2 + RA + 12) continue;
+      const takt = 1.4 * (1 + 1.3 * Math.max(0, MET[b.s[k]].E - MET[ox].E));
+      if (Math.random() > takt * dt) continue;
+      this.paus = this.t + 0.35;
+      this.korrodera(p, k);
+      return;
+    }
+  }
+  korrodera(o, k) {
+    const b = this.bit, rp = SP.O2.h / 2 + 1;
+    const dx = o.x - b.px(k), dy = o.y - b.py(k), d = Math.hypot(dx, dy) || 1;
+    const tx = b.px(k) + (dx / d) * (rp + RA), ty = b.py(k) + (dy / d) * (rp + RA), fx = o.x, fy = o.y;
+    const ex = b.px(k) + (dx / d) * (RA - 1), ey = b.py(k) + (dy / d) * (RA - 1);
+    o.busy = true; o.vx = o.vy = 0; o.got = 0; o.need = 4;
+    this.tok.push({ t0: this.t, dur: 0.15, steg: e => { o.x = fx + (tx - fx) * e; o.y = fy + (ty - fy) * e; }, slut: () => {} });
+    const valda = [];
+    for (let n = 0; n < 2; n++) {
+      let kand = this.oxKand();
+      if (this.O.block && kand.length && b.s[kand[0]] === this.O.m) {   // biten äts utifrån, så den sitter kvar mot järnet
+        const ytt = Math.max(...kand.map(i => i % b.cols));
+        kand = kand.filter(i => i % b.cols === ytt);
+      }
+      const i = b.narmast(kand, tx, ty);
+      if (i < 0) break;
+      this.lamnar.add(i); b.glod[i] = this.t; valda.push(i);
+    }
+    if (valda.length < 2) { for (const i of valda) this.lamnar.delete(i); o.busy = false; return; }
+    const joner = [];
+    this.efter(0.38, () => {
+      for (const i of valda) {
+        this.lamnar.delete(i);
+        const M = b.s[i], x = b.px(i), y = b.py(i), [nx, ny] = b.utat(i);
+        b.s[i] = null;
+        for (let e = 0; e < 2; e++) this.flyg([[x + rnd(-3, 3), y + rnd(-3, 3)], [ex, ey]], 120, () => { o.got++; this.eN++; if (o.got >= 4) this.syreKlar(o, joner, [dx / d, dy / d]); });
+        const j = this.ny(M + 'j', x + nx * 3, y + ny * 3, this.P); j.m = M; j.vx = nx * 70; j.vy = ny * 70;
+        this.ps.push(j); joner.push(j); this.spoke(M, x, y); this.blixt(x, y);
+      }
+    });
+  }
+  syreKlar(o, joner, [nx, ny]) {   // syremolekylen har fått fyra elektroner: det blir fyra hydroxidjoner
+    o.dead = true; o.got = 0; this.spoke('O2', o.x, o.y); this.blixt(o.x, o.y, true);
+    const oh = [];
+    for (let q = 0; q < 4; q++) {
+      const a = Math.atan2(ny, nx) + (q - 1.5) * 0.7, h = this.ny('OH', o.x + Math.cos(a) * 9, o.y + Math.sin(a) * 9, this.P);
+      h.vx = Math.cos(a) * 75; h.vy = Math.sin(a) * 75; oh.push(h); this.ps.push(h);
+    }
+    joner.forEach((j, n) => this.par.push({ j, oh: oh.slice(n * 2, n * 2 + 2), t0: this.t }));
+    this.o2T = this.t + 0.5;
+  }
+  // metalljonen och två hydroxidjoner söker sig till varandra och blir ett korn rost (eller vit beläggning)
+  stegPar() {
+    for (let i = this.par.length - 1; i >= 0; i--) {
+      const P = this.par[i], j = P.j, oh = P.oh.filter(h => !h.dead);
+      if (j.dead || P.klar) { if (j.dead) this.par.splice(i, 1); continue; }
+      let nara = true;
+      for (const h of oh) {
+        const dx = j.x - h.x, dy = j.y - h.y, d = Math.hypot(dx, dy) || 1;
+        if (d > SP[j.sp].r + SP.OH.r + 6) nara = false;
+        if (this.t - P.t0 > 0.7) { h.ax = (dx / d) * 90; h.ay = (dy / d) * 90; j.ax = -(dx / d) * 30; j.ay = -(dy / d) * 30; }
+      }
+      if ((nara && this.t - P.t0 > 0.9) || this.t - P.t0 > 4) {
+        P.klar = true; j.busy = true; for (const h of oh) h.busy = true;
+        const fr = oh.map(h => [h.x, h.y]);
+        this.tok.push({ t0: this.t, dur: 0.4, steg: e => oh.forEach((h, n) => { h.x = fr[n][0] + (j.x - fr[n][0]) * e; h.y = fr[n][1] + (j.y - fr[n][1]) * e; }), slut: () => {
+          j.dead = true; for (const h of oh) h.dead = true;
+          const rost = j.m === 'Fe', g = this.ny(rost ? 'rost' : 'vit', j.x, j.y, this.P);
+          g.st = 'sjunk'; g.vx = 0; g.vy = 10; this.ps.push(g); this.blixt(j.x, j.y, true);
+          if (rost) this.nRost++; else this.nVit++;
+        } });
+      }
+    }
+  }
+  kontakt(p, b, k) { if (p.st === 'sjunk' && p.fast < 0) { p.fast = k; p.vx = p.vy = 0; } }
+
+  steg(dt) {
+    this.stegTid(dt);
+    for (let i = this.tok.length - 1; i >= 0; i--) { const k = this.tok[i], e = ease((this.t - k.t0) / k.dur); k.steg(e); if (e >= 1) { this.tok.splice(i, 1); k.slut(); } }
+    this.stegFlyg(dt);
+    for (const p of this.ps) if (!p.busy) { p.ax = 0; p.ay = 0; }
+    this.stegPar();
+    this.rorelse(dt);
+    const b = this.bit;
+    for (const p of this.ps) if (p.fast >= 0 && !b.s[p.fast]) { p.fast = -1; p.vy = 5; }
+    this.nara(dt);
+    const nO2 = this.ps.filter(p => p.sp === 'O2' && !p.dead).length;
+    if (nO2 < 7 && this.t > this.o2T) {
+      const L = b.px(b.kar(0, 0)) - 40, R = b.px(b.kar(this.O.block ? 7 : 4, 1)) + 40;
+      let x = rnd(this.P.L + 20, this.P.R - 20);
+      for (let f = 0; f < 20 && x > L && x < R; f++) x = rnd(this.P.L + 20, this.P.R - 20);
+      const o = this.ny('O2', x, this.ys + 14, this.P); o.vy = 30; this.ps.push(o); this.krusning(x, this.ys);
+      this.o2T = this.t + 0.6;
+    }
+    this.stada();
+  }
+
+  // ---- rita
+  rita() {
+    if (!this.borja()) return;
+    const c = this.c, b = this.bit;
+    this.vatska(this.x0, this.x1, this.ys, this.yb, this.farg);
+    const topp = b.py(b.kar(0, 0)) - RA;
+    c.fillStyle = '#5b6770'; c.fillRect(this.holdX - 4, -30, 8, topp + 34);
+    rr(c, this.holdX - 30, topp - 12, 60, 15, 4); c.fill();
+    this.ritaBit(b);
+    this.yta(this.x0, this.x1, this.ys);
+    this.ritaPartiklar();
+    for (const p of this.ps) if (p.got && !p.dead) for (let q = 0; q < p.got; q++) { const a = q * 1.6 + this.t * 3; this.ritaE(p.x + Math.cos(a) * (SP[p.sp].h / 2 + 3), p.y + Math.sin(a) * (SP[p.sp].h / 2 + 3)); }
+    this.ritaFlyg();
+    this.ritaFx();
+    this.bagare(this.x0, this.x1, this.rim, this.yb);
+    this.bricka(30, 30, this.bok, BLA);
+    this.text(this.O.titel, 56, 24, 19, INK);
+    this.text('i saltvatten med syre', 56, 49, 15, MUTED, 'left', 400);
+    this.text(`efter ${komma(this.t * 0.1, 1)} år`, this.x1, 24, 17, INK, 'right');
+    if (this.eN) { this.blit('e', 37, 76); this.text(`${this.eN} elektroner har flyttat`, 47, 76, 15, '#a24f0c'); }
+    if (this.O.lager) {   // pil till repan
+      const k = b.kar(4, 9), x = b.px(k) + 6, y = b.py(k) + 10;
+      c.strokeStyle = PLF; c.lineWidth = 2.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x + 70, y - 34); c.lineTo(x + 16, y - 4); c.moveTo(x + 16, y - 4); c.lineTo(x + 28, y - 6); c.moveTo(x + 16, y - 4); c.lineTo(x + 22, y - 15); c.stroke();
+      this.text('repa', x + 74, y - 40, 15, PLF);
+    }
+  }
+
+  // ---- knappar, räknare, text
+  uiFast() {
+    const el = this.el, o = this.O;
+    for (const b of $$('.sub', el)) b.setAttribute('aria-checked', String(b.dataset.k === this.val));
+    $('.ny', el).disabled = !o.offer;
+    $('.ny', el).hidden = !o.offer;
+    const items = [{ id: 'Fe', en: SP.Fe.en, fl: SP.Fe.fl, n: () => this.bit.antal('Fe') }];
+    if (o.m !== 'Fe') items.push({ id: o.m, en: SP[o.m].en, fl: SP[o.m].fl, n: () => this.bit.antal(o.m) });
+    items.push({ id: 'O2', en: 'syremolekyl', fl: 'syremolekyler', n: () => this.ps.reduce((a, p) => a + (!p.dead && p.sp === 'O2' ? 1 : 0), 0) });
+    items.push({ id: 'rost', en: 'rostkorn', fl: 'rostkorn', n: () => this.nRost });
+    if (o.m === 'Zn' || o.m === 'Mg') items.push({ id: 'vit', en: 'vitt korn', fl: 'vita korn', n: () => this.nVit });
+    this.legend(items);
+    this._cap = null;
+  }
+  uiTick() {
+    this.uiLeg();
+    const o = this.O, b = this.bit, m = MET[o.m];
+    const kvar = b.lista(k => b.s[k] === o.m && b.exponerad(k)).length;
+    let cap;
+    if (this.val === 'jarn') cap = `<b>Järnet rostar.</b> Järnatomerna lämnar elektroner till syret i vattnet och blir järnjoner. Järnjonerna och hydroxidjonerna bildar rost.`;
+    else if (this.val === 'koppar') cap = `<b>Järnet rostar fortare.</b> Koppar är ädlare än järn. Järnatomerna lämnar elektroner som går genom kopparen till syret.`;
+    else if (o.offer && !kvar) cap = `<b>Offeranoden är slut.</b> Nu lämnar järnatomerna elektroner, och järnet rostar. Tryck på <b>Ny offeranod</b>.`;
+    else if (o.offer) cap = `<b>${o.best} skyddar järnet.</b> ${stor(m.namn)} är oädlare än järn, så ${m.namn}atomerna lämnar elektronerna i stället. Elektronerna går genom järnet till syret. ${o.best} offras – ${o.best === 'Zinken' ? 'den' : 'det'} är en offeranod.`;
+    else if (this.val === 'zinklager') cap = kvar
+      ? `<b>Förzinkat järn.</b> Zink är oädlare än järn. Även vid repan lämnar zinken elektronerna i stället för järnet, så järnet skyddas.`
+      : `<b>Zinklagret är slut.</b> Nu lämnar järnatomerna elektroner, och järnet rostar.`;
+    else cap = `<b>Nickel är ädlare än järn.</b> Vid repan lämnar järnatomerna elektroner, och rosten äter sig in under nickellagret.`;
+    this.cap(cap);
+    this.aria(`Järnbit ${this.bok}: ${o.titel.toLowerCase()}${o.lager ? ' med en repa' : ''} i saltvatten. ${this.leg.map(it => `${it.n()} ${it.n() === 1 ? it.en : it.fl}`).join(', ')}.`);
+  }
+}
+
+// ===== e-elektrolys.js
+// ---------- 4 Elektrolys: strömkällan tvingar fram reaktionerna
+const ELYS = {
+  cucl2: { namn: 'Kopparklorid', sm: 'CuCl2', X: 'Cu', an: 'Cl', mel: 'C', pel: 'C',
+    meq: 'Cu^2+ + 2 e^- → Cu', peq: '2 Cl^- → Cl2 + 2 e^-',
+    mtxt: 'Kopparjonerna är positiva och dras till minuspolen. Där tar de upp elektroner och blir koppar.',
+    ptxt: 'Kloridjonerna är negativa och dras till pluspolen. Där lämnar de elektroner och blir klorgas.',
+    varn: 'Klorgas är giftig. Gör försöket i dragskåp.' },
+  nicl2: { namn: 'Nickelklorid', sm: 'NiCl2', X: 'Ni', an: 'Cl', mel: 'C', pel: 'C',
+    meq: 'Ni^2+ + 2 e^- → Ni', peq: '2 Cl^- → Cl2 + 2 e^-',
+    mtxt: 'Nickeljonerna är positiva och dras till minuspolen. Där tar de upp elektroner och blir nickel.',
+    ptxt: 'Kloridjonerna är negativa och dras till pluspolen. Där lämnar de elektroner och blir klorgas.',
+    varn: 'Klorgas är giftig. Gör försöket i dragskåp.' },
+  znbr2: { namn: 'Zinkbromid', sm: 'ZnBr2', X: 'Zn', an: 'Br', mel: 'C', pel: 'C',
+    meq: 'Zn^2+ + 2 e^- → Zn', peq: '2 Br^- → Br2 + 2 e^-',
+    mtxt: 'Zinkjonerna är positiva och dras till minuspolen. Där tar de upp elektroner och blir zink.',
+    ptxt: 'Bromidjonerna är negativa och dras till pluspolen. Där lämnar de elektroner och blir brom, som färgar vätskan brun.',
+    varn: 'Brom är giftigt och frätande. Gör försöket i dragskåp.' },
+  galv: { namn: 'Galvanisering', sm: 'spik i zinksulfat', X: 'Zn', an: 'SO4', mel: 'Fe', pel: 'Zn',
+    meq: 'Zn^2+ + 2 e^- → Zn', peq: 'Zn → Zn^2+ + 2 e^-',
+    mtxt: 'Spiken är minuspol. Zinkjonerna tar upp elektroner och lägger sig som ett lager zink på spiken.',
+    ptxt: 'Zinkplattan är pluspol. Zinkatomerna lämnar elektroner och blir zinkjoner.' },
+};
+class ElektrolysScen extends Scen {
+  constructor(el) {
+    super(el, 960, 480);
+    this.SIG = 44;
+    this.x0 = 270; this.x1 = 690; this.rim = 186; this.ys = 212; this.yb = 470;
+    this.CX = [380, 580]; this.JY = 106; this.WY = 50;
+    this.P = { L: this.x0 + 4, R: this.x1 - 4, T: this.ys, B: this.yb - 4, bits: [] };
+    this.farg = VATTEN; this.val = 'cucl2';
+    const subs = $('.subs', el);
+    subs.innerHTML = Object.entries(ELYS).map(([k, o]) => `<button type="button" class="sub" role="radio" data-k="${k}"><i style="--c:${MET[o.X].ion}"></i><span><b>${o.namn}</b><small>${o.sm.includes(' ') ? o.sm : fHTML(o.sm)}${o.mel === 'C' ? ', kolstavar' : ''}</small></span></button>`).join('');
+    const bs = $$('.sub', subs);
+    bs.forEach((b, i) => {
+      b.addEventListener('click', () => { if (b.dataset.k !== this.val) { this.val = b.dataset.k; this.reset(); } });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = bs[(i + d + bs.length) % bs.length]; n.focus(); n.click();
+      });
+    });
+    $('.strom', el).addEventListener('click', () => { this.pa = !this.pa; if (this.pa) this.paT = this.t; this.uiFast(); });
+    $('.rst', el).addEventListener('click', () => this.reset());
+    this.reset();
+  }
+  get O() { return ELYS[this.val]; }
+  reset() {
+    this.tom();
+    const o = this.O;
+    this.el2 = [o.mel, o.pel].map((sp, i) => {
+      const nail = sp === 'Fe', b = new Bit({ cols: nail ? 2 : 3, rows: 15, cx: this.CX[i], top: 112, pad: 2, padB: 1 });
+      for (let j = 0; j < 15; j++) for (let c = 0; c < (nail ? 2 : 3); c++) b.s[b.kar(c, j)] = sp;
+      b.ys = this.ys; b.yb = this.yb - 6; b.xl = this.x0 + 6; b.xr = this.x1 - 6;
+      if (i === 1 && sp === 'Zn') b.hk = s => s + 'p';
+      return b;
+    });
+    this.P.bits = this.el2;
+    const bort = (x, y, r) => this.CX.some(cx => Math.abs(x - cx) < 46 + r);
+    this.strö(o.X + 'j', 8, this.P, bort);
+    this.strö(o.an, (8 * 2) / ANJ[o.an], this.P, bort);
+    for (const p of this.ps) p.m = p.sp.endsWith('j') ? p.sp.slice(0, -1) : null;
+    this.pa = false; this.paT = 0; this.ko = 0; this.upp = 0; this.ned = 0; this.bank = []; this.nGas = 0; this.lamnar = new Set();
+    this.nastaOx = 0; this.paus = 0; this.strom = 0;
+    const C = this.CX, W = this.WY;
+    this.ledn = new Ledning([[C[1], this.JY], [C[1], W], [555, W], [405, W], [C[0], W], [C[0], this.JY]], 24);
+    this.rensaHl();
+    this.uiFast();
+  }
+  flode(x, y, P) {
+    const u = (x - P.L) / (P.R - P.L), v = (y - P.T) / (P.B - P.T), A = 12 * Math.sin(this.t * 0.2 + 0.4);
+    return [A * Math.sin(2 * Math.PI * u) * Math.cos(Math.PI * v) * 0.6, -A * Math.cos(2 * Math.PI * u) * Math.sin(Math.PI * v)];
+  }
+  // ---- strömkällan drar jonerna: positiva mot minuspolen, negativa mot pluspolen
+  falt() {
+    for (const p of this.ps) {
+      if (p.busy || p.dead || p.st !== 'liq') continue;
+      const s = SP[p.sp];
+      if (!this.pa || s.typ !== 'jon') { p.ax = p.ay = 0; continue; }
+      const z = p.m ? 1 : -1, i = z > 0 ? 0 : 1, j = 1 - i, bj = this.el2[j], botten = bj.py(bj.kar(0, 14)) + RA;
+      let tx = this.CX[i], ty = clamp(p.y, this.ys + 30, this.el2[i].py(this.el2[i].kar(0, 14)));
+      // står den andra elektroden i vägen? Då går jonen runt under den
+      if ((i === 1 ? p.x < this.CX[j] + 20 : p.x > this.CX[j] - 20) && Math.abs(p.x - this.CX[j]) < 95 && p.y < botten + 14) { tx = this.CX[j] + (i === 1 ? 30 : -30); ty = botten + 40; }
+      const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1, k = this.O.an === 'SO4' && z < 0 ? 14 : 34;
+      p.ax = (dx / d) * k; p.ay = (dy / d) * k;
+    }
+  }
+  // ---- pluspolen: negativa joner (eller zinkatomer i plattan) lämnar elektroner
+  plusSida(dt) {
+    const o = this.O, b = this.el2[1], cx = this.CX[1];
+    if (o.pel === 'Zn') {   // zinkplattan löses upp
+      if (this.ko + this.upp >= 4 || this.t < this.nastaOx) return;
+      const lst = b.lista(k => b.s[k] === 'Zn' && !this.lamnar.has(k) && b.exponerad(k));
+      if (!lst.length) return;
+      const k = b.slat(lst); this.lamnar.add(k); b.glod[k] = this.t; this.nastaOx = this.t + 0.4; this.upp += 2;
+      this.efter(0.35, () => {
+        this.lamnar.delete(k);
+        const x = b.px(k), y = b.py(k), [nx, ny] = b.utat(k);
+        b.s[k] = null;
+        for (let e = 0; e < 2; e++) this.flyg([[x + rnd(-3, 3), y + rnd(-3, 3)], [cx, y], [cx, this.JY]], 220, () => { this.upp--; this.ko++; });
+        const j = this.ny('Znj', x + nx * 3, y + ny * 3, this.P); j.m = 'Zn'; j.vx = nx * 80; j.vy = ny * 80;
+        this.ps.push(j); this.spoke('Zn', x, y); this.blixt(x, y);
+      });
+      return;
+    }
+    if (this.ko + this.upp >= 4) return;
+    const yta = b.lista(k => b.exponerad(k));
+    for (const p of this.ps) {
+      if (p.sp !== o.an || p.busy || p.dead) continue;
+      const k = b.narmast(yta, p.x, p.y);
+      if (k < 0) return;
+      const dx = p.x - b.px(k), dy = p.y - b.py(k), d = Math.hypot(dx, dy) || 1, rp = SP[p.sp].r;
+      if (d > rp + RA + 14 || Math.random() > 6 * dt) continue;
+      // jonen lämnar sin elektron och blir en atom vid ytan
+      const ax = o.an === 'Cl' ? 'Clat' : 'Brat', ra = SP[ax].r;
+      const sx = b.px(k) + (dx / d) * (RA - 1), sy = b.py(k) + (dy / d) * (RA - 1);
+      this.spoke(p.sp, p.x, p.y);
+      p.sp = ax; p.born = this.t; p.busy = true; p.vx = p.vy = p.ax = p.ay = 0; p.hT = this.t; p.site = k;
+      p.x = b.px(k) + (dx / d) * (RA + ra - 1); p.y = b.py(k) + (dy / d) * (RA + ra - 1);
+      this.upp++;
+      this.flyg([[sx, sy], [cx, sy], [cx, this.JY]], 220, () => { this.upp--; this.ko++; });
+      return;
+    }
+  }
+  parAtomer() {   // två kloratomer (bromatomer) blir en molekyl
+    const o = this.O, ax = o.an === 'Cl' ? 'Clat' : 'Brat', mol = o.an === 'Cl' ? 'Cl2' : 'Br2';
+    const A = this.ps.filter(q => q.sp === ax && !q.dead && !q.par);
+    while (A.length >= 2) {
+      const a = A.shift();
+      let bi = -1, bd = Infinity;
+      A.forEach((q, i) => { const d = (q.x - a.x) ** 2 + (q.y - a.y) ** 2; if (d < bd) { bd = d; bi = i; } });
+      if (bd > 90 * 90 && this.t - a.hT < 2.5) continue;
+      const q = A.splice(bi, 1)[0], fx = q.x, fy = q.y;
+      a.par = q.par = true;
+      this.tok.push({ t0: this.t, dur: 0.35, steg: e => { q.x = fx + (a.x - fx) * e; q.y = fy + (a.y - fy) * e; }, slut: () => {
+        a.dead = q.dead = true;
+        const m = this.ny(mol, a.x + 8, a.y, this.P);
+        if (mol === 'Cl2') { m.st = 'bubbla'; m.vy = -25; m.vx = 15; } else { m.vx = 30; m.vy = rnd(-20, 20); }
+        this.ps.push(m); this.blixt(a.x, a.y, true);
+      } });
+    }
+  }
+  // ---- ledningen
+  kan() { return this.ko > 0 && this.bank.length + this.ned < 4; }
+  byt() {
+    this.ko--; this.ned++; this.eN++;
+    const b = this.el2[0], cx = this.CX[0], X = this.O.X, yta = b.lista(k => b.exponerad(k));
+    if (!yta.length) { this.ned--; return; }
+    let k = pick(yta), bd = Infinity;
+    for (const q of this.ps) if (q.m === X && !q.busy && !q.dead) { const kk = b.narmast(yta, q.x, q.y), d = (b.px(kk) - q.x) ** 2 + (b.py(kk) - q.y) ** 2; if (d < bd) { bd = d; k = kk; } }
+    const tx = b.px(k), ty = b.py(k);
+    this.flyg([[cx, this.JY], [cx, ty], [tx, ty]], 220, () => { this.ned--; this.bank.push({ k, ox: rnd(-3, 3), oy: rnd(-3, 3) }); });
+  }
+  // ---- minuspolen: positiva joner tar upp elektroner och blir metall
+  minusSida(dt) {
+    const b = this.el2[0], X = this.O.X;
+    if (this.bank.length < 2) return;
+    const yta = b.lista(k => b.exponerad(k));
+    for (const q of this.ps) {
+      if (q.m !== X || q.busy || q.dead) continue;
+      const k = b.narmast(yta, q.x, q.y);
+      if (k < 0) return;
+      const dx = q.x - b.px(k), dy = q.y - b.py(k), d = Math.hypot(dx, dy) || 1, rp = SP[q.sp].r;
+      if (d > rp + RA + 14 || Math.random() > 6 * dt) continue;
+      const fx = q.x, fy = q.y, tx = b.px(k) + (dx / d) * (rp + RA), ty = b.py(k) + (dy / d) * (rp + RA);
+      q.busy = true; q.vx = q.vy = q.ax = q.ay = 0; q.got = 0; q.need = 2;
+      this.tok.push({ t0: this.t, dur: 0.15, steg: e => { if (!q.inPlats) { q.x = fx + (tx - fx) * e; q.y = fy + (ty - fy) * e; } }, slut: () => {} });
+      for (let e = 0; e < 2; e++) {
+        let bi = 0, be = Infinity;
+        this.bank.forEach((E, i) => { const dd = (b.px(E.k) - tx) ** 2 + (b.py(E.k) - ty) ** 2; if (dd < be) { be = dd; bi = i; } });
+        const E = this.bank.splice(bi, 1)[0];
+        this.flyg([[b.px(E.k) + E.ox, b.py(E.k) + E.oy], [b.px(k) + (dx / d) * (RA - 1), b.py(k) + (dy / d) * (RA - 1)]], 120, () => { q.got++; if (q.got >= 2) this.deponera(q, b); });
+      }
+      return;
+    }
+  }
+  deponera(q, b) {
+    const i = b.plats(q.x, q.y), X = q.m;
+    if (i < 0) { q.busy = false; q.got = 0; return; }
+    b.res[i] = 1; q.inPlats = true;
+    const fx = q.x, fy = q.y, tx = b.px(i), ty = b.py(i);
+    this.tok.push({ t0: this.t, dur: 0.3, steg: e => { q.x = fx + (tx - fx) * e; q.y = fy + (ty - fy) * e; }, slut: () => {
+      b.res[i] = 0; b.s[i] = X; b.born[i] = this.t; q.dead = true; q.got = 0; this.spoke(q.sp, tx, ty); this.blixt(tx, ty);
+    } });
+  }
+  steg(dt) {
+    this.stegTid(dt);
+    this.falt();
+    let v = 0, flytt = 0;
+    if (this.pa) {
+      this.plusSida(dt);
+      v = 1.2 * this.ledn.gap;
+      flytt = this.ledn.flytta(v * dt, () => this.kan(), () => this.byt());
+      this.minusSida(dt);
+    }
+    const nu = v ? flytt / (v * dt) : 0;
+    this.strom += (nu - this.strom) * (1 - Math.exp(-dt / 0.4));
+    for (let i = this.tok.length - 1; i >= 0; i--) { const k = this.tok[i], e = ease((this.t - k.t0) / k.dur); k.steg(e); if (e >= 1) { this.tok.splice(i, 1); k.slut(); } }
+    this.stegFlyg(dt);
+    this.rorelse(dt);
+    this.parAtomer();
+    for (const p of this.ps) if (p.st === 'bubbla' && !p.dead && p.y <= this.ys + SP.Cl2.h / 2 + 1.5) {
+      p.dead = true; this.nGas++; this.krusning(p.x, this.ys); this.fx.push({ k: 'puff', sp: p.sp, x: p.x, y: this.ys - 8, t0: this.t, dur: 1.6 });
+    }
+    const b = this.el2[0];
+    for (const e of this.bank) if (!b.s[e.k]) { const k = b.narmast(b.lista(i => !!b.s[i]), b.px(e.k), b.py(e.k)); if (k >= 0) e.k = k; }
+    this.stada();
+  }
+
+  // ---- rita
+  kort(x, y, w, minus) {
+    const c = this.c, o = this.O, col = minus ? MIF : PLF;
+    let h = this.wrap(minus ? o.mtxt : o.ptxt, x + 16, y + 92, w - 30, 15, INK, 400, true) - y;
+    if (!minus && o.varn) h = this.wrap(o.varn, x + 44, y + h + 8, w - 58, 14, INK, 700, true) - y;
+    rr(c, x, y, w, Math.max(minus ? 196 : 236, h + 10), 12); c.fillStyle = minus ? '#eef5fb' : '#fdf0ef'; c.fill();
+    c.lineWidth = 2; c.strokeStyle = col; c.stroke();
+    this.pol(x + 24, y + 26, minus);
+    this.text(minus ? 'Minuspolen' : 'Pluspolen', x + 46, y + 27, 20, col);
+    drawEq(c, minus ? o.meq : o.peq, x + 16, y + 62, 17, INK, 'l');
+    let yy = this.wrap(minus ? o.mtxt : o.ptxt, x + 16, y + 92, w - 30, 15, INK);
+    if (!minus && o.varn) {
+      yy += 8;
+      c.fillStyle = '#f2c94c'; c.beginPath(); c.moveTo(x + 26, yy - 9); c.lineTo(x + 37, yy + 10); c.lineTo(x + 15, yy + 10); c.closePath(); c.fill();
+      c.strokeStyle = INK; c.lineWidth = 1.5; c.stroke(); this.text('!', x + 26, yy + 3, 13, INK, 'center');
+      this.wrap(o.varn, x + 44, yy, w - 58, 14, '#8a2a20', 700);
+    }
+  }
+  wrap(txt, x, y, maxW, size, col, vikt = 400, matt = false) {   // matt: räkna bara ut höjden
+    const c = this.c; c.font = `${vikt} ${size}px ${FONT}`;
+    let rad = '';
+    for (const ord of txt.split(' ')) {
+      const prov = rad ? rad + ' ' + ord : ord;
+      c.font = `${vikt} ${size}px ${FONT}`;
+      if (c.measureText(prov).width > maxW && rad) { if (!matt) this.text(rad, x, y, size, col, 'left', vikt); y += size * 1.32; rad = ord; }
+      else rad = prov;
+    }
+    if (rad && !matt) this.text(rad, x, y, size, col, 'left', vikt);
+    return y + size * 1.32;
+  }
+  rita() {
+    if (!this.borja()) return;
+    const c = this.c, o = this.O, C = this.CX, W = this.WY, JY = this.JY, t = this.t;
+    const nBr = this.ps.filter(p => p.sp === 'Br2' && !p.dead).length;
+    this.farg = mix(this.farg, poolFarg(this.ps, this.P, VATTEN, nBr ? [['#d99a4e', nBr * 0.8]] : null), 0.04);
+    if (this.nGas) {
+      const g = c.createLinearGradient(0, this.rim - 50, 0, this.ys);
+      g.addColorStop(0, 'rgba(190,220,90,0)'); g.addColorStop(1, `rgba(190,220,90,${Math.min(0.55, 0.06 * this.nGas)})`);
+      c.fillStyle = g; c.fillRect(this.x0, this.rim - 50, this.x1 - this.x0, this.ys - this.rim + 50);
+    }
+    this.vatska(this.x0, this.x1, this.ys, this.yb, this.farg);
+    for (const b of this.el2) {
+      if (b.hk && this.hl.size) { c.fillStyle = this.hlFarg(); for (let k = 0; k < b.n; k++) if (b.s[k] && this.hl.has(b.hk(b.s[k]))) this.glans(b.px(k), b.py(k), RA - 2); }
+      this.ritaBit(b);
+    }
+    const bm = this.el2[0];
+    for (const e of this.bank) this.ritaE(bm.px(e.k) + e.ox, bm.py(e.k) + e.oy);
+    for (let q = 0; q < this.ko; q++) this.ritaE(C[1], JY + 10 + q * 11);
+    this.yta(this.x0, this.x1, this.ys);
+    this.ritaPartiklar();
+    for (const p of this.ps) if (p.got && !p.dead) for (let q = 0; q < p.got; q++) { const a = q * 2.1 + t * 3; this.ritaE(p.x + Math.cos(a) * (SP[p.sp].r + 1), p.y + Math.sin(a) * (SP[p.sp].r + 1)); }
+    this.ritaFlyg();
+    this.ritaFx();
+    for (const f of this.fx) if (f.k === 'puff') { const e = (t - f.t0) / f.dur; this.blit(f.sp, f.x + 12 * e, f.y - 46 * e, 1, 1 - e); }
+    this.bagare(this.x0, this.x1, this.rim, this.yb);
+
+    // ledningar och strömkälla
+    c.strokeStyle = '#37434b'; c.lineWidth = 5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(C[0], JY - 2); c.lineTo(C[0], W); c.lineTo(405, W); c.moveTo(555, W); c.lineTo(C[1], W); c.lineTo(C[1], JY - 2); c.stroke();
+    for (let i = 0; i < this.ledn.n; i++) { const [x, y] = this.ledn.pos(i); if (x > 398 && x < 562 && y < W + 1) continue; this.ritaE(x, y); }
+    rr(c, 400, 22, 160, 58, 10); c.fillStyle = '#2f3b43'; c.fill();
+    this.text('Strömkälla', 480, 43, 16, '#fff', 'center');
+    this.text(this.pa ? 'på' : 'av', 480, 63, 13, this.pa ? '#ffd23f' : '#aab7bf', 'center');
+    this.pol(416, W, true); this.pol(544, W, false);
+    if (this.pa && this.strom > 0.05) {   // pilar: elektronernas väg
+      c.strokeStyle = ELF; c.lineWidth = 2.5;
+      for (const [x, y, dx] of [[C[1] + 26, 90, 0], [C[0] - 26, 90, 1]]) {
+        c.beginPath();
+        if (dx) { c.moveTo(x, y - 18); c.lineTo(x, y + 14); c.moveTo(x - 6, y + 7); c.lineTo(x, y + 14); c.lineTo(x + 6, y + 7); }
+        else { c.moveTo(x, y + 14); c.lineTo(x, y - 18); c.moveTo(x - 6, y - 11); c.lineTo(x, y - 18); c.lineTo(x + 6, y - 11); }
+        c.stroke();
+      }
+      this.text('e⁻', C[1] + 40, 90, 15, '#a24f0c', 'left'); this.text('e⁻', C[0] - 40, 90, 15, '#a24f0c', 'right');
+    }
+    this.text(o.mel === 'Fe' ? 'spik (järn)' : 'kolstav', C[0] - 40, 152, 14, MUTED, 'right');
+    this.text(o.pel === 'Zn' ? 'zinkplatta' : 'kolstav', C[1] + 40, 152, 14, MUTED, 'left');
+    this.kort(18, 128, 232, true);
+    this.kort(710, 128, 232, false);
+    const lsg = o.an === 'SO4' ? 'zinksulfat' : o.namn.toLowerCase();
+    c.font = `700 14px ${FONT}`; const lw = c.measureText(lsg).width;
+    rr(c, this.x0 + 8, this.yb - 27, lw + 12, 22, 11); c.fillStyle = 'rgba(255,255,255,.72)'; c.fill();
+    this.text(lsg, this.x0 + 14, this.yb - 16, 14, MUTED, 'left', 700);
+  }
+
+  // ---- knappar, räknare, text
+  uiFast() {
+    const el = this.el, o = this.O;
+    for (const b of $$('.sub', el)) b.setAttribute('aria-checked', String(b.dataset.k === this.val));
+    const sb = $('.strom', el); $('span', sb).textContent = this.pa ? 'Stäng av strömmen' : 'Slå på strömmen'; sb.classList.toggle('alt', this.pa);
+    const raknaP = sp => () => this.ps.reduce((a, q) => a + (!q.dead && q.sp === sp ? 1 : 0), 0), X = o.X;
+    const items = [
+      { id: X + 'j', en: SP[X + 'j'].en, fl: SP[X + 'j'].fl, n: raknaP(X + 'j') },
+      { id: X, en: `${SP[X].en} vid minuspolen`, fl: `${SP[X].fl} vid minuspolen`, n: () => this.el2[0].antal(X) },
+    ];
+    if (o.pel === 'Zn') items.push({ id: 'Znp', ik: 'Zn', en: 'zinkatom i plattan', fl: 'zinkatomer i plattan', n: () => this.el2[1].antal('Zn') });
+    else {
+      items.push({ id: o.an, en: SP[o.an].en, fl: SP[o.an].fl, n: raknaP(o.an) });
+      if (o.an === 'Cl') items.push({ id: 'Cl2', en: 'klormolekyl har bubblat upp', fl: 'klormolekyler har bubblat upp', n: () => this.nGas });
+      else items.push({ id: 'Br2', en: 'brommolekyl', fl: 'brommolekyler', n: raknaP('Br2') });
+    }
+    items.push({ id: 'e', en: 'elektron genom strömkällan', fl: 'elektroner genom strömkällan', n: () => this.eN });
+    this.legend(items);
+    this._cap = null;
+  }
+  uiTick() {
+    this.uiLeg();
+    const o = this.O, x = MET[o.X], kvar = this.ps.some(p => p.m === o.X && !p.dead && !p.busy) || this.ps.some(p => p.busy && p.m === o.X);
+    const anj = o.an === 'Cl' ? 'kloridjonerna' : o.an === 'Br' ? 'bromidjonerna' : '';
+    let cap;
+    if (!this.pa) cap = `Strömmen är av. Jonerna rör sig åt alla håll. Tryck på <b>Slå på strömmen</b>.`;
+    else if (o.pel !== 'Zn' && !kvar && this.strom < 0.2) cap = `<b>${stor(x.namn)}jonerna är slut.</b> Strömmen stannar.`;
+    else if (o.pel === 'Zn' && this.strom < 0.2 && this.ko + this.upp === 0 && !this.el2[1].lista(k => this.el2[1].s[k] === 'Zn' && this.el2[1].exponerad(k)).length) cap = `<b>Zinkplattan är slut under vätskeytan.</b> Strömmen stannar. Spiken har fått ett lager zink.`;
+    else if (o.pel === 'Zn') cap = `Strömkällan pumpar elektroner till spiken. <b class="mi">Vid minuspolen tar zinkjonerna upp elektroner</b> och blir ett lager zink. <b class="pl">Vid pluspolen lämnar zinkatomerna elektroner</b> och blir zinkjoner.`;
+    else cap = `Strömkällan tvingar elektronerna att gå. <b class="mi">Vid minuspolen tar ${x.namn}jonerna upp elektroner.</b> <b class="pl">Vid pluspolen lämnar ${anj} elektroner.</b> I ett galvaniskt element är det tvärtom: där lämnar metallatomer elektroner vid minuspolen.`;
+    this.cap(cap);
+    this.aria(`Elektrolys av ${o.namn.toLowerCase()}. Strömmen är ${this.pa ? 'på' : 'av'}. ${this.leg.map(it => `${it.n()} ${it.n() === 1 ? it.en : it.fl}`).join(', ')}.`);
+  }
+}
+
+// ===== f-start.js
+// ---------- start
+bygg();
+const VY = { 1: [], 2: [], 3: [], 4: [] };
+VY[1] = [new MetallScen($('#m1'), 'A', 'Fe', 'Cu'), new MetallScen($('#m2'), 'B', 'Cu', 'Fe')];
+if (typeof ElementScen !== 'undefined') VY[2] = [new ElementScen($('#g1'))];
+if (typeof KorrScen !== 'undefined') VY[3] = [new KorrScen($('#k1'), 'A', 'jarn'), new KorrScen($('#k2'), 'B', 'zink')];
+if (typeof ElektrolysScen !== 'undefined') VY[4] = [new ElektrolysScen($('#e1'))];
+const ALLA = [].concat(VY[1], VY[2], VY[3], VY[4]);
+const HASH = { 1: 'metall', 2: 'element', 3: 'korrosion', 4: 'elektrolys' };
+
+const toast = $('#toast'); let toastT = 0;
+function visa(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
+function visaVy(n, fokus) {
+  n = clamp(n | 0, 1, 4); ui.vy = n;
+  for (const b of $$('.tab')) { const on = b.dataset.v === String(n); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
+  for (let i = 1; i <= 4; i++) $('#v' + i).hidden = i !== n;
+  try { if (location.hash.slice(1) !== HASH[n]) history.replaceState(null, '', '#' + HASH[n]); } catch (e) { /* inbäddad sida */ }
+  for (const s of VY[n]) { s.resize(); s._pil = null; }
+  if (fokus) $('#t' + n).focus();
+}
+for (const b of $$('.tab')) {
+  b.addEventListener('click', () => visaVy(+b.dataset.v));
+  b.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); visaVy(((ui.vy - 1 + d + 4) % 4) + 1, true); }
+  });
+}
+function sattFart(f) { ui.fart = f; for (const b of $$('#fart button')) b.setAttribute('aria-checked', String(+b.dataset.f === f)); }
+for (const b of $$('#fart button')) b.addEventListener('click', () => sattFart(+b.dataset.f));
+sattFart(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1);
+function sattPaus(v) { ui.paused = v; const b = $('#bPause'); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'Fortsätt' : 'Paus'; }
+$('#bPause').addEventListener('click', () => sattPaus(!ui.paused));
+$('#bFull').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (e) { visa('Helskärm går inte här. Tryck F11.'); }
+});
+const dlg = $('#info');
+$('#bInfo').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+$('#bClose').addEventListener('click', () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (dlg.open && e.key !== 'Escape')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' || (k === ' ' && (e.target === document.body || e.target.tagName === 'CANVAS'))) { e.preventDefault(); sattPaus(!ui.paused); }
+  else if (k === 's') { const F = [0.3, 1, 3]; sattFart(F[(F.indexOf(ui.fart) + 1) % F.length]); }
+  else if (k >= '1' && k <= '4' && !/INPUT|TEXTAREA/.test(e.target.tagName)) visaVy(+k);
+});
+function nyttTypsnitt() { bygg(); for (const s of ALLA) { s.nyaSprites(); s.legFor = null; s.uiFast(); } }
+if (document.fonts) {
+  document.fonts.load(`700 20px "Andika"`).then(nyttTypsnitt, () => {});
+  document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', nyttTypsnitt);
+}
+const start = Object.keys(HASH).find(k => HASH[k] === location.hash.slice(1));
+visaVy(start ? +start : 1);
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const real = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const dtTot = ui.paused ? 0 : real * ui.fart, n = Math.max(1, Math.ceil(dtTot / 0.02)), dt = dtTot / n;
+  for (const s of VY[ui.vy]) {
+    try { if (dtTot > 0) for (let i = 0; i < n; i++) s.steg(dt); s.uiTick(real); s.rita(); }
+    catch (e) { if (!s.fel) { s.fel = true; console.error(e); } }
+  }
+}
+requestAnimationFrame(frame);
+setTimeout(() => { for (const s of VY[1]) s.sank(); }, 700);
+window.simulering = { VY, ui, visaVy, sattFart, sattPaus };
+
+}
+</script>
+</body>
+</html>
