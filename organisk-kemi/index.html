@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organiska molekyler</title>
+<meta name="description" content="Bygg kolväten, alkoholer och organiska syror med en molekylbyggsats, se hur namn, summaformel och kokpunkt ändras och låt en alkohol och en syra bilda en ester.">
+<meta name="arskurs" content="8">
+<meta name="amne" content="Kemi">
+<meta name="claude:search" content="Interaktiv simulering i organisk kemi för högstadiet. En virtuell molekylbyggsats med svarta kolatomer, vita väteatomer och röda syreatomer. Två paneler sida vid sida där man bygger metanserien en kolatom i taget, byter till dubbel- och trippelbindning, grenar kedjan till isomerer och gör alkoholer och karboxylsyror. Namn, summaformel och kokpunkt följer med. Ett eget läge låter en alkohol och en syra reagera till en ester och vatten. Samma stil som simuleringen Syror och baser i vatten, gjord för projektor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+/* VOICE  vardagligt klassrumsverktyg: lugnt, tydligt, läsbart från sista bänkraden
+   IDEA   häftets molekylbyggsats får liv: svarta kol med fyra hål, vita väte, röda syre, pinnar som bindningar
+   PICTURE två byggplattor sida vid sida där atomerna flyger ur byggsatsen och fäster en i taget
+   COLOUR vitt papper, bläck #10232d, häftets rubrikblå #0f4761; blått = alkoholens del, orange = syrans del
+   TYPE   Andika (gjord för läsning, tydliga l, I och 0) 700 för rubrik, siffror och knappar, 400 för text
+   LAYOUT en skärm: rubrikrad, två lika paneler (molekyl, knappar, kokpunkt, räknare); esterläget är en bred panel; staplas under 900 px */
+:root{color-scheme:light;--bg:#fff;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--end:#a3620a;--alk:#2f63c9;--syr:#c8621d;--hl:#ffd23f;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(15px,.55vw + 9px,21px);height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.35 var(--font);overflow-x:clip}
+button{font:inherit;color:inherit}
+sub,sup{font-size:.7em;line-height:0}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .8rem;padding:.5rem max(16px,1.2vw);border-bottom:3px solid var(--accent)}
+h1{margin:0;font-size:clamp(1.4rem,1vw + .85rem,2rem);line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+.lage{display:inline-flex;gap:.2rem;margin-right:auto;padding:.18rem;border:1.5px solid var(--line);border-radius:999px;background:#fff}
+.lage .tb{min-height:40px;border:0;padding:0 .8rem}
+.lage .tb[aria-selected=true]{background:var(--accent);color:#fff}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.sw{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .65rem 0 .5rem;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;user-select:none;font-weight:700;font-size:.88rem;background:#fff}
+.sw input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:2.1rem;height:1.2rem;border-radius:999px;background:#c3d0d7;position:relative;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:.15rem;left:.15rem;width:.9rem;height:.9rem;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(.9rem)}
+.sw:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.tb{min-height:44px;padding:0 .85rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.88rem;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb:hover,.sw:hover,.sub:hover,.cnt:hover{border-color:var(--accent)}
+.lage .tb:hover{box-shadow:inset 0 0 0 1.5px var(--accent)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.lab{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto auto auto;gap:.5rem;padding:.6rem max(16px,1.2vw) .7rem;min-height:0}
+.panel+.panel{border-left:2px solid var(--line)}
+.subs{display:flex;flex-wrap:wrap;gap:.4rem}
+.sub{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.28rem .8rem .28rem .7rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.1}
+.sub b{display:block;font-size:1rem}
+.sub small{display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+.sub i{flex:none;width:.72rem;height:.72rem;border-radius:50%;background:var(--alk)}
+.sub.syr i{background:var(--syr)}
+.sub[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sub[aria-checked=true] small{color:#d2e3ec}
+.sub[aria-checked=true] i{box-shadow:0 0 0 2px #fff}
+.fig{position:relative;min-height:0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:.7rem;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;font-size:1.02rem;cursor:pointer;white-space:nowrap}
+.btn svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.dil{background:#fff;color:var(--accent)}
+.btn.rst{background:#fff;color:var(--muted);border-color:var(--line);margin-left:auto}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.15)}
+.btn.rst:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+.tp{position:relative;padding:2rem .35rem 0}
+.tp-bar{position:relative;display:grid;grid-template-columns:44fr 56fr;height:1.2rem;border:2px solid var(--ink);border-radius:.25rem;overflow:hidden}
+.tp-bar span:first-child{background:linear-gradient(90deg,#7fb0e3,#cfe3f6)}
+.tp-bar span:last-child{background:linear-gradient(90deg,#fde7c8,#f0975a)}
+.tp-bar::after{content:"";position:absolute;top:0;bottom:0;left:44%;width:3px;margin-left:-1.5px;background:var(--ink)}
+.tp-num{position:relative;height:1.05rem;margin-top:.15rem;font-size:.76rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.tp-num span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.tp-num span.rum{color:var(--ink)}
+.tp-pin{position:absolute;top:1.62rem;height:calc(1.2rem + .75rem);width:4px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 1.5px #fff}
+.tp-val{position:absolute;top:0;white-space:nowrap;background:var(--ink);color:#fff;font-weight:700;font-size:1.02rem;line-height:1.5rem;padding:0 .6rem;border-radius:.45rem;font-variant-numeric:tabular-nums}
+.tp-val small{font-size:.8em;font-weight:400;margin-left:.3rem;opacity:.9}
+.read{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1rem}
+.leg{display:flex;flex-wrap:wrap;gap:.4rem}
+.cnt{display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.2rem .7rem .2rem .4rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.05}
+.cnt img{display:block;flex:none}
+.cnt b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cnt small{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
+.cnt.grp{padding-left:.7rem}
+.cnt.grp b{font-size:1.08rem;white-space:nowrap}
+.cnt[aria-pressed=true]{border-color:#d99a00;background:#fff4cf;box-shadow:inset 0 0 0 2px var(--hl)}
+.sf{display:grid;gap:.15rem;justify-items:end;text-align:right}
+.sf .fl{font-size:.8rem;font-weight:700;color:var(--muted)}
+.sf .fv{font-size:1.5rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sf .fa{font-size:.8rem;font-weight:700;color:var(--muted);min-height:1.35em}
+.cap{margin:0;font-size:1rem;min-height:2.7em}
+.cap b{color:var(--accent)}
+.est{grid-template-columns:minmax(0,1fr)}
+.est .panel{grid-template-rows:auto minmax(220px,1fr) auto auto auto auto}
+.subs2{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.gl{font-weight:700;font-size:.85rem;color:var(--muted);margin-right:.15rem}
+.ekv{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .55rem;margin:0;font-size:1.4rem;font-weight:700;line-height:1.2}
+.ekv .pil{color:var(--muted);font-weight:400}
+.ekv .a{color:var(--alk)}
+.ekv .s{color:var(--syr)}
+.ekv .q{color:var(--muted)}
+.ekv .es{white-space:nowrap}
+.sf.doft .fv{font-size:1.2rem}
+dialog{width:min(42rem,calc(100% - 32px));border:0;border-radius:1rem;padding:1.3rem 1.5rem;color:var(--ink);background:#fff;box-shadow:0 24px 60px -20px rgba(16,35,45,.55)}
+dialog::backdrop{background:rgba(16,35,45,.45)}
+dialog h2{margin:0 0 .6rem;font-size:1.45rem;line-height:1.1;color:var(--accent)}
+dialog ul{margin:0;padding-left:1.1rem;display:grid;gap:.5rem}
+dialog .keys{margin:.9rem 0 0;font-size:.86rem;color:var(--muted)}
+dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (min-width:900px) and (min-height:600px){body{height:100%}.lab{flex:1 1 0;min-height:0}}
+@media (min-width:900px) and (max-height:599px){.fig{aspect-ratio:640/440}.est .fig{aspect-ratio:1280/440}}
+@media (max-width:899px){.lab{grid-template-columns:minmax(0,1fr)}.panel+.panel{border-left:0;border-top:3px solid var(--line)}.fig{aspect-ratio:640/440}.est .fig{aspect-ratio:640/420}.cap{min-height:0}}
+@media (max-width:1360px){.sw,.tb{font-size:.82rem}.sw{gap:.38rem;padding:0 .55rem 0 .45rem}.sw input{width:1.9rem}.sw input:checked::after{transform:translateX(.7rem)}.tb{padding:0 .7rem}.lage .tb{padding:0 .65rem}.top{gap:.45rem .6rem}}
+@media (min-width:900px) and (max-width:1210px){.btn{padding:0 .75rem;gap:.4rem}.btn.rst span{display:none}}
+@media (max-width:560px){.btn{padding:0 .8rem}.btn.rst span{display:none}.sf{justify-items:start;text-align:left}.ekv{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){.sw input,.sw input::after,.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Organiska molekyler</h1>
+  <div class="lage" role="tablist" aria-label="Läge">
+    <button type="button" class="tb" role="tab" id="mBygg" aria-selected="true" aria-controls="bygg">Bygg molekyler</button>
+    <button type="button" class="tb" role="tab" id="mEster" aria-selected="false" aria-controls="ester" tabindex="-1">Gör en ester</button>
+  </div>
+  <div class="tools">
+    <label class="sw"><input type="checkbox" id="tStruk"><span>Strukturformel</span></label>
+    <label class="sw"><input type="checkbox" id="tBind"><span>Räkna bindningar</span></label>
+    <label class="sw"><input type="checkbox" id="tSlow"><span>Sakta</span></label>
+    <button type="button" class="tb" id="bPause" aria-pressed="false">Paus</button>
+    <button type="button" class="tb" id="bFull">Helskärm</button>
+    <button type="button" class="tb" id="bInfo">Om modellen</button>
+  </div>
+</header>
+
+<main class="lab" id="bygg" role="tabpanel" aria-labelledby="mBygg">
+  <section class="panel" id="A" aria-label="Molekyl A">
+    <div class="subs" role="radiogroup" aria-label="Sorts ämne i A">
+      <button type="button" class="sub" role="radio" data-f="alkan"><span><b>Alkan</b><small>C–C · -an</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alken"><span><b>Alken</b><small>C=C · -en</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alkyn"><span><b>Alkyn</b><small>C≡C · -yn</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alkohol"><span><b>Alkohol</b><small>–OH · -ol</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="syra"><span><b>Syra</b><small>–COOH · -syra</small></span></button>
+    </div>
+    <div class="fig"><canvas role="img" aria-label="Molekyl A"></canvas></div>
+    <div class="acts">
+      <button type="button" class="btn add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Kolatom</span></button>
+      <button type="button" class="btn dil del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Kolatom</span></button>
+      <button type="button" class="btn dil form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h9M13 12l5-5M13 12l5 5"/></svg><span>Byt form</span></button>
+      <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+    </div>
+    <div class="tp"><div class="tp-bar"><span></span><span></span></div><div class="tp-num"></div><div class="tp-pin"></div><div class="tp-val">Kokpunkt</div></div>
+    <div class="read"><div class="leg"></div><div class="sf"><span class="fl">Summaformel</span><span class="fv"></span><span class="fa"></span></div></div>
+    <p class="cap" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="B" aria-label="Molekyl B">
+    <div class="subs" role="radiogroup" aria-label="Sorts ämne i B">
+      <button type="button" class="sub" role="radio" data-f="alkan"><span><b>Alkan</b><small>C–C · -an</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alken"><span><b>Alken</b><small>C=C · -en</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alkyn"><span><b>Alkyn</b><small>C≡C · -yn</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="alkohol"><span><b>Alkohol</b><small>–OH · -ol</small></span></button>
+      <button type="button" class="sub" role="radio" data-f="syra"><span><b>Syra</b><small>–COOH · -syra</small></span></button>
+    </div>
+    <div class="fig"><canvas role="img" aria-label="Molekyl B"></canvas></div>
+    <div class="acts">
+      <button type="button" class="btn add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Kolatom</span></button>
+      <button type="button" class="btn dil del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Kolatom</span></button>
+      <button type="button" class="btn dil form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h9M13 12l5-5M13 12l5 5"/></svg><span>Byt form</span></button>
+      <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+    </div>
+    <div class="tp"><div class="tp-bar"><span></span><span></span></div><div class="tp-num"></div><div class="tp-pin"></div><div class="tp-val">Kokpunkt</div></div>
+    <div class="read"><div class="leg"></div><div class="sf"><span class="fl">Summaformel</span><span class="fv"></span><span class="fa"></span></div></div>
+    <p class="cap" aria-live="polite"></p>
+  </section>
+</main>
+
+<main class="lab est" id="ester" role="tabpanel" aria-labelledby="mEster" hidden>
+  <section class="panel" id="E" aria-label="Gör en ester">
+    <div class="subs2">
+      <div class="grp" role="radiogroup" aria-label="Alkohol">
+        <span class="gl">Alkohol</span>
+        <button type="button" class="sub" role="radio" data-a="1"><i></i><span><b>Metanol</b><small>1 kol</small></span></button>
+        <button type="button" class="sub" role="radio" data-a="2"><i></i><span><b>Etanol</b><small>2 kol</small></span></button>
+        <button type="button" class="sub" role="radio" data-a="3"><i></i><span><b>Propanol</b><small>3 kol</small></span></button>
+        <button type="button" class="sub" role="radio" data-a="4"><i></i><span><b>Butanol</b><small>4 kol</small></span></button>
+        <button type="button" class="sub" role="radio" data-a="iso"><i></i><span><b>Isoamylalkohol</b><small>3-metylbutanol, 5 kol</small></span></button>
+      </div>
+      <div class="grp" role="radiogroup" aria-label="Syra">
+        <span class="gl">Syra</span>
+        <button type="button" class="sub syr" role="radio" data-s="1"><i></i><span><b>Metansyra</b><small>myrsyra</small></span></button>
+        <button type="button" class="sub syr" role="radio" data-s="2"><i></i><span><b>Etansyra</b><small>ättiksyra</small></span></button>
+        <button type="button" class="sub syr" role="radio" data-s="3"><i></i><span><b>Propansyra</b><small>3 kol</small></span></button>
+        <button type="button" class="sub syr" role="radio" data-s="4"><i></i><span><b>Butansyra</b><small>smörsyra</small></span></button>
+      </div>
+    </div>
+    <div class="fig"><canvas role="img" aria-label="Alkohol och syra"></canvas></div>
+    <div class="acts">
+      <button type="button" class="btn add" id="eGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M12 6l6 6-6 6"/></svg><span>Reagera</span></button>
+      <button type="button" class="btn rst" id="eRst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+    </div>
+    <p class="ekv" aria-live="polite"></p>
+    <div class="read"><div class="leg"></div><div class="sf doft"><span class="fl">Doft</span><span class="fv"></span><span class="fa"></span></div></div>
+    <p class="cap" aria-live="polite"></p>
+  </section>
+</main>
+
+<dialog id="info" aria-labelledby="infoT">
+  <h2 id="infoT">Om modellen</h2>
+  <ul>
+    <li><b>Byggsatsen som i häftet.</b> Svart kula = kol med fyra hål, vit = väte med ett hål, röd = syre med två hål. Korta pinnar är enkelbindningar. Långa, böjda pinnar är dubbel- och trippelbindningar. Ett tomt hål syns som en mörk prick.</li>
+    <li><b>Platt bild.</b> Riktiga molekyler är tredimensionella. Här ligger de platt, som när man ritar en strukturformel. Slå på <b>Strukturformel</b> för att se samma molekyl ritad som i boken.</li>
+    <li><b>Gruppens plats.</b> I modellen sitter dubbelbindningen, trippelbindningen, OH-gruppen och COOH-gruppen alltid längst ut i kedjan.</li>
+    <li><b>Kokpunkter</b> gäller vid vanligt lufttryck och är avrundade. Det svarta strecket på skalan är rumstemperatur, 20 °C. Etyn blir gas direkt från fast form vid −84 °C.</li>
+    <li><b>Estern.</b> I verkligheten går reaktionen långsamt. Med värme och några droppar koncentrerad svavelsyra går den fortare. Dofterna kommer från tabeller över estrar. Där ingen säker beskrivning finns står det bara fruktigt.</li>
+    <li><b>Rörelsen.</b> Atomerna i en molekyl står aldrig helt still. Här skakar de lite.</li>
+  </ul>
+  <p class="keys">Tangenter: P paus, S sakta, F strukturformel, B räkna bindningar. Klicka på en räknare under molekylen för att markera de atomerna.</p>
+  <div class="row"><button type="button" class="btn" id="bClose">Stäng</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const FONT = '"Andika","Segoe UI",system-ui,-apple-system,sans-serif';
+const INK = '#10232d', MUTED = '#566b75', ACC = '#0f4761', END = '#a3620a', ALK = '#2f63c9', SYR = '#c8621d', ROD = '#c0392b';
+const MAXN = 10;
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const lerp = (a, b, t) => a + (b - a) * t;
+const stor = s => s.charAt(0).toUpperCase() + s.slice(1);
+const minus = v => (v < 0 ? '−' + Math.abs(v) : String(v));
+let spare = null;
+const gauss = () => {
+  if (spare !== null) { const g = spare; spare = null; return g; }
+  let u = 0; while (!u) u = Math.random();
+  const v = Math.random(), m = Math.sqrt(-2 * Math.log(u));
+  spare = m * Math.sin(2 * Math.PI * v);
+  return m * Math.cos(2 * Math.PI * v);
+};
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+// ---------- byggsatsens kulor: färg, storlek och antal hål
+const EL = {
+  C: { r: 0.3, val: 4, ljus: '#6b7880', mork: '#14191c', kant: '#000000', txt: '#ffffff', en: 'kolatom', fl: 'kolatomer', fack: 8.4 },
+  H: { r: 0.2, val: 1, ljus: '#ffffff', mork: '#d0dae0', kant: '#6c7f89', txt: INK, en: 'väteatom', fl: 'väteatomer', fack: 6.4 },
+  O: { r: 0.28, val: 2, ljus: '#f6867a', mork: '#b9231a', kant: '#6e130d', txt: '#ffffff', en: 'syreatom', fl: 'syreatomer', fack: 8 },
+};
+function kula(el, ppu) {   // färdigritad kula (sprite), ppu = skärmpixlar per bindningslängd
+  const E = EL[el], r = E.r * ppu, pad = Math.ceil(r * 0.1) + 2, S = Math.ceil(2 * (r + pad));
+  const cv = document.createElement('canvas'); cv.width = cv.height = Math.max(4, S);
+  const c = cv.getContext('2d'), m = cv.width / 2;
+  const g = c.createRadialGradient(m - r * 0.36, m - r * 0.42, r * 0.08, m, m, r);
+  g.addColorStop(0, E.ljus); g.addColorStop(1, E.mork);
+  c.beginPath(); c.arc(m, m, r, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  c.lineWidth = Math.max(1, r * 0.08); c.strokeStyle = E.kant; c.stroke();
+  c.fillStyle = E.txt; c.font = `700 ${(r * 1.08).toFixed(1)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(el, m, m + r * 0.07);
+  return { cv, S: cv.width };
+}
+const ICON = {};
+function ikoner() { for (const k in EL) ICON[k] = kula(k, 96).cv.toDataURL(); }
+
+// ---------- molekyler: atomer med plats (i bindningslängder) och bindningar
+const LCH = 0.8, DG = LCH * Math.SQRT1_2;
+const bk = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const nyMol = () => ({ at: new Map(), bo: new Map(), grp: new Set(), del: new Map() });
+function atom(m, id, el, x, y) { m.at.set(id, { el, x, y }); }
+function bind(m, a, b, n = 1) { m.bo.set(bk(a, b), { a, b, n }); }
+function vate(m, c, id, x, y) { atom(m, id, 'H', x, y); bind(m, c, id); }
+function bort(m, id) { m.at.delete(id); for (const [k, b] of m.bo) if (b.a === id || b.b === id) m.bo.delete(k); }
+
+function kedja(n) {   // rak kolkedja: C1 längst till höger, kedjan växer åt vänster
+  const m = nyMol();
+  for (let i = 1; i <= n; i++) atom(m, 'C' + i, 'C', 1 - i, 0);
+  for (let i = 1; i < n; i++) bind(m, 'C' + i, 'C' + (i + 1));
+  for (let i = 1; i <= n; i++) {
+    const x = 1 - i, c = 'C' + i;
+    vate(m, c, `H${i}u`, x, -LCH); vate(m, c, `H${i}d`, x, LCH);
+    if (i === n) vate(m, c, `H${i}l`, x - LCH, 0);
+    if (i === 1) vate(m, c, 'H1r', LCH, 0);
+  }
+  return m;
+}
+function gren(m, id, till, x, y, hs) {   // metylgren rakt upp eller ner, väten i solfjäder
+  const s = Math.sign(y);
+  atom(m, id, 'C', x, y); bind(m, till, id);
+  vate(m, id, hs[0], x - DG, y + s * DG); vate(m, id, hs[1], x, y + s * LCH); vate(m, id, hs[2], x + DG, y + s * DG);
+}
+function isomer(n, form) {   // samma atomer som rak kedja – samma id, så att de flyttar sig i stället för att bytas
+  const m = nyMol();
+  atom(m, 'C1', 'C', 0, 0); atom(m, 'C2', 'C', -1, 0); atom(m, 'C3', 'C', -2, 0);
+  bind(m, 'C1', 'C2'); bind(m, 'C2', 'C3');
+  vate(m, 'C1', 'H1r', LCH, 0); vate(m, 'C1', 'H1u', 0, -LCH); vate(m, 'C1', 'H1d', 0, LCH);
+  vate(m, 'C3', 'H3u', -2, -LCH); vate(m, 'C3', 'H3d', -2, LCH);
+  if (n === 4) {                       // isobutan
+    vate(m, 'C2', 'H2u', -1, -LCH); vate(m, 'C3', 'H2d', -2 - LCH, 0);
+    gren(m, 'C4', 'C2', -1, 1, ['H4u', 'H4l', 'H4d']);
+  } else if (form === 1) {             // isopentan
+    vate(m, 'C2', 'H2u', -1, -LCH);
+    atom(m, 'C4', 'C', -3, 0); bind(m, 'C3', 'C4');
+    vate(m, 'C4', 'H4u', -3, -LCH); vate(m, 'C4', 'H4d', -3, LCH); vate(m, 'C4', 'H2d', -3 - LCH, 0);
+    gren(m, 'C5', 'C2', -1, 1, ['H5u', 'H5l', 'H5d']);
+  } else {                             // neopentan
+    vate(m, 'C3', 'H2d', -2 - LCH, 0);
+    gren(m, 'C4', 'C2', -1, -1, ['H4u', 'H2u', 'H4d']);
+    gren(m, 'C5', 'C2', -1, 1, ['H5u', 'H5l', 'H5d']);
+  }
+  return m;
+}
+function oh(m) {   // byt väte längst till höger mot en OH-grupp
+  bort(m, 'H1r');
+  atom(m, 'O1', 'O', 1, 0); bind(m, 'C1', 'O1'); vate(m, 'O1', 'HO', 1 + LCH, 0);
+  m.grp = new Set(['O1', 'HO', bk('C1', 'O1'), bk('O1', 'HO')]);
+}
+function bygg(s) {
+  const m = s.f === 'alkan' && s.form ? isomer(s.n, s.form) : kedja(s.n);
+  if (s.f === 'alken' || s.f === 'alkyn') {
+    bort(m, 'H1d'); bort(m, 'H2d');
+    const b = m.bo.get(bk('C1', 'C2')); b.n = 2;
+    if (s.f === 'alkyn') { bort(m, 'H1u'); bort(m, 'H2u'); b.n = 3; }
+    m.grp = new Set(['C1', 'C2', bk('C1', 'C2')]);
+  } else if (s.f === 'alkohol' || s.f === 'syra') {
+    oh(m);
+    if (s.f === 'syra') {   // två väte på kolet byts mot en syre med dubbelbindning
+      bort(m, 'H1u'); bort(m, 'H1d');
+      atom(m, 'O2', 'O', 0, -1); bind(m, 'C1', 'O2', 2);
+      m.grp = new Set(['C1', 'O1', 'O2', 'HO', bk('C1', 'O1'), bk('O1', 'HO'), bk('C1', 'O2')]);
+    }
+  }
+  return m;
+}
+function rakna(m) { const c = { C: 0, H: 0, O: 0 }; for (const a of m.at.values()) c[a.el]++; return c; }
+function formelHTML(c) {
+  let s = '';
+  for (const k of ['C', 'H', 'O']) if (c[k]) s += k + (c[k] > 1 ? `<sub>${c[k]}</sub>` : '');
+  return s;
+}
+const sub = n => (n > 1 ? `<sub>${n}</sub>` : '');
+
+// ---------- namn, kokpunkter och fakta
+const STAM = ['', 'met', 'et', 'prop', 'but', 'pent', 'hex', 'hept', 'okt', 'non', 'dek'];
+const KOK = {   // °C vid normalt lufttryck, avrundat
+  alkan: [, -162, -89, -42, -1, 36, 69, 98, 126, 151, 174],
+  alken: [, , -104, -48, -6, 30, 63, 94, 121, 147, 171],
+  alkyn: [, , -84, -23, 8, 40, 71, 100, 126, 151, 174],
+  alkohol: [, 65, 78, 97, 118, 138, 157, 176, 195, 214, 231],
+  syra: [, 101, 118, 141, 164, 186, 205, 223, 240, 254, 269],
+};
+const ISO = { '4-1': ['iso', 'isobutan', -12], '5-1': ['iso', 'isopentan', 28], '5-2': ['neo', 'neopentan', 10] };
+const SMALT = { 'syra-10': 32 };   // smälter över rumstemperatur
+const SLUT = { alkan: 'an', alken: 'en', alkyn: 'yn', alkohol: 'anol', syra: 'ansyra' };
+const TRIV = { etyn: 'acetylen', metansyra: 'myrsyra', etansyra: 'ättiksyra', butansyra: 'smörsyra' };
+const FAKTA = {
+  metan: 'Metan finns i naturgas och biogas.', propan: 'Propan finns i gasol.', butan: 'Butan finns i gasol och tändare.',
+  isobutan: 'Den används som kylmedel i kylskåp.', oktan: 'Oktan finns i bensin.',
+  eten: 'Eten används för att tillverka plast.', etyn: 'Den används som svetsgas.',
+  metanol: 'Metanol är mycket giftig.', etanol: 'Etanol finns i öl och vin.',
+  metansyra: 'Den finns i myror.', etansyra: 'Den finns i vinäger.',
+  butansyra: 'Den luktar härsket smör.', dekansyra: 'Den smälter vid 32 °C, så i rummet är den fast.',
+};
+function namn(s) {
+  if (s.f === 'alkan' && s.form) return ISO[`${s.n}-${s.form}`][1];
+  return STAM[s.n] + SLUT[s.f];
+}
+function namnDelar(s) {   // [text, färg] – stam, bindningsändelse, gruppändelse
+  if (s.f === 'alkan' && s.form) { const I = ISO[`${s.n}-${s.form}`]; return [[stor(I[0]), MUTED], [STAM[s.n], INK], ['an', ACC]]; }
+  const d = [[stor(STAM[s.n]), INK]];
+  if (s.f === 'alkohol') d.push(['an', ACC], ['ol', END]);
+  else if (s.f === 'syra') d.push(['an', ACC], ['syra', END]);
+  else d.push([SLUT[s.f], ACC]);
+  return d;
+}
+function underrad(s) {
+  if (s.f === 'alkan' && s.form) return `${s.n} kol · grenad kedja`;
+  const g = { alkan: 'bara enkelbindningar', alken: 'en dubbelbindning', alkyn: 'en trippelbindning', alkohol: 'OH-grupp', syra: 'COOH-grupp' }[s.f];
+  const t = TRIV[namn(s)];
+  return `${s.n} kol · ${g}` + (t ? ` · kallas ${t}` : '');
+}
+function kok(s) { return s.f === 'alkan' && s.form ? ISO[`${s.n}-${s.form}`][2] : KOK[s.f][s.n]; }
+function fas(s) { const k = kok(s), m = SMALT[`${s.f}-${s.n}`]; return m && m > 20 ? 'fast' : k < 20 ? 'gas' : 'vätska'; }
+function text(s) {
+  const N = namn(s), Ns = stor(N), alkan = STAM[s.n] + 'an';
+  let t;
+  if (s.f === 'alkan') {
+    if (s.form) t = `<b>${Ns}</b> har samma atomer som ${s.n === 4 ? 'butan' : 'pentan'}, men kedjan är grenad. Det är en <b>isomer</b>: ett annat ämne med en annan kokpunkt.`;
+    else if (s.n === 1) t = '<b>Metan</b> är det enklaste kolvätet. Kolatomen har fyra hål, och i varje hål sitter en väteatom.';
+    else t = `<b>${Ns}</b> är en alkan. ${s.n === 2 ? 'Båda kolen har tre väte' : 'Kolen i ändarna har tre väte och kolen i mitten två'}: 2 · ${s.n} + 2 = ${2 * s.n + 2} väte.` + (s.n === 4 || s.n === 5 ? ' Prova <b>Byt form</b>.' : '');
+  } else if (s.f === 'alken') t = `<b>${Ns}</b> är en alken. Dubbelbindningen tar två hål på båda kolen, så det blir två väte färre än i ${alkan}. Den är <b>omättad</b>.`;
+  else if (s.f === 'alkyn') t = `<b>${Ns}</b> är en alkyn. Trippelbindningen tar tre hål på båda kolen, så det blir fyra väte färre än i ${alkan}. Den är <b>omättad</b>.`;
+  else if (s.f === 'alkohol') t = `<b>${Ns}</b> är en alkohol. En väte i ${alkan} är utbytt mot en <b>OH-grupp</b>, en hydroxylgrupp.`;
+  else t = `<b>${Ns}</b> är en organisk syra med en <b>karboxylgrupp</b>, –COOH. Två väte i ${STAM[s.n]}anol har bytts mot en syre.`;
+  const f = FAKTA[N];
+  return f ? `${t} ${f}` : t;
+}
+const GRUPP = {
+  alken: ['C=C', 'dubbelbindning', 'dubbelbindningen'], alkyn: ['C≡C', 'trippelbindning', 'trippelbindningen'],
+  alkohol: ['–OH', 'hydroxylgrupp', 'hydroxylgruppen'], syra: ['–COOH', 'karboxylgrupp', 'karboxylgruppen'],
+};
+
+// ---------- estrar
+const ALKOHOLER = {
+  1: { namn: 'metanol', yl: 'metyl' }, 2: { namn: 'etanol', yl: 'etyl' }, 3: { namn: 'propanol', yl: 'propyl' },
+  4: { namn: 'butanol', yl: 'butyl' }, iso: { namn: 'isoamylalkohol', yl: '3-metylbutyl' },
+};
+const SYROR = { 1: { namn: 'metansyra', oat: 'metanoat' }, 2: { namn: 'etansyra', oat: 'etanoat' }, 3: { namn: 'propansyra', oat: 'propanoat' }, 4: { namn: 'butansyra', oat: 'butanoat' } };
+const DOFT = {   // ur tabeller över estrars doft; "fruktigt" där ingen säker beskrivning finns
+  '1-1': 'fruktigt', '2-1': 'rom, citron, jordgubbe', '3-1': 'fruktigt', '4-1': 'fruktigt', 'iso-1': 'plommon, svarta vinbär',
+  '1-2': 'lim', '2-2': 'nagellack, lim', '3-2': 'päron', '4-2': 'äpple, honung', 'iso-2': 'banan, päron',
+  '1-3': 'rom, fruktigt', '2-3': 'ananas', '3-3': 'ananas, fruktigt', '4-3': 'päronkarameller', 'iso-3': 'fruktigt',
+  '1-4': 'ananas, äpple, jordgubbe', '2-4': 'ananas, banan, jordgubbe', '3-4': 'ananas', '4-4': 'ananas', 'iso-4': 'päron, aprikos',
+};
+const EFAKTA = {
+  '2-2': 'Etyletanoat finns i nagellacksborttagning.', 'iso-2': 'Den ger bananer deras doft.',
+  '2-4': 'Den används som ananasarom i godis.', '1-2': 'Metyletanoat används i lim.',
+};
+function alkoholMol(k) {
+  if (k === 'iso') { const m = kedja(4); bort(m, 'H3d'); gren(m, 'C5', 'C3', -2, 1, ['H5u', 'H5l', 'H5d']); oh(m); return m; }
+  return bygg({ f: 'alkohol', n: +k });
+}
+function prefix(m, p, dx, spegel) {
+  const r = nyMol();
+  for (const [id, a] of m.at) r.at.set(p + id, { el: a.el, x: (spegel ? -a.x : a.x) + dx, y: a.y });
+  for (const b of m.bo.values()) bind(r, p + b.a, p + b.b, b.n);
+  return r;
+}
+const VATTEN = ['aHO', 'sO1', 'sHO'];
+function esterMol(ak, sn, lage) {   // lage R = före, M = vatten lossnar, P = ester och vatten
+  const dx = lage === 'R' ? 3 : lage === 'M' ? 1.35 : 1;
+  const A = prefix(alkoholMol(ak), 'a', -dx, false), S = prefix(bygg({ f: 'syra', n: sn }), 's', dx, true);
+  const m = nyMol();
+  for (const X of [A, S]) { for (const [id, a] of X.at) m.at.set(id, a); for (const [k, b] of X.bo) m.bo.set(k, b); }
+  for (const id of m.at.keys()) m.del.set(id, id[0] === 'a' ? 'alk' : 'syr');
+  if (lage !== 'R') {
+    m.bo.delete(bk('aO1', 'aHO')); m.bo.delete(bk('sC1', 'sO1'));
+    bind(m, 'sO1', 'aHO');
+    const wx = lage === 'M' ? 0.5 : 1.2 + sn * 0.55, wy = lage === 'M' ? -2.3 : -2.45, vx = 0.63, vy = 0.49;
+    m.at.get('sO1').x = wx; m.at.get('sO1').y = wy;
+    m.at.get('aHO').x = wx - vx; m.at.get('aHO').y = wy + vy;
+    m.at.get('sHO').x = wx + vx; m.at.get('sHO').y = wy + vy;
+    if (lage === 'P') bind(m, 'aO1', 'sC1');
+  }
+  m.grp = new Set(VATTEN);
+  return m;
+}
+function esterRam(ak, sn) {   // gemensam ram för före och efter, så att bilden står still
+  const m = esterMol(ak, sn, 'R'), p = esterMol(ak, sn, 'P'), r = nyMol();
+  let i = 0;
+  for (const X of [m, p]) for (const a of X.at.values()) r.at.set('x' + i++, a);
+  return r;
+}
+
+const ui = { struk: false, bind: false, slow: false, paused: false };
+
+// ---------- scenen: ritar en molekyl och flyttar atomerna mellan två lägen
+class Scen {
+  constructor(cv, box, o) {
+    this.cv = cv; this.box = box; this.c = cv.getContext('2d'); this.o = o;
+    this.SW = o.SW || 640; this.H = o.H || 440; this.sc = 1; this.dpr = 1; this.ox = 0; this.oy = 0;
+    this.at = new Map(); this.bo = new Map(); this.mol = nyMol(); this.ram = null;
+    this.cam = { x: this.SW / 2, y: this.H / 2, s: 70 }; this.c0 = { ...this.cam }; this.c1 = { ...this.cam };
+    this.tt = 0; this.T = 1; this.Tend = 0; this.t = 0; this.later = []; this.hl = new Set();
+    this.spr = null; this.sprP = 0; this.arc = true; this.klarFn = null; this.mx = 0; this.my = 0;
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(box);
+  }
+  lada() { return !!this.o.lada && !ui.struk; }
+  fack(el) {   // byggsatsens fack i ritkoordinater
+    const w = 168, x = this.SW - w - 12, y = 10, i = { C: 0, H: 1, O: 2 }[el];
+    return { x: x + w / 6 + (i * w) / 3, y: y + 37 };
+  }
+  efter(d, fn) { this.later.push({ at: this.t + d, fn }); }
+  resize() {
+    const r = this.box.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    if (this.o.bred) { this.H = this.o.H; this.SW = Math.round(clamp((this.H * w) / h, 640, 1500)); }
+    else { this.SW = this.o.SW; this.H = Math.round(clamp((this.SW * h) / w, this.o.minH || 380, 560)); }
+    this.sc = Math.min(w / this.SW, h / this.H); this.dpr = dpr;
+    this.ox = (w - this.SW * this.sc) / 2; this.oy = (h - this.H * this.sc) / 2;
+    const f = this.fit(this.ram || this.mol);
+    if (f) { this.c1 = f; if (this.tt >= this.Tend) this.cam = { ...f }; else this.c0 = { ...this.cam }; }
+    this.sprites();
+  }
+  fit(m) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const a of m.at.values()) {
+      const r = EL[a.el].r + 0.14;
+      x0 = Math.min(x0, a.x - r); x1 = Math.max(x1, a.x + r); y0 = Math.min(y0, a.y - r); y1 = Math.max(y1, a.y + r);
+    }
+    if (!isFinite(x0)) return null;
+    const L = 18, R = this.SW - 18, T = this.o.topp, B = this.H - this.o.botten;
+    const s = Math.min(this.o.maxS, (R - L) / (x1 - x0), (B - T) / (y1 - y0));
+    return { s, x: (L + R) / 2 - ((x0 + x1) / 2) * s, y: (T + B) / 2 - ((y0 + y1) / 2) * s };
+  }
+  sprites(force) {
+    const ppu = this.c1.s * this.sc * this.dpr;
+    if (!force && this.spr && Math.abs(ppu / this.sprP - 1) < 0.04) return;
+    this.sprP = ppu; this.spr = {};
+    for (const k in EL) this.spr[k] = kula(k, ppu);
+  }
+
+  // ---- nytt läge: atomer som finns kvar flyttar sig, nya kommer ur byggsatsen, borttagna går tillbaka
+  set(m, o = {}) {
+    const T = o.T || 1.3, ny = new Map(), inn = [], ut = [];
+    this.arc = o.arc !== false; this.klarFn = o.klar || null;
+    for (const [id, a] of m.at) {
+      const g = this.at.get(id);
+      if (g && !(g.mode === 'ut' && this.tt >= g.w1)) {
+        ny.set(id, { ...g, mode: 'kvar', sx: g.x, sy: g.y, tx: a.x, ty: a.y, v0: g.vis, sk0: g.sk, w0: 0.1 * T, w1: 0.72 * T, del: m.del.get(id) });
+      } else {
+        const r = { id, el: a.el, x: a.x, y: a.y, tx: a.x, ty: a.y, vis: 0, sk: 1, mode: 'in', jx: 0, jy: 0, del: m.del.get(id) };
+        ny.set(id, r); inn.push(r);
+      }
+    }
+    for (const [id, g] of this.at) {
+      if (m.at.has(id) || (g.mode === 'ut' && this.tt >= g.w1)) continue;
+      const r = { ...g, mode: 'ut', sx: g.x, sy: g.y, v0: g.vis }; ny.set(id, r); ut.push(r);
+    }
+    const ord = { C: 0, O: 1, H: 2 };
+    inn.sort((a, b) => ord[a.el] - ord[b.el]);
+    const dIn = Math.min(0.09, (0.45 * T) / Math.max(1, inn.length)), dUt = Math.min(0.05, (0.3 * T) / Math.max(1, ut.length));
+    inn.forEach((r, k) => { r.w0 = 0.3 * T + k * dIn; r.w1 = r.w0 + 0.42 * T; });
+    ut.forEach((r, k) => { r.w0 = 0.14 * T + k * dUt; r.w1 = r.w0 + 0.42 * T; });
+    for (const r of ny.values()) if (r.mode === 'kvar') r.rorlig = Math.hypot(r.tx - r.sx, r.ty - r.sy) > 0.01 || r.v0 < 1;
+    const ankomst = id => { const r = ny.get(id); return !r ? 0 : r.mode === 'in' ? r.w1 : r.rorlig ? r.w1 : 0.55 * T; };
+    const riktning = (a, b, mal) => {
+      const A = ny.get(a), B = ny.get(b); if (!A || !B) return [1, 0];
+      const dx = mal ? B.tx - A.tx : B.x - A.x, dy = mal ? B.ty - A.ty : B.y - A.y, d = Math.hypot(dx, dy) || 1;
+      return [dx / d, dy / d];
+    };
+    const nb = new Map();
+    for (const [k, b] of m.bo) {
+      const g = this.bo.get(k), r = { k, a: b.a, b: b.b, n1: b.n, a1: 1, c: 1 };
+      if (g && (g.al > 0.01 || g.a1 === 1)) { r.n0 = g.c >= 0.5 ? g.n1 : g.n0; r.al = r.a0 = g.al; }
+      else { r.n0 = b.n; r.al = r.a0 = 0; }
+      const e = Math.max(ankomst(b.a), ankomst(b.b));
+      r.w0 = r.a0 >= 1 ? 0 : e; r.w1 = r.w0 + 0.16 * T;
+      if (r.n1 > r.n0) { r.ow0 = 0.48 * T; r.ow1 = 0.66 * T; r.c = 0; } else if (r.n1 < r.n0) { r.ow0 = 0.08 * T; r.ow1 = 0.26 * T; r.c = 0; }
+      r.d = riktning(b.a, b.b, true);
+      nb.set(k, r);
+    }
+    for (const [k, g] of this.bo) {
+      if (m.bo.has(k) || g.al <= 0.01) continue;
+      const n = g.c >= 0.5 ? g.n1 : g.n0;
+      nb.set(k, { ...g, n0: n, n1: n, c: 1, a0: g.al, a1: 0, w0: 0, w1: 0.16 * T, d: riktning(g.a, g.b, false) });
+    }
+    let end = 0.8 * T;
+    for (const r of ny.values()) if (r.mode !== 'kvar' || r.rorlig) end = Math.max(end, r.w1);
+    for (const r of nb.values()) end = Math.max(end, r.w1, r.ow1 || 0);
+    this.at = ny; this.bo = nb; this.mol = m; this.T = T; this.tt = 0; this.Tend = end + 0.05;
+    let sx = 0, sy = 0, n = 0;
+    for (const a of m.at.values()) { sx += a.x; sy += a.y; n++; }
+    this.mx = n ? sx / n : 0; this.my = n ? sy / n : 0;
+    this.ram = o.ram || null;
+    this.c0 = { ...this.cam };
+    const f = this.fit(this.ram || m);
+    this.c1 = f || { ...this.cam };
+    if (!this.sprP) this.cam = this.c0 = { ...this.c1 };
+    this.sprites();
+  }
+  klar() {
+    for (const [id, a] of this.at) {
+      if (a.mode === 'ut') { this.at.delete(id); continue; }
+      a.mode = 'kvar'; a.x = a.tx; a.y = a.ty; a.vis = 1; a.sk = 1; a.rorlig = false;
+    }
+    for (const [k, b] of this.bo) { if (b.a1 === 0) { this.bo.delete(k); continue; } b.n0 = b.n1; b.c = 1; b.al = b.a0 = 1; }
+    this.cam = { ...this.c1 };
+    if (this.klarFn) { const f = this.klarFn; this.klarFn = null; f(); }
+  }
+  kalla(a) {   // var en atom kommer ifrån eller går till
+    if (this.lada()) {
+      const f = this.fack(a.el), s = this.cam.s;
+      return { x: (f.x - this.cam.x) / s, y: (f.y - this.cam.y) / s, sk: EL[a.el].fack / (EL[a.el].r * s), box: true };
+    }
+    return a.mode === 'in' ? { x: a.tx, y: a.ty - 0.9, sk: 0.7, box: false } : { x: a.sx, y: a.sy - 0.9, sk: 0.7, box: false };
+  }
+  flytt(a, tt) {
+    const p = ease((tt - a.w0) / (a.w1 - a.w0));
+    if (a.mode === 'kvar') {
+      if (!a.rorlig) return;
+      const dx = a.tx - a.sx, dy = a.ty - a.sy, d = Math.hypot(dx, dy);
+      if (this.arc && d > 1.4) {   // längre flytt: båge ut från molekylens mitt
+        const mx = (a.sx + a.tx) / 2, my = (a.sy + a.ty) / 2, nx = -dy / d, ny = dx / d;
+        const sg = Math.sign((mx - this.mx) * nx + (my - this.my) * ny) || 1;
+        const kx = mx + nx * sg * d * 0.32, ky = my + ny * sg * d * 0.32, u = 1 - p;
+        a.x = u * u * a.sx + 2 * u * p * kx + p * p * a.tx; a.y = u * u * a.sy + 2 * u * p * ky + p * p * a.ty;
+      } else { a.x = lerp(a.sx, a.tx, p); a.y = lerp(a.sy, a.ty, p); }
+      a.vis = lerp(a.v0, 1, p); a.sk = lerp(a.sk0 || 1, 1, p);
+    } else if (a.mode === 'in') {
+      if (tt < a.w0) { a.vis = 0; return; }
+      const S = this.kalla(a), u = 1 - p, kx = (S.x + a.tx) / 2, ky = Math.min(S.y, a.ty) - (S.box ? 1.1 : 0.2);
+      a.x = u * u * S.x + 2 * u * p * kx + p * p * a.tx; a.y = u * u * S.y + 2 * u * p * ky + p * p * a.ty;
+      a.vis = S.box ? 1 : p; a.sk = lerp(S.sk, 1, p);
+    } else {
+      if (tt >= a.w1) { a.vis = 0; return; }
+      if (tt < a.w0) return;
+      const E = this.kalla(a), u = 1 - p, kx = (a.sx + E.x) / 2, ky = Math.min(a.sy, E.y) - (E.box ? 1.1 : 0.2);
+      a.x = u * u * a.sx + 2 * u * p * kx + p * p * E.x; a.y = u * u * a.sy + 2 * u * p * ky + p * p * E.y;
+      a.vis = E.box ? a.v0 : a.v0 * (1 - p); a.sk = lerp(1, E.sk, p);
+    }
+  }
+  steg(dt) {
+    this.t += dt;
+    for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= this.t) this.later.splice(i, 1)[0].fn();
+    if (this.tt < this.Tend) {
+      this.tt = Math.min(this.Tend, this.tt + dt);
+      const tt = this.tt, pc = ease((tt - 0.05 * this.T) / (0.7 * this.T));
+      for (const k of ['x', 'y', 's']) this.cam[k] = lerp(this.c0[k], this.c1[k], pc);
+      for (const a of this.at.values()) this.flytt(a, tt);
+      for (const b of this.bo.values()) {
+        b.al = lerp(b.a0, b.a1, ease((tt - b.w0) / (b.w1 - b.w0)));
+        if (b.n0 !== b.n1) b.c = ease((tt - b.ow0) / (b.ow1 - b.ow0));
+      }
+      if (tt >= this.Tend) this.klar();
+    }
+    const sig = ui.struk ? 0 : 0.065, sq = Math.sqrt(dt);
+    for (const a of this.at.values()) {
+      a.jx += -6 * a.jx * dt + sig * sq * gauss(); a.jy += -6 * a.jy * dt + sig * sq * gauss();
+      if (ui.struk) { a.jx *= 0.8; a.jy *= 0.8; }
+    }
+  }
+
+  // ---- rita
+  P(a) { return [this.cam.x + (a.x + a.jx) * this.cam.s, this.cam.y + (a.y + a.jy) * this.cam.s]; }
+  bidrag(b) { return (b.n0 === b.n1 ? b.n1 : lerp(b.n0, b.n1, b.c)) * b.al; }
+  pinnar(x1, y1, x2, y2, n, al, S) {
+    if (al <= 0.01) return;
+    const c = this.c, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    c.save(); c.globalAlpha = al; c.lineCap = 'round';
+    if (ui.struk) {   // streck som i boken, kortade så att de inte går in i bokstäverna
+      const k = Math.min(0.27 * S, L * 0.32), ax = x1 + (dx / L) * k, ay = y1 + (dy / L) * k, bx = x2 - (dx / L) * k, by = y2 - (dy / L) * k;
+      const off = n === 1 ? [0] : n === 2 ? [-0.075, 0.075] : [-0.12, 0, 0.12];
+      c.strokeStyle = INK; c.lineWidth = Math.max(1.6, 0.05 * S); c.beginPath();
+      for (const o of off) { c.moveTo(ax + nx * o * S, ay + ny * o * S); c.lineTo(bx + nx * o * S, by + ny * o * S); }
+      c.stroke();
+    } else {          // byggsatsens pinnar: korta raka, långa böjda
+      const bow = n === 1 ? [0] : n === 2 ? [-0.2, 0.2] : [-0.28, 0, 0.28], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      c.beginPath();
+      for (const o of bow) { c.moveTo(x1, y1); if (o) c.quadraticCurveTo(mx + nx * o * 2 * S, my + ny * o * 2 * S, x2, y2); else c.lineTo(x2, y2); }
+      c.strokeStyle = '#5d707a'; c.lineWidth = 0.135 * S; c.stroke();
+      c.strokeStyle = '#e6ecef'; c.lineWidth = 0.08 * S; c.stroke();
+    }
+    c.restore();
+  }
+  rita() {
+    const c = this.c, d = this.dpr, s = this.sc;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+    if (!this.spr || !s) return;
+    c.setTransform(s * d, 0, 0, s * d, this.ox * d, this.oy * d);
+    const S = this.cam.s, now = performance.now(), M = this.mol;
+    if (this.o.under) this.o.under(c, this);
+
+    // delar av estern: blått från alkoholen, orange från syran
+    if (this.o.delar) for (const [tag, col] of [['alk', ALK], ['syr', SYR]]) {
+      c.beginPath(); let any = false;
+      for (const a of this.at.values()) {
+        if (a.del !== tag || a.vis < 0.05) continue;
+        const [x, y] = this.P(a); c.moveTo(x + 0.6 * S, y); c.arc(x, y, 0.6 * S, 0, Math.PI * 2); any = true;
+      }
+      if (any) { c.globalAlpha = tag === 'alk' ? 0.13 : 0.16; c.fillStyle = col; c.fill(); c.globalAlpha = 1; }
+    }
+
+    // markeringar
+    if (this.hl.size) {
+      const glow = `rgba(255,200,30,${0.55 + 0.15 * Math.sin(now / 240)})`;
+      if (this.hl.has('grp')) {
+        c.strokeStyle = glow; c.lineCap = 'round'; c.lineWidth = 0.5 * S;
+        for (const b of this.bo.values()) {
+          if (!M.grp.has(b.k) || b.al < 0.3) continue;
+          const A = this.at.get(b.a), B = this.at.get(b.b); if (!A || !B) continue;
+          const [x1, y1] = this.P(A), [x2, y2] = this.P(B); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        }
+      }
+      c.fillStyle = glow;
+      for (const a of this.at.values()) {
+        if (a.vis < 0.3 || !(this.hl.has(a.el) || (this.hl.has('grp') && M.grp.has(a.id)))) continue;
+        const [x, y] = this.P(a), r = (ui.struk ? 0.34 : EL[a.el].r + 0.14) * S * a.sk;
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      }
+    }
+
+    // bindningar
+    for (const b of this.bo.values()) {
+      const A = this.at.get(b.a), B = this.at.get(b.b);
+      if (!A || !B) continue;
+      const al = b.al * Math.min(A.vis, B.vis);
+      if (al <= 0.01) continue;
+      const [x1, y1] = this.P(A), [x2, y2] = this.P(B);
+      if (b.n0 === b.n1 || b.c >= 1) this.pinnar(x1, y1, x2, y2, b.n1, al, S);
+      else { this.pinnar(x1, y1, x2, y2, b.n0, al * (1 - b.c), S); this.pinnar(x1, y1, x2, y2, b.n1, al * b.c, S); }
+    }
+
+    // hål och bindningar per atom
+    const visaHal = this.tt < this.Tend && !ui.struk, inc = new Map();
+    if (visaHal || ui.bind) for (const b of this.bo.values()) for (const id of [b.a, b.b]) { if (!inc.has(id)) inc.set(id, []); inc.get(id).push(b); }
+
+    // atomerna
+    for (const a of this.at.values()) {
+      if (a.vis <= 0.01) continue;
+      const [x, y] = this.P(a);
+      if (ui.struk) {
+        c.globalAlpha = a.vis;
+        c.fillStyle = a.el === 'O' ? ROD : INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `${a.el === 'H' ? 400 : 700} ${(0.5 * S * a.sk).toFixed(1)}px ${FONT}`;
+        c.fillText(a.el, x, y + 0.03 * S);
+        c.globalAlpha = 1;
+      } else {
+        const sp = this.spr[a.el], z = ((sp.S * S) / this.sprP) * a.sk;
+        c.globalAlpha = a.vis; c.drawImage(sp.cv, x - z / 2, y - z / 2, z, z); c.globalAlpha = 1;
+      }
+      const L = inc.get(a.id);
+      if (visaHal && L) {   // tomma hål där en pinne ska sitta eller just suttit
+        const E = EL[a.el]; let fri = E.val;
+        for (const b of L) fri -= this.bidrag(b);
+        if (fri > 0.02) {
+          const kand = [];
+          for (const b of L) {
+            const n = Math.max(b.n0, b.n1), w = n * (1 - b.al);
+            if (w > 0.02) { const sg = b.a === a.id ? 1 : -1; kand.push({ w, n, bort: b.a1 === 0, dx: b.d[0] * sg, dy: b.d[1] * sg }); }
+          }
+          kand.sort((p, q) => (q.bort - p.bort) || (q.w - p.w));   // först hålen där något just satt
+          const r = E.r * S * a.sk;
+          for (const k of kand) {
+            const h = Math.min(fri, k.w); if (h <= 0.02) break; fri -= h;
+            const nh = k.n >= 2 && h > 1.02 ? 2 : 1;
+            for (let j = 0; j < nh; j++) {
+              const v = nh === 2 ? (j ? 0.42 : -0.42) : 0, cs = Math.cos(v), sn = Math.sin(v);
+              const hx = x + (k.dx * cs - k.dy * sn) * r * 0.6, hy = y + (k.dx * sn + k.dy * cs) * r * 0.6;
+              c.globalAlpha = a.vis * Math.min(1, h / nh); c.beginPath(); c.arc(hx, hy, Math.max(2.2, r * 0.24), 0, Math.PI * 2);
+              c.fillStyle = '#0d1113'; c.fill(); c.lineWidth = Math.max(1, r * 0.07); c.strokeStyle = '#a9b6bd'; c.stroke();
+            }
+            c.globalAlpha = 1;
+          }
+        }
+      }
+      if (ui.bind && a.el !== 'H' && a.mode !== 'ut') {   // siffra: hur många bindningar atomen har just nu
+        let n = 0; for (const b of L || []) n += this.bidrag(b);
+        n = Math.round(n); const ok = n === EL[a.el].val, r = 0.155 * S, bx = x + 0.3 * S, by = y - 0.3 * S;
+        c.globalAlpha = a.vis; c.beginPath(); c.arc(bx, by, r, 0, Math.PI * 2);
+        c.fillStyle = ok ? '#1b6e43' : '#c2410c'; c.fill(); c.lineWidth = Math.max(1, 0.025 * S); c.strokeStyle = '#fff'; c.stroke();
+        c.fillStyle = '#fff'; c.font = `700 ${(0.22 * S).toFixed(1)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(String(n), bx, by + 0.01 * S); c.globalAlpha = 1;
+      }
+    }
+    if (this.o.over) this.o.over(c, this);
+  }
+}
+
+// ---------- en byggpanel (A eller B)
+class Panel {
+  constructor(id) {
+    this.el = document.getElementById(id); this.bok = id;
+    this.s = { f: 'alkan', n: 1, form: 0 }; this.tpVis = null; this.ariaT = 0; this.legFor = '';
+    this.scen = new Scen($('canvas', this.el), $('.fig', this.el), { SW: 640, minH: 330, lada: true, topp: 96, botten: 16, maxS: 84, over: (c, sc) => this.over(c, sc) });
+    this.byggSkala(); this.knappar(); this.uiFast();
+  }
+  min(f) { return f === 'alken' || f === 'alkyn' ? 2 : 1; }
+  till(s, o) { this.s = s; this.scen.set(bygg(s), o); this.uiFast(); }
+  avbryt() { this.scen.later = []; }
+  valj(f) {
+    if (f === this.s.f) return;
+    this.avbryt(); this.till({ f, n: Math.max(this.s.n, this.min(f)), form: 0 });
+  }
+  plus() { if (this.s.n < MAXN) { this.avbryt(); this.till({ ...this.s, n: this.s.n + 1, form: 0 }); } }
+  minus() { if (this.s.n > this.min(this.s.f)) { this.avbryt(); this.till({ ...this.s, n: this.s.n - 1, form: 0 }); } }
+  form() { if (this.kanForm()) { this.avbryt(); this.till({ ...this.s, form: (this.s.form + 1) % (this.s.n === 4 ? 2 : 3) }, { T: 1.7 }); } }
+  kanForm() { return this.s.f === 'alkan' && (this.s.n === 4 || this.s.n === 5); }
+  reset() {
+    this.avbryt();
+    const s = { f: this.s.f, n: this.min(this.s.f), form: 0 };
+    this.s = s; this.scen.set(nyMol(), { T: 0.9 }); this.uiFast();
+    this.scen.efter(0.8, () => this.till(s, { T: 1.6 }));
+  }
+  byggSkala() {
+    const num = $('.tp-num', this.el), pos = t => ((t + 200) / 500) * 100;
+    num.innerHTML = [-200, -100, 100, 200, 300].map(t => `<span style="left:${pos(t)}%">${minus(t)}</span>`).join('') +
+      `<span class="rum" style="left:${pos(20)}%" title="rumstemperatur">20 °C</span>`;
+  }
+  knappar() {
+    const subs = [...this.el.querySelectorAll('.sub')];
+    subs.forEach((b, i) => {
+      b.addEventListener('click', () => this.valj(b.dataset.f));
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = subs[(i + d + subs.length) % subs.length]; n.focus(); n.click();
+      });
+    });
+    $('.add', this.el).addEventListener('click', () => this.plus());
+    $('.del', this.el).addEventListener('click', () => this.minus());
+    $('.form', this.el).addEventListener('click', () => this.form());
+    $('.rst', this.el).addEventListener('click', () => this.reset());
+  }
+  mat() { this.tw = $('.tp-bar', this.el).getBoundingClientRect().width; this.pad = parseFloat(getComputedStyle($('.tp', this.el)).paddingLeft) || 6; }
+
+  // ---- rubriken i bilden: bokstav, namn och byggsatsen
+  over(c, sc) {
+    if (sc.lada()) {
+      const w = 168, x = sc.SW - w - 12, y = 10;
+      c.font = `700 13px ${FONT}`; c.fillStyle = MUTED; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText('byggsats', x + 2, y + 6);
+      rr(c, x, y + 14, w, 46, 9); c.fillStyle = '#f2f6f8'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#9fb0b9'; c.stroke();
+      c.beginPath(); for (let k = 1; k < 3; k++) { c.moveTo(x + (k * w) / 3, y + 19); c.lineTo(x + (k * w) / 3, y + 55); } c.stroke();
+      for (const el of ['C', 'H', 'O']) {
+        const f = sc.fack(el), r = EL[el].fack, sp = sc.spr[el], z = (sp.S / sc.sprP) * (r / EL[el].r);
+        for (const [dx, dy] of [[-r * 1.9, 3], [0, -2], [r * 1.9, 3]]) c.drawImage(sp.cv, f.x + dx - z / 2, f.y + dy - z / 2, z, z);
+      }
+    }
+    c.beginPath(); c.arc(30, 30, 19, 0, Math.PI * 2); c.fillStyle = ACC; c.fill();
+    c.fillStyle = '#fff'; c.font = `700 22px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.bok, 30, 31);
+    let x = 60; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `700 31px ${FONT}`;
+    for (const [t, col] of namnDelar(this.s)) { c.fillStyle = col; c.fillText(t, x, 41); x += c.measureText(t).width; }
+    c.font = `400 16px ${FONT}`; c.fillStyle = MUTED; c.fillText(underrad(this.s), 61, 68);
+  }
+
+  // ---- knappar, räknare och kokpunkt
+  uiFast() {
+    const s = this.s, el = this.el;
+    for (const b of el.querySelectorAll('.sub')) b.setAttribute('aria-checked', String(b.dataset.f === s.f));
+    $('.add', el).disabled = s.n >= MAXN;
+    $('.del', el).disabled = s.n <= this.min(s.f);
+    $('.form', el).disabled = !this.kanForm();
+    $('.add', el).setAttribute('aria-label', 'Lägg till en kolatom'); $('.del', el).setAttribute('aria-label', 'Ta bort en kolatom');
+    const m = bygg(s), r = rakna(m);
+    $('.fv', el).innerHTML = formelHTML(r);
+    $('.fa', el).innerHTML = s.f === 'alkohol' ? `skrivs också C${sub(s.n)}H${sub(2 * s.n + 1)}OH`
+      : s.f === 'syra' ? `skrivs också ${s.n === 1 ? 'HCOOH' : `C${sub(s.n - 1)}H${sub(2 * s.n - 1)}COOH`}` : '';
+    const keys = ['C', 'H'].concat(r.O ? ['O'] : [], GRUPP[s.f] ? ['grp:' + s.f] : []).join(',');
+    if (keys !== this.legFor) this.legend(keys);
+    const k = kok(s), f = fas(s), val = $('.tp-val', el);
+    val.innerHTML = `Kokpunkt ${minus(k)} °C<small>${f} i rummet</small>`; val._w = val.offsetWidth;
+    if (this.tpVis === null) this.tpVis = k;
+    this.tpT = k;
+    $('.cap', el).innerHTML = text(s);
+  }
+  legend(keys) {
+    this.legFor = keys; this.scen.hl.clear();
+    const leg = $('.leg', this.el); leg.innerHTML = ''; this.legB = {};
+    for (const k of keys.split(',')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', 'false'); b.title = 'Markera i bilden';
+      if (k.startsWith('grp:')) {
+        const g = GRUPP[k.slice(4)]; b.classList.add('grp');
+        b.innerHTML = `<span><b>${g[0]}</b><small>${g[1]}</small></span>`; b.setAttribute('aria-label', `Markera ${g[2]}`);
+      } else {
+        b.innerHTML = `<img alt="" width="26" height="26" style="height:${k === 'H' ? 1.05 : 1.4}rem;width:auto"><span><b>0</b><small>${EL[k].fl}</small></span>`;
+        $('img', b).src = ICON[k] || '';
+      }
+      const key = k.startsWith('grp:') ? 'grp' : k;
+      b.addEventListener('click', () => { const h = this.scen.hl; if (h.has(key)) h.delete(key); else h.add(key); b.setAttribute('aria-pressed', String(h.has(key))); });
+      leg.append(b); this.legB[k] = b;
+    }
+  }
+  uiTick(real) {
+    const sc = this.scen, cnt = { C: 0, H: 0, O: 0 };
+    for (const a of sc.at.values()) {
+      if (a.mode === 'kvar' || (a.mode === 'in' && sc.tt >= a.w1) || (a.mode === 'ut' && sc.tt < a.w0)) cnt[a.el]++;
+    }
+    for (const k of ['C', 'H', 'O']) {
+      const b = this.legB && this.legB[k];
+      if (b && b._n !== cnt[k]) { b._n = cnt[k]; $('b', b).textContent = cnt[k]; $('small', b).textContent = cnt[k] === 1 ? EL[k].en : EL[k].fl; }
+    }
+    this.tpVis += (this.tpT - this.tpVis) * (1 - Math.exp(-real / 0.3));
+    if (Math.abs(this.tpVis - this.tpT) < 0.05) this.tpVis = this.tpT;
+    if (!this.tw) this.mat();
+    const val = $('.tp-val', this.el), pin = $('.tp-pin', this.el), x = this.pad + (clamp(this.tpVis, -200, 300) + 200) / 500 * this.tw;
+    pin.style.left = x + 'px';
+    val.style.left = clamp(x - (val._w || 0) / 2, 0, Math.max(0, this.tw + 2 * this.pad - (val._w || 0))) + 'px';
+    if (performance.now() - this.ariaT > 800) {
+      this.ariaT = performance.now();
+      const r = rakna(sc.mol);
+      sc.cv.setAttribute('aria-label', `Molekyl ${this.bok}: ${namn(this.s)}, ${r.C} kolatomer, ${r.H} väteatomer${r.O ? `, ${r.O} syreatomer` : ''}. Kokpunkt ${kok(this.s)} grader.`);
+    }
+  }
+}
+
+// ---------- esterläget
+class EsterPanel {
+  constructor() {
+    this.el = $('#E'); this.ak = '2'; this.sn = 2; this.fas = 'fore'; this.lbl = 1; this.plus = 1;
+    this.scen = new Scen($('canvas', this.el), $('.fig', this.el), { bred: true, H: 440, lada: false, delar: true, topp: 24, botten: 58, maxS: 82, over: (c, sc) => this.over(c, sc) });
+    this.knappar(); this.legend(); this.nytt(true);
+  }
+  knappar() {
+    for (const grp of this.el.querySelectorAll('.grp')) {
+      const subs = [...grp.querySelectorAll('.sub')];
+      subs.forEach((b, i) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.a) { if (b.dataset.a === this.ak && this.fas === 'fore') return; this.ak = b.dataset.a; }
+          else { if (+b.dataset.s === this.sn && this.fas === 'fore') return; this.sn = +b.dataset.s; }
+          this.nytt();
+        });
+        b.addEventListener('keydown', e => {
+          const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+          if (!d) return;
+          e.preventDefault(); const n = subs[(i + d + subs.length) % subs.length]; n.focus(); n.click();
+        });
+      });
+    }
+    $('#eGo').addEventListener('click', () => this.reagera());
+    $('#eRst').addEventListener('click', () => { if (this.fas !== 'fore') this.nytt(); });
+  }
+  nytt(direkt) {   // visa alkohol + syra
+    this.scen.later = []; this.fas = 'fore'; this.scen.hl.delete('grp');
+    this.scen.set(esterMol(this.ak, this.sn, 'R'), { T: direkt ? 0.01 : 1.2, ram: esterRam(this.ak, this.sn) });
+    this.ui();
+  }
+  reagera() {
+    if (this.fas !== 'fore') return;
+    this.fas = 'reagerar'; this.scen.hl.add('grp'); this.ui();
+    this.scen.efter(1.0, () => {
+      this.scen.set(esterMol(this.ak, this.sn, 'M'), { T: 1.7, arc: false, ram: this.scen.ram, klar: () => {
+        this.scen.set(esterMol(this.ak, this.sn, 'P'), { T: 1.3, arc: false, ram: this.scen.ram, klar: () => {
+          this.fas = 'efter'; this.scen.hl.delete('grp'); this.ui();
+        } });
+      } });
+    });
+  }
+  legend() {
+    const leg = $('.leg', this.el); leg.innerHTML = ''; this.legB = {};
+    for (const k of ['C', 'H', 'O']) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', 'false'); b.title = 'Markera i bilden';
+      b.innerHTML = `<img alt="" width="26" height="26" style="height:${k === 'H' ? 1.05 : 1.4}rem;width:auto"><span><b>0</b><small>${EL[k].fl}</small></span>`;
+      $('img', b).src = ICON[k] || '';
+      b.addEventListener('click', () => { const h = this.scen.hl; if (h.has(k)) h.delete(k); else h.add(k); b.setAttribute('aria-pressed', String(h.has(k))); });
+      leg.append(b); this.legB[k] = b;
+    }
+  }
+  ui() {
+    const A = ALKOHOLER[this.ak], S = SYROR[this.sn], key = `${this.ak}-${this.sn}`, el = this.el;
+    for (const b of el.querySelectorAll('.sub')) b.setAttribute('aria-checked', String(b.dataset.a ? b.dataset.a === this.ak : +b.dataset.s === this.sn));
+    $('#eGo').disabled = this.fas !== 'fore';
+    $('#eRst').disabled = this.fas === 'fore';
+    const efter = this.fas === 'efter';
+    $('.ekv', el).innerHTML = `<span class="a">${A.namn}</span><span class="pil">+</span><span class="s">${S.namn}</span><span class="pil">→</span>` +
+      (efter ? `<span class="es"><span class="a">${A.yl}</span><span class="s">${S.oat}</span></span><span class="pil">+</span><span>vatten</span>` : '<span class="q">?</span>');
+    const d = DOFT[key];
+    $('.sf .fv', el).textContent = efter ? (d === 'fruktigt' ? 'fruktigt' : d) : '?';
+    $('.sf .fa', el).textContent = efter ? `Estern ${A.yl + S.oat}` : 'Reagera för att få reda på det';
+    for (const k in this.legB) this.legB[k].setAttribute('aria-pressed', String(this.scen.hl.has(k)));
+    let t;
+    if (this.fas === 'fore') t = `Alkoholen och syran står bredvid varandra. Tryck på <b>Reagera</b> och se vilka atomer som lossnar.`;
+    else if (this.fas === 'reagerar') t = 'Syrans OH-grupp och väteatomen från alkoholens OH-grupp lossnar och blir en <b>vattenmolekyl</b>. Där de satt blir det tomma hål, och de två delarna binder ihop.';
+    else t = `<b>${stor(A.yl + S.oat)}</b> är en ester. Syrans OH-grupp och väteatomen från alkoholen blev vatten. Alkoholdelen får ändelsen <b>-yl</b> och syradelen <b>-oat</b>.` + (EFAKTA[key] ? ' ' + EFAKTA[key] : '');
+    $('.cap', el).innerHTML = t;
+    const r = rakna(this.scen.mol);
+    this.scen.cv.setAttribute('aria-label', efter ? `${A.yl + S.oat} och en vattenmolekyl. ${r.C} kolatomer, ${r.H} väteatomer och ${r.O} syreatomer, lika många som före.`
+      : `${A.namn} och ${S.namn} bredvid varandra. ${r.C} kolatomer, ${r.H} väteatomer och ${r.O} syreatomer.`);
+  }
+  uiTick(real) {
+    const cnt = { C: 0, H: 0, O: 0 };
+    for (const a of this.scen.at.values()) if (a.mode !== 'ut') cnt[a.el]++;
+    for (const k of ['C', 'H', 'O']) {
+      const b = this.legB[k];
+      if (b._n !== cnt[k]) { b._n = cnt[k]; $('b', b).textContent = cnt[k]; $('small', b).textContent = cnt[k] === 1 ? EL[k].en : EL[k].fl; }
+    }
+    const malL = this.fas === 'reagerar' ? 0 : 1, malP = this.fas === 'fore' ? 1 : 0, k = 1 - Math.exp(-real / 0.18);
+    this.lbl += (malL - this.lbl) * k; this.plus += (malP - this.plus) * k;
+  }
+  over(c, sc) {   // namn under molekylerna, plustecken emellan
+    const S = sc.cam.s, grupper = {};
+    for (const a of sc.at.values()) {
+      if (a.mode === 'ut' || a.vis < 0.5) continue;
+      const g = this.fas === 'fore' ? a.del : VATTEN.includes(a.id) ? 'vatten' : 'ester';
+      const [x, y] = sc.P(a), G = grupper[g] || (grupper[g] = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+      G.x0 = Math.min(G.x0, x); G.x1 = Math.max(G.x1, x); G.y0 = Math.min(G.y0, y); G.y1 = Math.max(G.y1, y);
+    }
+    const A = ALKOHOLER[this.ak], Sy = SYROR[this.sn];
+    c.save(); c.textBaseline = 'alphabetic';
+    if (this.plus > 0.02) {
+      c.globalAlpha = this.plus; c.fillStyle = MUTED; c.font = `700 ${Math.round(S * 0.62)}px ${FONT}`; c.textAlign = 'center';
+      c.fillText('+', sc.cam.x, sc.cam.y + S * 0.2);
+    }
+    c.globalAlpha = this.lbl; c.font = `700 ${Math.round(clamp(S * 0.34, 17, 26))}px ${FONT}`;
+    const under = (G, delar) => {
+      if (!G) return;
+      let w = 0; for (const [t] of delar) w += c.measureText(t).width;
+      let x = (G.x0 + G.x1) / 2 - w / 2; const y = G.y1 + S * 0.62 + 16;
+      c.textAlign = 'left';
+      for (const [t, col] of delar) { c.fillStyle = col; c.fillText(t, x, y); x += c.measureText(t).width; }
+    };
+    if (this.fas === 'fore' || this.fas === 'reagerar') { under(grupper.alk, [[A.namn, ALK]]); under(grupper.syr, [[Sy.namn, SYR]]); }
+    else {
+      under(grupper.ester, [[A.yl, ALK], [Sy.oat, SYR]]);
+      const V = grupper.vatten;
+      if (V) { c.fillStyle = INK; c.textAlign = 'left'; c.fillText('vatten', V.x1 + S * 0.4, (V.y0 + V.y1) / 2 + 7); }
+    }
+    c.restore();
+  }
+}
+
+// ---------- start
+ikoner();
+const A = new Panel('A'), B = new Panel('B'), E = new EsterPanel();
+let lage = 'bygg';
+const toast = $('#toast'); let toastT = 0;
+function visa(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
+function sattPaus(v) { ui.paused = v; const b = $('#bPause'); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'Fortsätt' : 'Paus'; }
+function koppla(id, key) { const el = $(id); el.checked = ui[key]; el.addEventListener('change', () => { ui[key] = el.checked; }); return el; }
+const tF = koppla('#tStruk', 'struk'), tB = koppla('#tBind', 'bind'), tS = koppla('#tSlow', 'slow');
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { ui.slow = true; tS.checked = true; }
+function byt(l) {
+  lage = l;
+  $('#bygg').hidden = l !== 'bygg'; $('#ester').hidden = l !== 'ester';
+  for (const [id, v] of [['#mBygg', 'bygg'], ['#mEster', 'ester']]) { const b = $(id); b.setAttribute('aria-selected', String(l === v)); b.tabIndex = l === v ? 0 : -1; }
+}
+$('#mBygg').addEventListener('click', () => byt('bygg'));
+$('#mEster').addEventListener('click', () => byt('ester'));
+for (const id of ['#mBygg', '#mEster']) $(id).addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  e.preventDefault(); const n = lage === 'bygg' ? 'ester' : 'bygg'; byt(n); $(n === 'bygg' ? '#mBygg' : '#mEster').focus();
+});
+$('#bPause').addEventListener('click', () => sattPaus(!ui.paused));
+$('#bFull').addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (e) { visa('Helskärm går inte här. Tryck F11.'); }
+});
+const dlg = $('#info');
+$('#bInfo').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+$('#bClose').addEventListener('click', () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (dlg.open && e.key !== 'Escape')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' || (k === ' ' && (e.target === document.body || e.target.tagName === 'CANVAS'))) { e.preventDefault(); sattPaus(!ui.paused); }
+  else if (k === 's') { tS.checked = !tS.checked; ui.slow = tS.checked; }
+  else if (k === 'f') { tF.checked = !tF.checked; ui.struk = tF.checked; }
+  else if (k === 'b') { tB.checked = !tB.checked; ui.bind = tB.checked; }
+});
+function nyttTypsnitt() {
+  ikoner();
+  for (const p of [A, B]) { p.legFor = ''; p.uiFast(); p.scen.sprites(true); p.mat(); }
+  E.legend(); E.ui(); E.scen.sprites(true);
+}
+if (document.fonts) {
+  document.fonts.load(`700 20px "Andika"`).then(nyttTypsnitt, () => {});
+  document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', nyttTypsnitt);
+}
+const ro = new ResizeObserver(() => { for (const p of [A, B]) p.mat(); });
+ro.observe(document.body);
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const real = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const dt = ui.paused ? 0 : real * (ui.slow ? 0.3 : 1);
+  const aktiva = lage === 'bygg' ? [A, B] : [E];
+  for (const p of aktiva) {
+    try { p.scen.steg(dt); p.uiTick(real); p.scen.rita(); }
+    catch (e) { if (!p.fel) { p.fel = true; console.error(e); } }
+  }
+}
+requestAnimationFrame(frame);
+
+// början: båda panelerna bygger metan, etan och propan; B blir sedan propen
+for (const p of [A, B]) {
+  p.scen.efter(0.35, () => p.till({ f: 'alkan', n: 1, form: 0 }, { T: 1.4 }));
+  p.scen.efter(1.75, () => p.till({ f: 'alkan', n: 2, form: 0 }));
+  p.scen.efter(3.05, () => p.till({ f: 'alkan', n: 3, form: 0 }));
+}
+B.scen.efter(4.35, () => B.till({ f: 'alken', n: 3, form: 0 }));
+A.s = { f: 'alkan', n: 1, form: 0 }; B.s = { f: 'alkan', n: 1, form: 0 }; A.uiFast(); B.uiFast();
+window.simulering = { A, B, E, ui, byt, bygg, esterMol };
+}
+</script>
+</body>
+</html>
