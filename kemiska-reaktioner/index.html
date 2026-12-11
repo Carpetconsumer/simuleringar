@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kemiska reaktioner</title>
+<meta name="claude:search" content="Interaktiv simulering i partikelmodellen om kemiska reaktioner för högstadiet. Man tänder kol, vätgas, metan eller magnesium i en öppen burk och en burk med lock, ser brandtriangeln och räknar atomerna före och efter en reaktion. Ett tredje läge värmer is till vatten och vattenånga med termometer. Atomerna ritas som färgade kulor som i en lärobok.">
 <meta name="description" content="Tänd kol, vätgas, metan eller magnesium i en burk, räkna atomerna före och efter en reaktion och värm is till vattenånga i partikelmodellen.">
 <meta name="arskurs" content="7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1467,6 +1468,7 @@ tabs.forEach((b, i) => {
 });
 const start = HASH.indexOf(location.hash.slice(1));
 byt(start > 0 ? start : 0);
+window.addEventListener('hashchange', () => { const i = HASH.indexOf(location.hash.slice(1)); if (i >= 0 && i !== vy) byt(i); });
 
 const toast = $('#toast'); let toastT = 0;
 function visaToast(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
