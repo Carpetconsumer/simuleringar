@@ -7,7 +7,7 @@
 <meta name="description" content="Lägg metaller i jonlösningar, bygg ett galvaniskt element, skydda järn mot rost och gör elektrolys – och se hur atomer, joner och elektroner rör sig.">
 <meta name="arskurs" content="9">
 <meta name="amne" content="Kemi">
-<meta name="claude:search" content="Interaktiv simulering i partikelmodellen av elektrokemi för årskurs 9. Fyra delar: metallbit i jonlösning med spänningsserien, galvaniskt element med saltbrygga, lampa och voltmeter, korrosionsskydd med offeranod och skyddande lager, samt elektrolys. Metallatomer, joner och orange elektroner rör sig. Ser ut som en levande sida ur ett kemihäfte och är gjord för att visas på projektor.">
+<meta name="claude:search" content="Interaktiv simulering i partikelmodellen av elektrokemi för årskurs 9. Fyra delar: metallbit i jonlösning med spänningsserien, galvaniskt element med saltbrygga, lampa och voltmeter, korrosionsskydd med offermetall och skyddande lager, samt elektrolys. Metallatomer, joner och orange elektroner rör sig. Ser ut som en levande sida ur ett kemihäfte och är gjord för att visas på projektor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
@@ -177,7 +177,7 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
       <div class="subs" role="radiogroup" aria-label="Skydd för järnet A"></div>
       <div class="fig"><canvas role="img" aria-label="Järnbit A"></canvas></div>
       <div class="acts">
-        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offeranod</span></button>
+        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offermetall</span></button>
         <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
       </div>
       <div class="leg"></div>
@@ -187,7 +187,7 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
       <div class="subs" role="radiogroup" aria-label="Skydd för järnet B"></div>
       <div class="fig"><canvas role="img" aria-label="Järnbit B"></canvas></div>
       <div class="acts">
-        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offeranod</span></button>
+        <button type="button" class="btn alt ny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ny offermetall</span></button>
         <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
       </div>
       <div class="leg"></div>
@@ -1441,8 +1441,8 @@ class ElementScen extends Scen {
 // ---------- 3 Korrosionsskydd: järn i saltvatten med syre, med eller utan skydd
 const SKYDD = {
   jarn: { namn: 'Bara järn', sm: 'inget skydd', titel: 'Bara järn', m: 'Fe' },
-  zink: { namn: 'Zink', sm: 'offeranod', titel: 'Järn med zink', m: 'Zn', block: true, offer: true, best: 'Zinken' },
-  magnesium: { namn: 'Magnesium', sm: 'offeranod', titel: 'Järn med magnesium', m: 'Mg', block: true, offer: true, best: 'Magnesiumet' },
+  zink: { namn: 'Zink', sm: 'offermetall', titel: 'Järn med zink', m: 'Zn', block: true, offer: true, best: 'Zinken' },
+  magnesium: { namn: 'Magnesium', sm: 'offermetall', titel: 'Järn med magnesium', m: 'Mg', block: true, offer: true, best: 'Magnesiumet' },
   koppar: { namn: 'Koppar', sm: 'ädlare metall', titel: 'Järn med koppar', m: 'Cu', block: true },
   zinklager: { namn: 'Zinklager', sm: 'med en repa', titel: 'Förzinkat järn', m: 'Zn', lager: true },
   nickellager: { namn: 'Nickellager', sm: 'med en repa', titel: 'Förnicklat järn', m: 'Ni', lager: true },
@@ -1658,8 +1658,8 @@ class KorrScen extends Scen {
     let cap;
     if (this.val === 'jarn') cap = `<b>Järnet rostar.</b> Järnatomerna lämnar elektroner till syret i vattnet och blir järnjoner. Järnjonerna och hydroxidjonerna bildar rost.`;
     else if (this.val === 'koppar') cap = `<b>Järnet rostar fortare.</b> Koppar är ädlare än järn. Järnatomerna lämnar elektroner som går genom kopparen till syret.`;
-    else if (o.offer && !kvar) cap = `<b>Offeranoden är slut.</b> Nu lämnar järnatomerna elektroner, och järnet rostar. Tryck på <b>Ny offeranod</b>.`;
-    else if (o.offer) cap = `<b>${o.best} skyddar järnet.</b> ${stor(m.namn)} är oädlare än järn, så ${m.namn}atomerna lämnar elektronerna i stället. Elektronerna går genom järnet till syret. ${o.best} offras – ${o.best === 'Zinken' ? 'den' : 'det'} är en offeranod.`;
+    else if (o.offer && !kvar) cap = `<b>Offermetallen är slut.</b> Nu lämnar järnatomerna elektroner, och järnet rostar. Tryck på <b>Ny offermetall</b>.`;
+    else if (o.offer) cap = `<b>${o.best} skyddar järnet.</b> ${stor(m.namn)} är oädlare än järn, så ${m.namn}atomerna lämnar elektronerna i stället. Elektronerna går genom järnet till syret. ${o.best} offras – ${o.best === 'Zinken' ? 'den' : 'det'} är en offermetall.`;
     else if (this.val === 'zinklager') cap = kvar
       ? `<b>Förzinkat järn.</b> Zink är oädlare än järn. Även vid repan lämnar zinken elektronerna i stället för järnet, så järnet skyddas.`
       : `<b>Zinklagret är slut.</b> Nu lämnar järnatomerna elektroner, och järnet rostar.`;
