@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kemiska reaktioner</title>
+<meta name="claude:search" content="Interaktiv simulering i partikelmodellen om kemiska reaktioner för högstadiet. Man tänder kol, vätgas, metan eller magnesium i en öppen burk och en burk med lock, ser brandtriangeln och räknar atomerna före och efter en reaktion. Ett tredje läge värmer is till vatten och vattenånga med termometer. Atomerna ritas som färgade kulor som i en lärobok.">
+<meta name="description" content="Tänd kol, vätgas, metan eller magnesium i en burk, räkna atomerna före och efter en reaktion och värm is till vattenånga i partikelmodellen.">
+<meta name="arskurs" content="7">
+<meta name="amne" content="Kemi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
+<style>
+/* VOICE  vardagligt klassrumsverktyg: lugnt, tydligt, läsbart från sista bänkraden
+   IDEA   häftets atombilder får liv: atomerna byter partner men försvinner aldrig
+   PICTURE burkar med eld, en före/efter-ruta och en burk med is, vatten och vattenånga
+   COLOUR vitt papper, bläck #10232d, häftets rubrikblå #0f4761; atomerna i bokens färger
+   TYPE   Andika 700 för rubrik, siffror och knappar, 400 för text
+   LAYOUT en skärm per läge: rubrikrad med lägen, figur, knappar, räknare, text; staplas under 900 px */
+:root{color-scheme:light;--bg:#fff;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--hl:#ffd23f;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(15px,.55vw + 9px,21px);height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.35 var(--font);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+sub,sup{font-size:.7em;line-height:0}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;padding:.5rem max(16px,1.2vw);border-bottom:3px solid var(--accent)}
+h1{margin:0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-right:auto}
+.tab{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1rem 0 .5rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.95rem;cursor:pointer;white-space:nowrap}
+.tab .n{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.8rem}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected=true] .n{background:#fff}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.sw{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .75rem 0 .55rem;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;user-select:none;font-weight:700;font-size:.88rem;background:#fff}
+.sw input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:2.1rem;height:1.2rem;border-radius:999px;background:#c3d0d7;position:relative;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:.15rem;left:.15rem;width:.9rem;height:.9rem;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{transform:translateX(.9rem)}
+.sw:has(input:checked){border-color:var(--accent);background:var(--soft)}
+.tb{min-height:44px;padding:0 .95rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.88rem;cursor:pointer}
+.tb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb.ik{display:inline-flex;align-items:center;gap:.4rem;padding:0 .95rem 0 .75rem}
+.tb.ik svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover,.tb:hover,.sw:hover,.sub:hover,.cnt:hover,.side:not(:disabled):hover,.pm:not(:disabled):hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+main{flex:1 0 auto;display:flex;flex-direction:column}
+.vy{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr)}
+.vy.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.panel{display:grid;gap:.5rem;padding:.6rem max(16px,1.2vw) .7rem;min-height:0}
+.panel+.panel{border-left:2px solid var(--line)}
+.p1{container-type:inline-size}
+.p1{grid-template-rows:auto minmax(200px,1fr) auto auto auto}
+.row1{display:flex;align-items:flex-start;gap:.5rem}
+.row1 .subs{flex:1}
+.btn.ik1{flex:none;width:46px;padding:0;justify-content:center}
+.p2{grid-template-rows:auto minmax(220px,1fr) auto}
+.p3{grid-template-rows:minmax(220px,1fr) auto auto auto}
+.subs{display:flex;flex-wrap:wrap;gap:.4rem}
+.sub{display:flex;align-items:center;gap:.5rem;min-height:44px;padding:.28rem .8rem .28rem .5rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.1}
+.sub img{display:block;flex:none;height:1.5rem;width:auto}
+.sub b{display:block;font-size:1rem}
+.sub small{display:block;font-size:.76rem;font-weight:700;color:var(--muted)}
+.sub[aria-checked=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.sub[aria-checked=true] small{color:#d2e3ec}
+.sub[aria-checked=true] img{filter:drop-shadow(0 0 1.5px #fff)}
+.fig{position:relative;min-height:0}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.5rem;min-height:46px;padding:0 1.1rem;border-radius:.7rem;border:2px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;font-size:1.02rem;cursor:pointer;white-space:nowrap}
+.btn svg{width:1.25rem;height:1.25rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.rst{background:#fff;color:var(--muted);border-color:var(--line);margin-left:auto}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.btn:not(:disabled):hover{filter:brightness(1.15)}
+.btn.rst:not(:disabled):hover{border-color:var(--accent);color:var(--accent)}
+.tri{display:flex;align-items:center;gap:.6rem}
+.tri>svg{flex:none;width:4.4rem;height:3.8rem;overflow:visible}
+.tri line{stroke-width:9;stroke-linecap:round;transition:stroke .2s}
+.tri .l-br{stroke:#9a5b1f}.tri .l-sy{stroke:#d62f26}.tri .l-va{stroke:#ee7a12}
+.tri line.av{stroke:#c9d3d8;stroke-dasharray:1 13}
+.tri .eld{fill:#ffb020;stroke:#d9620b;stroke-width:2.5;opacity:0;transition:opacity .2s;transform-origin:60px 78px;transform-box:view-box}
+.tri .eld.on{opacity:1;animation:fl .45s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(1.1,.92)}}
+.sides{display:flex;flex-wrap:wrap;gap:.4rem;flex:1}
+.side{--c:#9a5b1f;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:46px;padding:.2rem .75rem .25rem .65rem;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.12}
+.side small{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.side span{font-weight:700;font-size:.92rem}
+.side.sy{--c:#d62f26}.side.va{--c:#d9620b}
+.side.av{border-left-style:dotted;background:#f6f8f9}
+.side.av small::after{content:" saknas"}
+.side:disabled{opacity:.42;cursor:not-allowed}
+.read{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem 1rem}
+.leg{display:flex;flex-wrap:wrap;gap:.35rem}
+.cnt{display:flex;align-items:center;gap:.4rem;min-height:44px;padding:.2rem .6rem .2rem .35rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff;cursor:pointer;text-align:left;line-height:1.05}
+.cnt img{display:block;flex:none;width:auto}
+.cnt b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.cnt small{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
+.cnt[aria-pressed=true]{border-color:#d99a00;background:#fff4cf;box-shadow:inset 0 0 0 2px var(--hl)}
+.cap{margin:0;font-size:1rem;min-height:2.7em}
+.cap b{color:var(--accent)}
+.bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:.6rem 1.6rem;align-items:start}
+.lcol,.rcol{display:grid;gap:.55rem;align-content:start}
+.steps{display:flex;flex-wrap:wrap;gap:.5rem}
+.step{display:flex;align-items:center;gap:.45rem;padding:.25rem .35rem .25rem .5rem;border:1.5px solid var(--line);border-radius:.7rem;background:#fff}
+.step img{display:block;flex:none;height:1.7rem;width:auto}
+.step .lbl{font-weight:700;font-size:.9rem;line-height:1.05;margin-right:.2rem}
+.step .lbl small{display:block;font-size:.76rem;color:var(--muted)}
+.pm{width:44px;height:44px;border-radius:.6rem;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:1.35rem;line-height:1;cursor:pointer}
+.pm:disabled{opacity:.35;cursor:not-allowed}
+.step b{min-width:1.5rem;text-align:center;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.atab{border-collapse:collapse;font-variant-numeric:tabular-nums}
+.atab th{font-size:.78rem;color:var(--muted);text-align:center;padding:0 .8rem .15rem;font-weight:700}
+.atab th:first-child{text-align:left;padding-left:0}
+.atab td{padding:.18rem .8rem;border-top:1.5px solid var(--line);text-align:center;font-weight:700;font-size:1.12rem;white-space:nowrap}
+.atab td:first-child{text-align:left;padding-left:0;font-size:.95rem}
+.atab td:first-child img{height:1.35rem;width:auto;vertical-align:middle;margin-right:.45rem}
+.atab .ok{color:#23803a}
+.atab .q{color:#9fb3bd}
+.eq{display:grid;gap:.1rem;padding:.4rem .85rem;border-radius:.7rem;background:var(--soft)}
+.eq .ord{font-size:1rem;font-weight:700;color:var(--muted)}
+.eq .fx2{font-size:1.4rem;font-weight:700;letter-spacing:.01em}
+.eq .fx2 small{font-size:.72em;font-weight:700;color:var(--muted)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.3rem 1rem}
+.tl{font-weight:700;line-height:1.15}
+.tl small{display:block;font-size:.76rem;color:var(--muted)}
+.tl b{display:inline-block;margin-top:.15rem;min-width:5rem;padding:.12rem .5rem;border-radius:.45rem;background:var(--ink);color:#fff;text-align:center;font-variant-numeric:tabular-nums}
+.slide{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5rem}
+.slide svg{width:1.5rem;height:1.5rem;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.slide .kall{stroke:#2f63c9}.slide .varm{stroke:#d8312a}
+.rng{display:grid;gap:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:linear-gradient(90deg,#2f63c9,#9cc3e6 12.5%,#eef2f4 30%,#f6c9b6 70%,#d8312a);border:1.5px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-10.5px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#2f63c9,#9cc3e6 12.5%,#eef2f4 30%,#f6c9b6 70%,#d8312a);border:1.5px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+.ticks{display:flex;justify-content:space-between;padding:0 15px;font-size:.74rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
+.ticks span.k{color:var(--ink)}
+.frac{display:grid;gap:.1rem;justify-items:end;text-align:right}
+.frac .fl{font-size:.8rem;font-weight:700;color:var(--muted)}
+.frac .fv{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}
+dialog{width:min(42rem,calc(100% - 32px));max-height:calc(100% - 32px);border:0;border-radius:1rem;padding:1.3rem 1.5rem;color:var(--ink);background:#fff;box-shadow:0 24px 60px -20px rgba(16,35,45,.55)}
+dialog::backdrop{background:rgba(16,35,45,.45)}
+dialog h2{margin:0 0 .6rem;font-size:1.45rem;line-height:1.1;color:var(--accent)}
+dialog ul{margin:0;padding-left:1.1rem;display:grid;gap:.5rem}
+dialog .keys{margin:.9rem 0 0;font-size:.86rem;color:var(--muted)}
+dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.on{opacity:1}
+@media (min-width:900px) and (min-height:600px){body{height:100%}main{flex:1 1 0;min-height:0}.vy{flex:1 1 0;min-height:0}}
+@media (min-width:900px) and (max-height:599px){.p1 .fig{aspect-ratio:640/440}.p2 .fig{aspect-ratio:960/400}.p3 .fig{aspect-ratio:960/440}}
+@media (max-width:899px){.vy.lab{grid-template-columns:minmax(0,1fr)}.panel+.panel{border-left:0;border-top:3px solid var(--line)}.p1 .fig{aspect-ratio:640/450}.p2 .fig{aspect-ratio:960/420}.p3 .fig{aspect-ratio:960/470}.cap{min-height:0}.bot{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.p2 .fig{aspect-ratio:560/720}.p3 .fig{aspect-ratio:580/560}.btn{padding:0 .8rem}.btn.rst span{display:none}.ctl{grid-template-columns:minmax(0,1fr) auto}.ctl .slide{grid-column:1/-1;grid-row:2}.frac{justify-items:start;text-align:left}}
+@media (max-width:1499px){.tb.ik{width:44px;padding:0;justify-content:center}.tb.ik span{display:none}h1{font-size:clamp(1.3rem,.9vw + .85rem,1.75rem)}}
+@container (max-width:700px){.p1 .tri{gap:.45rem}.p1 .tri>svg{width:3.5rem;height:3.1rem}.p1 .tri .btn{padding:0 .85rem}.p1 .sides{gap:.3rem}.p1 .side{padding:.15rem .55rem .2rem .5rem;border-left-width:5px}.p1 .side small{font-size:.66rem}.p1 .side span{font-size:.84rem}.p1 .leg{gap:.3rem}.p1 .cnt{gap:.3rem;padding:.15rem .5rem .15rem .3rem}.p1 .cnt b{font-size:1.15rem}.p1 .cnt small{font-size:.66rem}.p1 .cnt img{transform:scale(.88);transform-origin:center}}
+@container (max-width:600px){.p1 .sub small{display:none}.p1 .sub{padding:.25rem .7rem .25rem .45rem}}
+@container (max-width:520px){.p1 .tri{flex-wrap:wrap}.p1 .sides{flex:1 1 100%}.p1 .side{flex:1 1 0}.p1 .sub img{display:none}.p1 .sub{padding:.25rem .65rem}.p1 .subs{gap:.3rem}}
+@media (prefers-reduced-motion:reduce){.sw input,.sw input::after,.toast{transition:none}.tri .eld.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Kemiska reaktioner</h1>
+  <div class="tabs" role="tablist" aria-label="Läge">
+    <button type="button" class="tab" role="tab" id="t1" aria-controls="v1" aria-selected="true"><span class="n">1</span>Förbränning</button>
+    <button type="button" class="tab" role="tab" id="t2" aria-controls="v2" aria-selected="false" tabindex="-1"><span class="n">2</span>Före och efter</button>
+    <button type="button" class="tab" role="tab" id="t3" aria-controls="v3" aria-selected="false" tabindex="-1"><span class="n">3</span>Fast, flytande, gas</button>
+  </div>
+  <div class="tools">
+    <label class="sw" data-vy="1"><input type="checkbox" id="tN2"><span>Kväve i luften</span></label>
+    <label class="sw" data-vy="2" hidden><input type="checkbox" id="tForm" checked><span>Formel</span></label>
+    <label class="sw"><input type="checkbox" id="tSlow"><span>Sakta</span></label>
+    <button type="button" class="tb" id="bPause" aria-pressed="false">Paus</button>
+    <button type="button" class="tb ik" id="bFull" title="Helskärm" aria-label="Helskärm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Helskärm</span></button>
+    <button type="button" class="tb ik" id="bInfo" title="Om modellen" aria-label="Om modellen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.2"/></svg><span>Om modellen</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="vy lab" id="v1" role="tabpanel" aria-labelledby="t1">
+    <section class="panel p1" id="A" aria-label="Burk A"></section>
+    <section class="panel p1" id="B" aria-label="Burk B"></section>
+  </section>
+
+  <section class="vy" id="v2" role="tabpanel" aria-labelledby="t2" hidden>
+    <div class="panel p2" id="R">
+      <div class="subs" role="radiogroup" aria-label="Vad brinner?"></div>
+      <div class="fig"><canvas role="img" aria-label="Före och efter"></canvas></div>
+      <div class="bot">
+        <div class="lcol"><div class="steps"></div><table class="atab"></table></div>
+        <div class="rcol">
+          <div class="eq"><div class="ord"></div><div class="fx2"></div></div>
+          <div class="acts">
+            <button type="button" class="btn go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>Reagera</span></button>
+            <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+          </div>
+          <p class="cap" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vy" id="v3" role="tabpanel" aria-labelledby="t3" hidden>
+    <div class="panel p3" id="F">
+      <div class="fig"><canvas role="img" aria-label="Vatten i en sluten burk"></canvas></div>
+      <div class="ctl">
+        <label class="tl" for="temp">Värm eller kyl<small>plattans temperatur</small><b id="tval">−10 °C</b></label>
+        <div class="slide">
+          <svg class="kall" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>
+          <div class="rng"><input type="range" id="temp" min="-20" max="140" step="1" value="-10"><div class="ticks"><span>−20</span><span class="k">0 °C</span><span>20</span><span>40</span><span>60</span><span>80</span><span class="k">100 °C</span><span>120</span><span>140</span></div></div>
+          <svg class="varm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 3.6 5.6 6.6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.8c0-1.8.8-3.6 2.4-5.4.2 1.9 1.2 3.2 2.6 3.8C11.6 8.4 11.3 5.8 12 3z"/></svg>
+        </div>
+        <button type="button" class="btn rst" aria-label="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+      </div>
+      <div class="read"><div class="leg"></div><div class="frac"><span class="fl">Vattenmolekyler i burken</span><span class="fv"></span></div></div>
+      <p class="cap" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<dialog id="info" aria-labelledby="infoT">
+  <h2 id="infoT">Om modellen</h2>
+  <div id="infoB"></div>
+  <p class="keys">Tangenter: 1, 2 och 3 byter läge. P paus, S sakta, K kväve, F formel. Klicka på en räknare för att markera de partiklarna.</p>
+  <div class="row"><button type="button" class="btn" id="bClose">Stäng</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const FONT = '"Andika","Segoe UI",system-ui,-apple-system,sans-serif';
+const INK = '#10232d', MUTED = '#566b75', VATTEN = '#e4f1fb';
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const minus = s => String(s).replace('-', '−');
+const komma = (v, d = 1) => minus((Math.abs(v) < 0.5 / 10 ** d ? 0 : v).toFixed(d).replace('.', ','));
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const bez = (a, k, b, u) => (1 - u) * (1 - u) * a + 2 * (1 - u) * u * k + u * u * b;
+const plural = (n, p) => (n === 1 ? p[0] : p[1]);
+let spare = null;
+const gauss = () => {
+  if (spare !== null) { const g = spare; spare = null; return g; }
+  let u = 0; while (!u) u = Math.random();
+  const v = Math.random(), m = Math.sqrt(-2 * Math.log(u));
+  spare = m * Math.sin(2 * Math.PI * v);
+  return m * Math.cos(2 * Math.PI * v);
+};
+const ui = { n2: false, formel: true, slow: false, paused: false };
+
+// ---------- formler: CO2 → CO₂
+const PF = {};
+function parseF(s) {
+  if (PF[s]) return PF[s];
+  const parts = []; let cur = '', sub = false;
+  for (const ch of s) { const d = ch >= '0' && ch <= '9'; if (cur && d !== sub) { parts.push([cur, sub]); cur = ''; } sub = d; cur += ch; }
+  if (cur) parts.push([cur, sub]);
+  return (PF[s] = parts);
+}
+const fHTML = s => parseF(s).map(([t, sub]) => (sub ? `<sub>${t}</sub>` : t)).join('');
+function drawF(c, s, x, y, size, col, align) {
+  const P = parseF(s); let w = 0;
+  for (const [t, sub] of P) { c.font = `700 ${sub ? size * 0.68 : size}px ${FONT}`; w += c.measureText(t).width; }
+  let cx = align === 'left' ? x : align === 'right' ? x - w : x - w / 2;
+  const base = y + size * 0.35;
+  c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  for (const [t, sub] of P) { c.font = `700 ${sub ? size * 0.68 : size}px ${FONT}`; c.fillText(t, cx, sub ? base + size * 0.2 : base); cx += c.measureText(t).width; }
+  return w;
+}
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+
+// ---------- atomer och molekyler – samma färger som i häftet (svart kol, röd syre, vit väte, blå kväve, grå magnesium)
+const EL = {
+  C: { f: '#1a1a1a', i: '#fff', m: 12, ord: 'kol', fl: 'Kolatomer' },
+  O: { f: '#d62f26', i: '#fff', m: 16, ord: 'syre', fl: 'Syreatomer' },
+  H: { f: '#ffffff', i: INK, m: 1, ord: 'väte', fl: 'Väteatomer' },
+  N: { f: '#3557d4', i: '#fff', m: 14, ord: 'kväve', fl: 'Kväveatomer' },
+  Mg: { f: '#8a8a8a', i: '#fff', m: 24, ord: 'magnesium', fl: 'Magnesiumatomer' },
+};
+const M = (a, ord) => ({ a, ord });
+const MOL = {
+  C: M([['C', 0, 0]], 'kol'), O: M([['O', 0, 0]], 'syre'), H: M([['H', 0, 0]], 'väte'),
+  N: M([['N', 0, 0]], 'kväve'), Mg: M([['Mg', 0, 0]], 'magnesium'),
+  O2: M([['O', -0.82, 0], ['O', 0.82, 0]], 'syre'),
+  N2: M([['N', -0.82, 0], ['N', 0.82, 0]], 'kväve'),
+  H2: M([['H', -0.8, 0], ['H', 0.8, 0]], 'vätgas'),
+  CO: M([['C', -0.82, 0], ['O', 0.82, 0]], 'koloxid'),
+  CO2: M([['O', -1.5, 0], ['O', 1.5, 0], ['C', 0, 0]], 'koldioxid'),
+  H2O: M([['H', -1.29, 0.44], ['H', 1.29, 0.44], ['O', 0, -0.44]], 'vatten'),
+  CH4: M([['H', -1.08, -1.08], ['H', 1.08, -1.08], ['H', -1.08, 1.08], ['H', 1.08, 1.08], ['C', 0, 0]], 'metan'),
+  MgO: M([['Mg', -0.82, 0], ['O', 0.82, 0]], 'magnesiumoxid'),
+};
+for (const k in MOL) {
+  const m = MOL[k]; let x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (const [, x, y] of m.a) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  m.w = x1 - x0 + 2; m.h = y1 - y0 + 2; m.rc = Math.max(m.w, m.h) * 0.42 + 0.1;
+}
+function ritaMol(c, k, R) {
+  const m = MOL[k];
+  for (const [e, x, y] of m.a) {
+    c.beginPath(); c.arc(x * R, y * R, R, 0, Math.PI * 2);
+    c.fillStyle = EL[e].f; c.fill(); c.lineWidth = Math.max(1, R * 0.15); c.strokeStyle = INK; c.stroke();
+  }
+  for (const [e, x, y] of m.a) {
+    const s = R * (e.length > 1 ? 0.92 : 1.14);
+    c.font = `700 ${s}px ${FONT}`; c.fillStyle = EL[e].i; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(e, x * R, y * R + s * 0.05);
+  }
+}
+function sprite(k, R, scale) {
+  const m = MOL[k], pad = 3, w = m.w * R + pad * 2, h = m.h * R + pad * 2;
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.ceil(w * scale)); cv.height = Math.max(1, Math.ceil(h * scale));
+  const c = cv.getContext('2d');
+  c.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); c.translate(w / 2, h / 2);
+  ritaMol(c, k, R);
+  return { cv, w, h };
+}
+const molAtomer = (k, x, y, a, R) => MOL[k].a.map(([e, dx, dy]) => ({ e, x: x + R * (dx * Math.cos(a) - dy * Math.sin(a)), y: y + R * (dx * Math.sin(a) + dy * Math.cos(a)) }));
+
+// ---------- en rityta med fast koordinatsystem som skalas till rutan
+class Scen {
+  constructor(cv, R, lay) {
+    this.cv = cv; this.c = cv.getContext('2d'); this.box = cv.parentElement; this.R = R; this.lay = lay;
+    this.SW = 640; this.H = 440; this.typ = ''; this.sc = 0; this.dpr = 1; this.ox = 0; this.oy = 0; this.spr = null; this.onLay = null;
+    new ResizeObserver(() => this.resize()).observe(this.box);
+  }
+  resize() {
+    const r = this.box.getBoundingClientRect(), w = r.width, h = r.height;
+    if (w < 2 || h < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    const L = this.lay(w, h), H = Math.round(clamp((L.SW * h) / w, L.Hmin, L.Hmax));
+    const andrat = L.typ !== this.typ || L.SW !== this.SW || H !== this.H, gH = this.H, gTyp = this.typ;
+    this.typ = L.typ; this.SW = L.SW; this.H = H;
+    const sc = Math.min(w / L.SW, h / H);
+    this.ox = (w - L.SW * sc) / 2; this.oy = (h - H * sc) / 2;
+    if (!this.spr || Math.abs(sc * dpr - this.sc * this.dpr) > 0.001) { this.sc = sc; this.dpr = dpr; this.bygg(); }
+    this.sc = sc; this.dpr = dpr;
+    if (andrat && this.onLay) this.onLay(gH, gTyp);
+  }
+  bygg() { const s = this.sc * this.dpr; if (!s) return; this.spr = {}; for (const k in MOL) this.spr[k] = sprite(k, this.R, s); }
+  begin() {
+    const c = this.c;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
+    if (!this.spr || !this.sc) return false;
+    c.setTransform(this.sc * this.dpr, 0, 0, this.sc * this.dpr, this.ox * this.dpr, this.oy * this.dpr);
+    return true;
+  }
+  blit(k, x, y, a, s, al) {
+    const S = this.spr[k], c = this.c;
+    if (!S || al <= 0.01) return;
+    c.save(); c.globalAlpha = Math.min(1, al); c.translate(x, y);
+    if (a) c.rotate(a);
+    if (s !== 1) c.scale(s, s);
+    c.drawImage(S.cv, -S.w / 2, -S.h / 2, S.w, S.h); c.restore();
+  }
+}
+
+// ---------- lågor
+const LAGA = {
+  gul: [[255, 140, 20], [255, 210, 80], [255, 248, 215], 0.85],
+  sot: [[228, 92, 18], [255, 165, 45], [255, 222, 140], 0.9],
+  bla: [[40, 105, 255], [120, 178, 255], [228, 242, 255], 0.6],
+  vate: [[110, 170, 250], [180, 216, 255], [240, 248, 255], 0.5],
+  vit: [[255, 214, 120], [255, 247, 220], [255, 255, 255], 0.95],
+};
+function lagor(c, x, y, s, typ, t, al) {
+  if (s <= 0.02 || al <= 0.01) return;
+  const P = LAGA[typ], A = P[3] * al;
+  const sw = (Math.sin(t * 9.1) * 2.2 + Math.sin(t * 15.7) * 1.3) * s, h = 66 * s * (1 + 0.07 * Math.sin(t * 23)), w = 24 * s;
+  if (typ === 'vit' || typ === 'gul' || typ === 'sot') {
+    const g = c.createRadialGradient(x, y - h * 0.35, 2, x, y - h * 0.35, h * (typ === 'vit' ? 1.9 : 1.1));
+    const gc = typ === 'vit' ? '255,236,170' : '255,170,60';
+    g.addColorStop(0, `rgba(${gc},${(typ === 'vit' ? 0.75 : 0.3) * al})`); g.addColorStop(1, `rgba(${gc},0)`);
+    c.fillStyle = g; c.beginPath(); c.arc(x, y - h * 0.35, h * (typ === 'vit' ? 1.9 : 1.1), 0, Math.PI * 2); c.fill();
+  }
+  const form = (k, hh, ww) => {
+    c.beginPath(); c.moveTo(x + sw * k, y - hh);
+    c.bezierCurveTo(x + ww * 1.1 + sw * 0.5 * k, y - hh * 0.62, x + ww * 1.18, y - hh * 0.18, x, y);
+    c.bezierCurveTo(x - ww * 1.18, y - hh * 0.18, x - ww * 1.1 + sw * 0.5 * k, y - hh * 0.62, x + sw * k, y - hh);
+    c.closePath();
+  };
+  form(1, h, w); c.fillStyle = `rgba(${P[0]},${A})`; c.fill();
+  if (typ === 'vit' || typ === 'vate') { c.lineWidth = 1.5; c.strokeStyle = typ === 'vit' ? `rgba(225,160,40,${0.75 * al})` : `rgba(80,140,225,${0.45 * al})`; c.stroke(); }
+  form(0.7, h * 0.68, w * 0.66); c.fillStyle = `rgba(${P[1]},${A})`; c.fill();
+  form(0.4, h * 0.36, w * 0.36); c.fillStyle = `rgba(${P[2]},${Math.min(1, A + 0.1)})`; c.fill();
+}
+
+const SVG_TAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.6 3.6 5.6 6.6 5.6 9.8A5.6 5.6 0 0 1 6.4 12.8c0-1.8.8-3.6 2.4-5.4.2 1.9 1.2 3.2 2.6 3.8C11.6 8.4 11.3 5.8 12 3z"/></svg>';
+const SVG_RST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>';
+const ICON = {};
+function chip(k, label, tal) {
+  const m = MOL[k] || { h: 2.6 }, b = document.createElement('button');
+  b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', 'false'); b.title = 'Markera i bilden';
+  const hgt = Math.min(1.9, (m.h * 12 + 6) * 0.06).toFixed(2);
+  b.innerHTML = `<img alt="" style="height:${hgt}rem"><span><b>${tal}</b><small>${label}</small></span>`;
+  $('img', b).src = ICON[k] || '';
+  b.dataset.ikon = k;
+  return b;
+}
+function satt(b, n, label) {
+  if (b._n === n && b._l === label) return;
+  b._n = n; b._l = label; $('b', b).textContent = n; $('small', b).textContent = label;
+}
+
+// =====================================================================
+// LÄGE 1 – FÖRBRÄNNING I EN BURK
+// =====================================================================
+const O2N = 12, N2N = 48, VAG = 120;   // 12 syremolekyler, 4 kväve per syre; vågen: 120 atommassor = 1 g
+const BR = {
+  kol: { namn: 'Kol', sub: 'fast ämne', ikon: 'C', fast: 'C', antal: 16, chips: ['C', 'O2', 'CO2', 'CO'], laga: 'gul' },
+  vate: { namn: 'Vätgas', sub: 'gas', ikon: 'H2', gas: 'H2', antal: 24, chips: ['H2', 'O2', 'H2O'], laga: 'vate' },
+  metan: { namn: 'Metan', sub: 'kol och väte', ikon: 'CH4', gas: 'CH4', antal: 12, chips: ['CH4', 'O2', 'CO2', 'CO', 'H2O'], laga: 'bla' },
+  mg: { namn: 'Magnesium', sub: 'metall', ikon: 'Mg', fast: 'Mg', antal: 12, chips: ['Mg', 'O2', 'MgO'], laga: 'vit' },
+};
+const KVAR = { C: ['kolatom kvar', 'kolatomer kvar'], H2: ['vätgas kvar', 'vätgas kvar'], CH4: ['metan kvar', 'metan kvar'], Mg: ['magnesiumatom kvar', 'magnesiumatomer kvar'] };
+const ETI = { O2: ['syremolekyl', 'syremolekyler'], N2: ['kvävemolekyl', 'kvävemolekyler'], CO2: ['koldioxid', 'koldioxid'], CO: ['koloxid', 'koloxid'], H2O: ['vatten', 'vatten'], MgO: ['magnesiumoxid', 'magnesiumoxid'] };
+const panel1 = id => `
+<div class="row1"><div class="subs" role="radiogroup" aria-label="Bränsle i burk ${id}">${Object.entries(BR).map(([k, b]) => `<button type="button" class="sub" role="radio" data-k="${k}"><img alt="" data-ikon="${b.ikon}"><span><b>${b.namn}</b><small>${b.sub}</small></span></button>`).join('')}</div><button type="button" class="btn rst ik1" aria-label="Börja om" title="Börja om">${SVG_RST}</button></div>
+<div class="fig"><canvas role="img" aria-label="Burk ${id}"></canvas></div>
+<div class="tri"><button type="button" class="btn tand">${SVG_TAND}<span>Tänd</span></button><svg viewBox="0 0 120 104" aria-hidden="true"><line class="l-br" x1="60" y1="10" x2="12" y2="94"/><line class="l-sy" x1="60" y1="10" x2="108" y2="94"/><line class="l-va" x1="12" y1="94" x2="108" y2="94"/><path class="eld" d="M60 40c9 10 13 18 11 27-1.6 7-6 10-11 10s-9.4-3-11-10c-1.4-6 .6-11 4-15 .4 4 2.4 6.6 5 7.6C57 52 57.6 46 60 40z"/></svg>
+<div class="sides"><button type="button" class="side br"><small>Bränsle</small><span>Ta bort</span></button><button type="button" class="side sy"><small>Syre</small><span>Lägg på locket</span></button><button type="button" class="side va"><small>Värme</small><span>Kyl med vatten</span></button></div></div>
+<div class="read"><div class="leg"></div></div>
+<p class="cap" aria-live="polite"></p>`;
+
+class Burk {
+  constructor(id, br, lock) {
+    this.el = document.getElementById(id); this.bok = id;
+    this.el.innerHTML = panel1(id);
+    this.S = new Scen($('canvas', this.el), 9, () => ({ typ: 'b', SW: 640, Hmin: 350, Hmax: 560 }));
+    this.S.H = 440; this.S.onLay = () => this.nyH();
+    this.hl = new Set(); this.legFor = null; this.ariaT = 0;
+    this.tri = { br: $('.l-br', this.el), sy: $('.l-sy', this.el), va: $('.l-va', this.el), eld: $('.eld', this.el) };
+    this.geom(); this.knappar(); this.reset(br, lock);
+  }
+  get B() { return BR[this.br]; }
+  geom() { this.x0 = 40; this.x1 = 600; this.rim = 104; this.yb = this.S.H - 12; this.cx = 320; this.yt = this.yb - 44; }
+  nyH() {
+    if (!this.ps) { this.geom(); return; }
+    const oyb = this.yb, orim = this.rim; this.geom();
+    const k = (this.yb - this.rim) / (oyb - orim || 1);
+    for (const p of this.ps) p.y = this.rim + (p.y - orim) * k;
+    this.fp = null;
+  }
+  knappar() {
+    const subs = $$('.sub', this.el);
+    subs.forEach((b, i) => {
+      b.addEventListener('click', () => { if (b.dataset.k !== this.br) this.reset(b.dataset.k); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = subs[(i + d + subs.length) % subs.length]; n.focus(); n.click();
+      });
+    });
+    $('.tand', this.el).addEventListener('click', () => this.tand());
+    $('.rst', this.el).addEventListener('click', () => this.reset());
+    $('.side.br', this.el).addEventListener('click', () => this.bort());
+    $('.side.sy', this.el).addEventListener('click', () => this.lockByt());
+    $('.side.va', this.el).addEventListener('click', () => this.vatten());
+  }
+  reset(br, lock) {
+    if (br) this.br = br;
+    if (lock !== undefined) this.lock = lock;
+    const B = this.B;
+    this.t = 0; this.ps = []; this.ev = []; this.ut = []; this.utN = {}; this.drops = []; this.fx = []; this.later = [];
+    this.brinner = false; this.heat = 0; this.skal = null; this.harBrunnit = false; this.borta = false;
+    this.ink = 0; this.nextEv = 0; this.lastEvT = 0; this.coT = -99; this.flare = 0; this.lockA = this.lock ? 1 : 0;
+    this.tandT = -99; this.retT = -99; this.mgVarn = -99; this.fp = null; this.plan = null;
+    this.fast = []; this.aska = [];
+    const R = 9;
+    if (B.fast === 'C') {
+      let n = 0;
+      [6, 5, 3, 2].forEach((cnt, r) => { for (let j = 0; j < cnt; j++) this.fast.push({ e: 'C', dx: (j - (cnt - 1) / 2) * 1.72 * R + rnd(-1, 1), dy: -R - r * 1.45 * R + rnd(-1, 1), n: n++ }); });
+    } else if (B.fast === 'Mg') {
+      for (let j = 0; j < B.antal; j++) this.fast.push({ e: 'Mg', dx: (j - (B.antal - 1) / 2) * 1.72 * R, dy: -R, n: j });
+    }
+    this.gasKvar = B.gas ? B.antal : 0;
+    for (let i = 0; i < O2N; i++) this.ps.push(this.ny('O2', ...this.slump()));
+    for (let i = 0; i < N2N; i++) this.ps.push(this.ny('N2', ...this.slump()));
+    this.hl.clear();
+    this.uiFast();
+  }
+  ny(sp, x, y) { return { sp, x, y, vx: gauss() * 40, vy: gauss() * 40, a: rnd(-Math.PI, Math.PI), va: 0, het: 0, st: 'gas', alder: 0, fade: 1, dead: false }; }
+  slump() {
+    const H = this.hinder();
+    for (let k = 0; k < 40; k++) {
+      const x = rnd(this.x0 + 26, this.x1 - 26), y = rnd(this.rim + 26, this.yb - 22);
+      if (!(x > H.l - 24 && x < H.r + 24 && y > H.t - 24)) return [x, y];
+    }
+    return [rnd(this.x0 + 26, this.x1 - 26), rnd(this.rim + 26, this.rim + 90)];
+  }
+  hinder() {
+    if (this.B.gas) return { l: this.cx - 32, r: this.cx + 32, t: this.yb - 80 };
+    let top = this.yt - 2;
+    for (const a of this.fast) top = Math.min(top, this.yt + a.dy - 9);
+    if (this.aska.length) top = Math.min(top, this.yt - 34);
+    return { l: this.cx - 114, r: this.cx + 114, t: top };
+  }
+  kvar() { return this.B.gas ? this.gasKvar : this.fast.length; }
+  antal(sp) { let n = 0; for (const p of this.ps) if (p.sp === sp && !p.dead && (p.st === 'gas' || p.st === 'imma')) n++; return n; }
+  antalFritt(sp) { let n = 0; for (const p of this.ps) if (p.sp === sp && !p.dead && p.st === 'gas') n++; return n; }
+  imma() { let n = 0; for (const p of this.ps) if (p.st === 'imma') n++; return n; }
+  massa() { let m = 0; for (const a of this.fast) m += EL[a.e].m; for (const ev of this.ev) for (const q of ev.prods) if (q.aska) m += EL.Mg.m; return (m + this.aska.length * 40) / VAG; }
+  efter(d, fn) { this.later.push({ at: this.t + d, fn }); }
+  flammaPos() {
+    const B = this.B;
+    if (B.gas) return { x: this.cx, y: this.yb - 80 };
+    if (!this.fast.length) return { x: this.cx, y: this.yt - 10 };
+    if (B.fast === 'C') {
+      let my = 0; for (const a of this.fast) my = Math.min(my, a.dy);
+      const top = this.fast.filter(a => a.dy < my + 5), mx = top.reduce((s, a) => s + a.dx, 0) / top.length;
+      return { x: this.cx + mx, y: this.yt + my - 6 };
+    }
+    let mx = -1e9; for (const a of this.fast) mx = Math.max(mx, a.dx);
+    return { x: this.cx + mx + 3, y: this.yt - 15 };
+  }
+
+  // ---- knapparna
+  tand() {
+    if (this.brinner) return;
+    const B = this.B;
+    this.tandT = this.t; this.mgVarn = -99;
+    if (this.borta && B.fast) { visaToast('Bränslet är borttaget. Tryck på Börja om.'); return; }
+    if (this.kvar() < (this.br === 'vate' || this.br === 'mg' ? 2 : 1)) { this.skal = 'slut'; return; }
+    if (B.gas) this.borta = false;
+    this.heat = 1;
+    if (this.antalFritt('O2') <= 2) { this.skal = 'syre'; this.misslyck = true; return; }
+    this.brinner = true; this.skal = null; this.misslyck = false; this.lastEvT = this.t; this.nextEv = this.t + 0.2; this.ink = 0.5;
+    this.uiFast();
+  }
+  slock(why) { this.brinner = false; this.skal = why; this.misslyck = false; this.uiFast(); }
+  lockByt() {
+    this.lock = !this.lock;
+    if (this.lock) for (const p of this.ps) if (p.y < this.rim + 16) p.y = this.rim + 18;
+    this.uiFast();
+  }
+  vatten() {
+    if (!this.brinner && this.heat < 0.35) return;
+    const fp = this.fp || this.flammaPos();
+    this.drops = Array.from({ length: 18 }, () => ({ x: fp.x + rnd(-50, 50), y: this.rim - rnd(10, 70), vy: rnd(420, 560), mal: fp.y - rnd(0, 20) }));
+    if (this.br === 'mg' && this.brinner) { this.efter(0.35, () => { this.mgVarn = this.t; this.flare = 1; }); return; }
+    this.efter(0.38, () => { this.heat = 0; if (this.brinner) this.slock('varme'); else if (this.skal === 'syre') this.skal = 'kallt'; });
+  }
+  bort() {
+    const B = this.B;
+    if (this.borta || this.kvar() <= 0) return;
+    this.borta = true;
+    if (B.fast) { this.bortFast = this.fast; this.fast = []; this.fp = null; }
+    if (this.brinner) this.slock('bort'); else this.skal = 'bort';
+    this.uiFast();
+  }
+
+  // ---- reaktionerna i lågan
+  forsok() {
+    const t = this.t, k = this.br;
+    if (!this.brinner || t < this.nextEv || this.ev.length >= 2) return;
+    const kv = this.kvar(); if (kv <= 0) return;
+    const frac = this.antalFritt('O2') / O2N, pCO = this.lock ? clamp((0.8 - frac) / 0.35, 0, 1) : 0;
+    const R2 = {
+      kol: [{ f: 2, o: 1, ut: ['CO', 'CO'] }, { f: 1, o: 1, ut: ['CO2'] }],
+      metan: [{ f: 2, o: 3, ut: ['CO', 'CO', 'H2O', 'H2O', 'H2O', 'H2O'] }, { f: 1, o: 2, ut: ['CO2', 'H2O', 'H2O'] }],
+      vate: [null, { f: 2, o: 1, ut: ['H2O', 'H2O'] }],
+      mg: [null, { f: 2, o: 1, ut: ['MgO', 'MgO'] }],
+    }[k];
+    if (kv < R2[1].f) return;
+    // en plan per reaktion: lite syre ger oftare koloxid (ofullständig förbränning)
+    if (this.plan == null) this.plan = R2[0] && kv >= R2[0].f && Math.random() < pCO ? 0 : 1;
+    const fp = this.fp, vant = t - this.lastEvT, reach = 90 + 260 * clamp((vant - 0.6) / 2, 0, 1), cand = [];
+    for (const p of this.ps) if (p.sp === 'O2' && p.st === 'gas' && !p.dead) { const d = Math.hypot(p.x - fp.x, p.y - fp.y + 8); if (d < reach) cand.push([d, p]); }
+    let rec = R2[this.plan];
+    if (cand.length < rec.o) {
+      const alt = R2[1 - this.plan];
+      if (!alt || vant < 2.6 || cand.length < alt.o || kv < alt.f) return;
+      rec = alt;
+    }
+    cand.sort((a, b) => a[0] - b[0]);
+    this.byggEv(rec, cand.slice(0, rec.o).map(c => c[1]));
+    this.plan = null; this.nextEv = t + rnd(0.42, 0.66); this.lastEvT = t;
+  }
+  byggEv(rec, o2s) {
+    const R = this.S.R, fp = this.fp, B = this.B, atoms = [], brf = [];
+    for (const p of o2s) { for (const a of molAtomer('O2', p.x, p.y, p.a, R)) atoms.push({ ...a, fast: false }); p.dead = true; }
+    if (B.gas) {
+      for (let i = 0; i < rec.f; i++) for (const a of molAtomer(B.gas, fp.x + (i - (rec.f - 1) / 2) * 18, fp.y + 10, rnd(-0.5, 0.5), R)) atoms.push({ ...a, fast: false });
+      this.gasKvar -= rec.f;
+    } else {
+      for (let i = 0; i < rec.f; i++) {
+        let bi = 0, best = Infinity;
+        this.fast.forEach((a, j) => { const s = B.fast === 'C' ? a.dy + Math.abs(this.cx + a.dx - fp.x) * 0.15 : -a.dx; if (s < best) { best = s; bi = j; } });
+        const a = this.fast.splice(bi, 1)[0]; brf.push(a);
+        atoms.push({ e: a.e, x: this.cx + a.dx, y: this.yt + a.dy, fast: B.fast === 'Mg' });
+      }
+    }
+    const prods = [];
+    if (B.fast === 'Mg') for (const a of brf) prods.push({ sp: 'MgO', x: this.cx + a.dx, y: this.yt + a.dy - 0.82 * R, a: -Math.PI / 2, aska: { dx: a.dx, dy: a.dy - 0.82 * R } });
+    else {
+      const n = rec.ut.length;
+      rec.ut.forEach((sp, i) => prods.push({ sp, x: fp.x + (i - (n - 1) / 2) * 30 + rnd(-6, 6), y: fp.y - 48 - rnd(0, 20) - (i % 2) * 16, a: rnd(-0.6, 0.6) }));
+    }
+    const slots = [];
+    for (const q of prods) for (const s of molAtomer(q.sp, q.x, q.y, q.a, R)) slots.push(s);
+    const ut = [];
+    for (const e of new Set(atoms.map(a => a.e))) {
+      const A = atoms.filter(a => a.e === e).sort((a, b) => a.x - b.x), S2 = slots.filter(s => s.e === e).sort((a, b) => a.x - b.x);
+      A.forEach((a, i) => {
+        const s = S2[Math.min(i, S2.length - 1)];
+        ut.push({ e, x0: a.x, y0: a.y, x1: s.x, y1: s.y, kx: a.fast ? a.x : fp.x + rnd(-10, 10), ky: a.fast ? a.y : fp.y - 20 + rnd(-10, 10) });
+      });
+    }
+    this.ev.push({ t0: this.t, dur: 0.95, atoms: ut, prods });
+    if (rec.ut.includes('CO')) this.coT = this.t;
+    this.ink = Math.min(1, this.ink + 0.4); this.harBrunnit = true;
+  }
+  slutEv(ev) {
+    for (const q of ev.prods) {
+      if (q.aska) { this.aska.push(q.aska); continue; }
+      const p = this.ny(q.sp, q.x, q.y); p.a = q.a; p.vx = rnd(-45, 45); p.vy = -rnd(120, 200); p.het = 1.7; p.fade = 0;
+      this.ps.push(p);
+    }
+  }
+  eldLogik(dt) {
+    const B = this.B, t = this.t, nO = this.antalFritt('O2'), kv = this.kvar();
+    if (this.brinner) {
+      this.heat = 1;
+      if (kv < (this.br === 'vate' || this.br === 'mg' ? 2 : 1)) { if (!this.ev.length) this.slock('slut'); }
+      else if (this.lock && !this.ev.length && (nO <= 2 || t - this.lastEvT > 3.6)) this.slock('syre');
+    } else {
+      if (this.skal !== 'varme') this.heat = Math.max(0, this.heat - dt / (B.fast === 'C' ? 18 : 7));   // kol glöder länge
+      if (this.skal === 'syre' && B.fast === 'C' && this.harBrunnit && this.heat > 0.35 && nO >= 5 && kv > 0 && !this.borta) {
+        this.brinner = true; this.skal = null; this.retT = t; this.lastEvT = t; this.nextEv = t + 0.2; this.uiFast();
+      }
+    }
+  }
+
+  // ---- ett tidssteg
+  steg(dt) {
+    this.t += dt; const t = this.t;
+    this.lockA += ((this.lock ? 1 : 0) - this.lockA) * Math.min(1, dt * 9);
+    const f0 = this.flammaPos();
+    if (!this.fp) this.fp = { ...f0 };
+    else { const k = Math.min(1, dt * 4); this.fp.x += (f0.x - this.fp.x) * k; this.fp.y += (f0.y - this.fp.y) * k; }
+    for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].at <= t) this.later.splice(i, 1)[0].fn();
+    for (let i = this.ev.length - 1; i >= 0; i--) { const ev = this.ev[i]; if (t - ev.t0 >= ev.dur) { this.ev.splice(i, 1); this.slutEv(ev); } }
+    this.forsok();
+    this.eldLogik(dt);
+    this.ink = Math.max(0, this.ink - dt * 0.55);
+    if (this.flare > 0) this.flare = Math.max(0, this.flare - dt * 0.5);
+    this.rorelse(dt);
+    for (let i = this.drops.length - 1; i >= 0; i--) {
+      const d = this.drops[i]; d.y += d.vy * dt;
+      if (d.y >= d.mal) { this.drops.splice(i, 1); this.fx.push({ x: d.x, y: d.mal, t0: t }); }
+    }
+    for (let i = this.fx.length - 1; i >= 0; i--) if (t - this.fx[i].t0 > 0.9) this.fx.splice(i, 1);
+    for (let i = this.ut.length - 1; i >= 0; i--) { const q = this.ut[i]; q.age += dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.age > 1.1) this.ut.splice(i, 1); }
+  }
+  rorelse(dt) {
+    const R = this.S.R, sq = Math.sqrt(dt), H = this.hinder(), fp = this.fp;
+    const top = this.rim + 4, Lw = this.x0 + 4, Rw = this.x1 - 4, Bt = this.yb - 4, oppen = this.lockA < 0.5;
+    for (const p of this.ps) {
+      if (p.dead || p.st !== 'gas') continue;
+      const rc = MOL[p.sp].rc * R, ex = rc * 0.85, ey = rc * 0.62;
+      p.alder += dt; if (p.fade < 1) p.fade = Math.min(1, p.fade + dt * 4);
+      p.vx += -0.8 * p.vx * dt + 70 * sq * gauss(); p.vy += -0.8 * p.vy * dt + 70 * sq * gauss();
+      if (p.het > 0) { p.het -= dt; p.vy -= 240 * dt * Math.min(1, p.het); }
+      if (this.brinner && (p.sp === 'O2' || p.sp === 'N2')) {
+        const dx = fp.x - p.x, dy = fp.y + 6 - p.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 290) { const k = (100 * (1 - d / 290) * dt) / d; p.vx += dx * k; p.vy += dy * k; }
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.va += -1.2 * p.va * dt + 1.6 * sq * gauss(); p.a += p.va * dt;
+      if (p.x < Lw + ex) { p.x = Lw + ex; p.vx = Math.abs(p.vx); this.vagg(p); }
+      else if (p.x > Rw - ex) { p.x = Rw - ex; p.vx = -Math.abs(p.vx); this.vagg(p); }
+      if (p.y > Bt - ey) { p.y = Bt - ey; p.vy = -Math.abs(p.vy); }
+      if (!oppen) { if (p.y < top + ey) { p.y = top + ey; p.vy = Math.abs(p.vy) * 0.6; this.vagg(p); } }
+      else if (p.y < this.rim - 8) { this.flyr(p); continue; }
+      if (p.st === 'gas' && p.x > H.l - ex && p.x < H.r + ex && p.y > H.t - ey) {
+        const up = p.y - (H.t - ey), lf = p.x - (H.l - ex), rt = H.r + ex - p.x, mn = Math.min(up, lf, rt);
+        if (mn === up) { p.y = H.t - ey; p.vy = -Math.abs(p.vy); } else if (mn === lf) { p.x = H.l - ex; p.vx = -Math.abs(p.vx); } else { p.x = H.r + ex; p.vx = Math.abs(p.vx); }
+      }
+    }
+    const L = this.ps.filter(p => !p.dead && p.st === 'gas' && (ui.n2 || p.sp !== 'N2'));
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i], rp = MOL[p.sp].rc * R * 0.8;
+      for (let j = i + 1; j < L.length; j++) {
+        const q = L[j], md = rp + MOL[q.sp].rc * R * 0.8, dx = q.x - p.x, dy = q.y - p.y;
+        if (dx > md || dx < -md || dy > md || dy < -md) continue;
+        const d2 = dx * dx + dy * dy; if (d2 >= md * md) continue;
+        const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, o = (md - d) / 2;
+        p.x -= nx * o; p.y -= ny * o; q.x += nx * o; q.y += ny * o;
+        const rv = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (rv < 0) { p.vx += rv * nx; p.vy += rv * ny; q.vx -= rv * nx; q.vy -= rv * ny; }
+      }
+    }
+    if (oppen) { this.inflode('O2', O2N, dt); this.inflode('N2', N2N, dt); }
+    if (this.ps.some(p => p.dead)) this.ps = this.ps.filter(p => !p.dead);
+  }
+  vagg(p) {   // vattenånga som svalnat kondenserar på glaset: imma
+    if (p.sp === 'H2O' && p.het <= 0 && p.alder > 1.6 && this.heat < 0.9 + (this.lock ? 0.2 : 0)) { p.st = 'imma'; p.vx = p.vy = 0; p.va = 0; }
+  }
+  inflode(sp, mal, dt) {
+    let n = 0; for (const p of this.ps) if (p.sp === sp && !p.dead && p.st === 'gas') n++;
+    if (n < mal && Math.random() < (mal - n) * 1.1 * dt) {
+      const p = this.ny(sp, rnd(this.x0 + 30, this.x1 - 30), this.rim - 5); p.vy = rnd(60, 120); p.vx = rnd(-30, 30); p.fade = 0;
+      this.ps.push(p);
+    }
+  }
+  flyr(p) {
+    p.dead = true;
+    if (p.sp === 'CO2' || p.sp === 'CO' || p.sp === 'H2O') this.utN[p.sp] = (this.utN[p.sp] || 0) + 1;
+    if (p.sp !== 'N2' || ui.n2) this.ut.push({ sp: p.sp, x: p.x, y: p.y, vx: p.vx * 0.3, vy: Math.min(-40, p.vy), a: p.a, age: 0 });
+  }
+
+  // ---- rita
+  rita() {
+    const S = this.S; if (!S.begin()) return;
+    const c = S.c, t = this.t, B = this.B, R = S.R, x0 = this.x0, x1 = this.x1, yb = this.yb, rim = this.rim, cx = this.cx, yt = this.yt;
+    const fp = this.fp || this.flammaPos();
+    c.fillStyle = '#f5fafd'; c.fillRect(x0, rim, x1 - x0, yb - rim);
+    const glod = Math.max(this.brinner ? 0.35 + 0.65 * this.ink : 0, this.heat * 0.35);
+    if (glod > 0.02) {
+      const g = c.createRadialGradient(fp.x, fp.y - 20, 4, fp.x, fp.y - 20, B.laga === 'vit' ? 260 : 190);
+      g.addColorStop(0, `rgba(255,${B.laga === 'vit' ? 235 : 170},${B.laga === 'vit' ? 170 : 60},${0.24 * glod})`); g.addColorStop(1, 'rgba(255,190,80,0)');
+      c.fillStyle = g; c.fillRect(x0, rim, x1 - x0, yb - rim);
+    }
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 5; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0 + 13, rim + 22); c.lineTo(x0 + 13, yb - 26); c.stroke();
+
+    // vågen eller brännaren
+    if (B.gas) {
+      rr(c, cx - 32, yb - 22, 64, 20, 5); c.fillStyle = '#9aa6ad'; c.fill(); c.lineWidth = 2.2; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = '#c3ccd1'; c.fillRect(cx - 8, yb - 80, 16, 58); c.strokeRect(cx - 8, yb - 80, 16, 58);
+      c.beginPath(); c.arc(cx + 22, yb - 12, 5, 0, Math.PI * 2); c.fillStyle = this.brinner ? '#2fa84f' : '#c9d3d8'; c.fill(); c.stroke();
+      c.font = `700 12px ${FONT}`; c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('gas', cx - 8, yb - 11.5);
+    } else {
+      rr(c, cx - 116, yt, 232, 8, 3); c.fillStyle = '#e9edf0'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = '#c3ccd1'; c.fillRect(cx - 6, yt + 8, 12, 6);
+      rr(c, cx - 76, yt + 14, 152, yb - yt - 16, 8); c.fillStyle = '#dfe6ea'; c.fill(); c.lineWidth = 2.2; c.stroke();
+      rr(c, cx - 42, yt + 19, 84, 20, 4); c.fillStyle = '#d3e6cb'; c.fill(); c.lineWidth = 1.5; c.stroke();
+      c.font = `700 15px ${FONT}`; c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(`${komma(this.massa())} g`, cx, yt + 29.5);
+      c.font = `700 11px ${FONT}`; c.fillStyle = MUTED; c.textAlign = 'left'; c.fillText('våg', cx + 48, yt + 29.5);
+      if ((this.brinner || this.heat > 0.3) && B.fast === 'C' && this.fast.length) {
+        let my = 0; for (const a of this.fast) my = Math.min(my, a.dy);
+        for (const a of this.fast) if (a.dy < my + 2.2 * R) {
+          const x = cx + a.dx, y = yt + a.dy, g = c.createRadialGradient(x, y, 2, x, y, 2.4 * R);
+          g.addColorStop(0, `rgba(255,110,20,${0.55 * this.heat * (0.8 + 0.2 * Math.sin(t * 7 + a.n))})`); g.addColorStop(1, 'rgba(255,110,20,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(x, y, 2.4 * R, 0, Math.PI * 2); c.fill();
+        }
+      }
+      for (const a of this.aska) this.blitHl('MgO', cx + a.dx, yt + a.dy, -Math.PI / 2, 1);
+      for (const a of this.fast) this.blitHl(a.e, cx + a.dx, yt + a.dy, 0, 1);
+    }
+
+    // partiklarna
+    if (ui.n2) for (const p of this.ps) if (p.sp === 'N2' && !p.dead && p.st === 'gas') this.blitHl('N2', p.x, p.y, p.a, 0.42 * p.fade);
+    for (const p of this.ps) if (p.st === 'imma') {
+      c.beginPath(); c.ellipse(p.x, p.y + 1, 24, 16, 0, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(160,205,240,.6)'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = 'rgba(70,130,190,.75)'; c.stroke();
+    }
+    for (const p of this.ps) if (!p.dead && p.sp !== 'N2') this.blitHl(p.sp, p.x, p.y, p.a, p.fade, p.st === 'imma' ? 0.82 : 1);
+
+    // lågan
+    if (this.brinner || t - this.tandT < 0.7) {
+      const co = t - this.coT < 2.5;
+      let s = this.brinner ? ((this.br === 'kol' ? 0.66 : 0.5) + 0.55 * this.ink) * (1 + this.flare * 0.9) : 0.5 * (1 - (t - this.tandT) / 0.7);
+      let typ = B.laga;
+      if (co && (this.br === 'kol' || this.br === 'metan')) { typ = 'sot'; s *= 0.85; }
+      if (this.br === 'kol') s *= 0.72;
+      lagor(c, fp.x, fp.y + 4, s, typ, t, 1);
+    }
+    for (const ev of this.ev) {
+      const u = clamp((t - ev.t0) / ev.dur, 0, 1), e = ease(u);
+      if (u > 0.2 && u < 0.8) { c.beginPath(); c.arc(fp.x, fp.y - 18, 14 + 26 * (u - 0.2), 0, Math.PI * 2); c.strokeStyle = `rgba(255,150,0,${0.7 * (0.8 - u)})`; c.lineWidth = 3; c.stroke(); }
+      for (const a of ev.atoms) S.blit(a.e, bez(a.x0, a.kx, a.x1, e), bez(a.y0, a.ky, a.y1, e), 0, 1, 1);
+    }
+    for (const d of this.drops) {
+      c.beginPath(); c.moveTo(d.x, d.y - 11); c.quadraticCurveTo(d.x + 6, d.y, d.x, d.y + 4); c.quadraticCurveTo(d.x - 6, d.y, d.x, d.y - 11);
+      c.fillStyle = '#5aa0e6'; c.fill();
+    }
+    for (const f of this.fx) {
+      const e = (t - f.t0) / 0.9;
+      c.beginPath(); c.arc(f.x + Math.sin(f.x) * 8 * e, f.y - 40 * e, 6 + 12 * e, 0, Math.PI * 2); c.fillStyle = `rgba(170,180,188,${0.5 * (1 - e)})`; c.fill();
+    }
+
+    // burken och locket
+    c.strokeStyle = INK; c.lineWidth = 4.5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0 - 10, rim - 2); c.lineTo(x0, rim + 6); c.lineTo(x0, yb - 12); c.quadraticCurveTo(x0, yb, x0 + 12, yb);
+    c.lineTo(x1 - 12, yb); c.quadraticCurveTo(x1, yb, x1, yb - 12); c.lineTo(x1, rim + 6); c.lineTo(x1 + 10, rim - 2); c.stroke();
+    if (this.lockA > 0.01) {
+      const a = this.lockA, dy = (1 - a) * -30;
+      c.save(); c.globalAlpha = a;
+      rr(c, x0 - 22, rim - 14 + dy, x1 - x0 + 44, 12, 4); c.fillStyle = 'rgba(200,224,240,.95)'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = INK; c.stroke();
+      rr(c, cx - 24, rim - 24 + dy, 48, 11, 4); c.fillStyle = '#9fb7c6'; c.fill(); c.stroke();
+      c.restore();
+    }
+    // text i hörnet: aldrig mindre än ca 15 px på skärmen
+    const kT = Math.max(1, 15 / (19 * S.sc)), ks = ['CO2', 'CO', 'H2O'].filter(k => this.utN[k]);
+    if (this.ut.length) {
+      c.save(); c.beginPath(); c.rect(0, 66 * kT, S.SW, S.H); c.clip();
+      for (const q of this.ut) S.blit(q.sp, q.x, q.y, q.a, 1, (1 - q.age / 1.1) * (q.sp === 'N2' ? 0.42 : 0.9));
+      c.restore();
+    }
+    c.save(); c.scale(kT, kT);
+    c.beginPath(); c.arc(30, 30, 19, 0, Math.PI * 2); c.fillStyle = '#0f4761'; c.fill();
+    c.fillStyle = '#fff'; c.font = `700 22px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.bok, 30, 31);
+    c.textAlign = 'left'; c.fillStyle = INK; c.font = `700 19px ${FONT}`; c.fillText(this.lock ? 'Burk med lock' : 'Öppen burk', 60, 24);
+    c.font = `${this.brinner ? 700 : 400} 15px ${FONT}`; c.fillStyle = this.brinner ? '#c2410c' : MUTED; c.fillText(this.status(), 60, 47);
+    c.restore();
+    if (ks.length && !this.lock) {
+      c.save(); c.translate(x1 + 4, 0); c.scale(kT, kT);
+      let x = 0; c.textBaseline = 'middle';
+      for (let i = ks.length - 1; i >= 0; i--) {
+        const k = ks[i], n = `${this.utN[k]}`; c.font = `700 17px ${FONT}`; c.fillStyle = INK; c.textAlign = 'right'; c.fillText(n, x, 52);
+        const w = c.measureText(n).width, sw = MOL[k].w * R * 0.8; S.blit(k, x - w - 6 - sw / 2, 52, 0, 0.8, 1); x -= w + sw + 18;
+      }
+      c.font = `400 14px ${FONT}`; c.fillStyle = MUTED; c.textAlign = 'right'; c.fillText('ut i luften', 0, 24);
+      c.restore();
+    }
+  }
+  blitHl(k, x, y, a, al, s = 1) {
+    const S = this.S, c = S.c, R = S.R;
+    if (this.hl.size && this.hl.has(this.hlKey(k))) {
+      const m = MOL[k];
+      c.save(); c.translate(x, y); c.rotate(a || 0); c.fillStyle = `rgba(255,200,30,${0.55 + 0.15 * Math.sin(performance.now() / 240)})`;
+      rr(c, (-m.w * R) / 2 * s - 7, (-m.h * R) / 2 * s - 7, m.w * R * s + 14, m.h * R * s + 14, (m.h * R * s) / 2 + 7); c.fill(); c.restore();
+    }
+    S.blit(k, x, y, a, s, al);
+  }
+  hlKey(k) { return k; }
+  status() {
+    if (this.brinner) return this.t - this.retT < 4 ? 'Brinner igen' : 'Brinner';
+    switch (this.skal) {
+      case 'syre': return this.misslyck ? 'Går inte att tända: för lite syre' : 'Slocknade: för lite syre';
+      case 'kallt': return 'Slocknade och har svalnat';
+      case 'slut': return 'Slocknade: bränslet är slut';
+      case 'bort': return this.B.gas ? 'Släckt: gasen är avstängd' : 'Släckt: bränslet är borttaget';
+      case 'varme': return 'Släckt med vatten';
+      default: return 'Inte tänd';
+    }
+  }
+  text() {
+    const k = this.br, t = this.t, nO = this.antalFritt('O2'), kv = this.kvar();
+    if (t - this.mgVarn < 6) return '<b>Släck aldrig brinnande metall med vatten!</b> Magnesium reagerar med vattnet och elden blir värre. Kväv elden med sand i stället.';
+    let s;
+    if (this.brinner) {
+      if (t - this.retT < 4) return 'Syret kom tillbaka medan kolet fortfarande glödde. <b>Elden tog fart igen!</b>';
+      const co = t - this.coT < 2.5;
+      if (k === 'kol') s = co ? 'Det börjar bli <b>ont om syre</b>. Kolatomerna får bara en syreatom var. Det bildas <b>koloxid</b>, en giftig gas.' : 'Kolet brinner. Varje kolatom binds till två syreatomer från luften. Det bildas <b>koldioxid</b>.';
+      else if (k === 'vate') s = 'Vätgasen brinner. Väteatomerna binds till syreatomer. Det bildas <b>vatten</b>, som vattenånga.';
+      else if (k === 'metan') s = co ? 'Det börjar bli <b>ont om syre</b>. Lågan blir gul och det bildas <b>koloxid</b> och vatten.' : 'Metan brinner med blå låga. Kolatomerna och väteatomerna binds till syreatomer. Det bildas <b>koldioxid</b> och <b>vatten</b>.';
+      else s = 'Magnesium brinner med starkt vitt ljus. Magnesiumatomerna binds till syreatomer. Det bildas <b>magnesiumoxid</b>, ett vitt pulver. Vågen visar att det blir <b>tyngre</b>.';
+      if (this.lock && !co && k !== 'mg') s += ' Locket stänger ute ny luft.';
+      return s;
+    }
+    const varm = this.heat > 0.35;
+    switch (this.skal) {
+      case 'syre':
+        if (this.misslyck) s = 'Det går inte att tända. Det finns för lite <b>syre</b> i burken.';
+        else if (!this.lock) s = k === 'kol' && varm && kv > 0 ? 'Nu kommer det in syre igen.' : 'Nu finns det syre igen, men elden har slocknat. Tryck på <b>Tänd</b>.';
+        else s = `Elden slocknade. Det finns för lite <b>syre</b> kvar i burken.${kv > 0 ? (k === 'kol' ? (varm ? ' Kolet glöder. Vad händer om du tar av locket?' : ' Kol finns kvar.') : ' Bränsle finns kvar.') : ''}`;
+        break;
+      case 'kallt': s = 'Vattnet kylde ner kolet. Nu kan det inte ta fart igen av sig självt.'; break;
+      case 'slut':
+        if (k === 'kol') s = this.lock ? 'Allt kol har brunnit. Kolatomerna finns kvar i burken, i koldioxiden och koloxiden.' : 'Allt kol har brunnit. Vågen visar 0 g, men kolatomerna har inte försvunnit. De har åkt ut i luften som <b>koldioxid</b>.';
+        else if (k === 'mg') s = 'Allt magnesium har brunnit. Magnesiumoxiden väger mer än magnesiumet. Syreatomerna från luften sitter nu i det vita pulvret.';
+        else s = 'Gasen är slut. Utan <b>bränsle</b> brinner det inte.';
+        break;
+      case 'bort': s = this.B.gas ? 'Gasen är avstängd. Utan <b>bränsle</b> brinner det inte.' : 'Bränslet är borttaget. Utan <b>bränsle</b> brinner det inte.'; break;
+      case 'varme': s = 'Vattnet kylde ner bränslet. Utan <b>värme</b> brinner det inte.'; break;
+      default:
+        s = {
+          kol: 'Kol består av kolatomer. Luften i burken innehåller syremolekyler. Tryck på <b>Tänd</b>.',
+          vate: 'Vätgas består av molekyler med två väteatomer, H<sub>2</sub>. Tryck på <b>Tänd</b>.',
+          metan: 'Metan är en gas av kol och väte, CH<sub>4</sub>. Den finns i naturgas och biogas. Tryck på <b>Tänd</b>.',
+          mg: 'Magnesium är en metall. Vågen väger magnesiumet. Tryck på <b>Tänd</b>.',
+        }[k];
+    }
+    if (this.imma() > 2 && !this.brinner) s += ' På glaset blir det <b>imma</b>: vattenånga som kylts av och kondenserat.';
+    return s;
+  }
+
+  // ---- knappar, räknare, triangel
+  uiFast() {
+    const B = this.B, el = this.el;
+    for (const b of $$('.sub', el)) b.setAttribute('aria-checked', String(b.dataset.k === this.br));
+    $('.side.br span', el).textContent = B.gas ? 'Stäng gasen' : B.fast === 'C' ? 'Ta bort kolet' : 'Ta bort metallen';
+    $('.side.sy span', el).textContent = this.lock ? 'Ta av locket' : 'Lägg på locket';
+    if (this.legFor !== this.br + ui.n2) this.legend();
+    this._cap = null;
+  }
+  legend() {
+    const B = this.B; this.legFor = this.br + ui.n2;
+    this.chips = B.chips.concat(ui.n2 ? ['N2'] : []);
+    const leg = $('.leg', this.el); leg.innerHTML = ''; this.legB = {};
+    for (const k of this.chips) {
+      const b = chip(k, '', 0);
+      b.setAttribute('aria-pressed', String(this.hl.has(k)));
+      b.addEventListener('click', () => { if (this.hl.has(k)) this.hl.delete(k); else this.hl.add(k); b.setAttribute('aria-pressed', String(this.hl.has(k))); });
+      leg.append(b); this.legB[k] = b;
+    }
+  }
+  uiTick() {
+    const B = this.B, el = this.el, nO = this.antalFritt('O2'), kv = this.kvar();
+    if (this.legFor !== this.br + ui.n2) this.legend();
+    for (const k of this.chips) {
+      const fuel = k === B.chips[0], n = fuel ? kv : k === 'MgO' ? this.aska.length : this.antal(k);
+      satt(this.legB[k], n, plural(n, fuel ? KVAR[k] : ETI[k]));
+    }
+    const bOn = !this.borta && kv > 0, sOn = nO > 2, vOn = this.brinner || this.heat > 0.35;
+    const T = this.tri;
+    T.br.classList.toggle('av', !bOn); T.sy.classList.toggle('av', !sOn); T.va.classList.toggle('av', !vOn); T.eld.classList.toggle('on', this.brinner);
+    const sb = $('.side.br', el), ss = $('.side.sy', el), sv = $('.side.va', el);
+    sb.classList.toggle('av', !bOn); ss.classList.toggle('av', !sOn); sv.classList.toggle('av', !vOn);
+    sb.disabled = !bOn; sv.disabled = !vOn;
+    $('.tand', el).disabled = this.brinner;
+    const cap = this.text();
+    if (this._cap !== cap) { this._cap = cap; $('.cap', el).innerHTML = cap; }
+    if (performance.now() - this.ariaT > 900) {
+      this.ariaT = performance.now();
+      const delar = this.chips.map(k => { const n = k === B.chips[0] ? kv : k === 'MgO' ? this.aska.length : this.antal(k); return `${n} ${plural(n, k === B.chips[0] ? KVAR[k] : ETI[k])}`; }).join(', ');
+      this.S.cv.setAttribute('aria-label', `Burk ${this.bok}: ${B.namn.toLowerCase()}, ${this.lock ? 'med lock' : 'öppen'}. ${this.status()}. ${delar}.`);
+    }
+  }
+}
+
+// =====================================================================
+// LÄGE 2 – FÖRE OCH EFTER
+// =====================================================================
+const RX = {
+  kol: { namn: 'Kol', sub: 'C', in: ['C', 'O2'], def: [2, 2], max: [6, 6], el: ['C', 'O'] },
+  vate: { namn: 'Vätgas', sub: 'H2', in: ['H2', 'O2'], def: [2, 1], max: [8, 6], el: ['H', 'O'] },
+  metan: { namn: 'Metan', sub: 'CH4', in: ['CH4', 'O2'], def: [1, 2], max: [4, 8], el: ['C', 'H', 'O'] },
+  mg: { namn: 'Magnesium', sub: 'Mg', in: ['Mg', 'O2'], def: [2, 1], max: [8, 6], el: ['Mg', 'O'] },
+};
+const NAMN_IN = { C: ['kolatom', 'kolatomer'], H2: ['vätgasmolekyl', 'vätgasmolekyler'], CH4: ['metanmolekyl', 'metanmolekyler'], Mg: ['magnesiumatom', 'magnesiumatomer'], O2: ['syremolekyl', 'syremolekyler'] };
+const ORDP = { CO2: 'koldioxid', CO: 'koloxid', H2O: 'vatten', MgO: 'magnesiumoxid' };
+function losning(k, a, o) {
+  const ut = {}, kvar = {}; let anv;
+  if (k === 'kol') { const r = Math.min(a, 2 * o), Ol = 2 * o - r, x = Math.min(r, Ol); ut.CO2 = x; ut.CO = r - x; kvar.C = a - r; kvar.O2 = (Ol - x) / 2; anv = [r, o - kvar.O2]; }
+  else if (k === 'metan') { const r = Math.min(a, Math.floor((2 * o) / 3)), Ol = 2 * o - 3 * r, x = Math.min(r, Ol); ut.CO2 = x; ut.CO = r - x; ut.H2O = 2 * r; kvar.CH4 = a - r; kvar.O2 = (Ol - x) / 2; anv = [r, o - kvar.O2]; }
+  else { let w = Math.min(a, 2 * o); if ((2 * o - w) % 2) w--; const p = k === 'vate' ? 'H2O' : 'MgO', f = k === 'vate' ? 'H2' : 'Mg'; ut[p] = w; kvar[f] = a - w; kvar.O2 = (2 * o - w) / 2; anv = [w, o - kvar.O2]; }
+  return { ut, kvar, anv };
+}
+function lagg(n, box, seed) {
+  if (!n) return [];
+  const ar = box.w / box.h; let cols = clamp(Math.round(Math.sqrt(n * ar * 0.9)), 1, n);
+  const rows = Math.ceil(n / cols), cw = box.w / cols, ch = box.h / rows, P = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / cols), ci = i % cols, iRad = Math.min(cols, n - r * cols), off = ((cols - iRad) * cw) / 2;
+    P.push({ x: box.x + off + cw * (ci + 0.5) + (hash(seed + i) - 0.5) * Math.max(0, cw - 72) * 0.6, y: box.y + ch * (r + 0.5) + (hash(seed + i + 50) - 0.5) * Math.max(0, ch - 62) * 0.6, a: (hash(seed + i + 99) - 0.5) * 0.5 });
+  }
+  return P;
+}
+const koef = n => (n === 1 ? '' : n + ' ');
+
+class Reaktion {
+  constructor() {
+    this.el = $('#R');
+    this.S = new Scen($('canvas', this.el), 13, w => (w / this.S.box.getBoundingClientRect().height >= 1.3 ? { typ: 'bred', SW: 960, Hmin: 300, Hmax: 520 } : { typ: 'hog', SW: 560, Hmin: 560, Hmax: 900 }));
+    this.t = 0; this.hl = null;
+    const subs = $('.subs', this.el);
+    subs.innerHTML = Object.entries(RX).map(([k, r]) => `<button type="button" class="sub" role="radio" data-k="${k}"><img alt="" data-ikon="${r.sub}"><span><b>${r.namn}</b><small>+ syre</small></span></button>`).join('');
+    const sb = $$('.sub', this.el);
+    sb.forEach((b, i) => {
+      b.addEventListener('click', () => { if (b.dataset.k !== this.k) this.valj(b.dataset.k); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return; e.preventDefault(); const n = sb[(i + d + sb.length) % sb.length]; n.focus(); n.click();
+      });
+    });
+    $('.go', this.el).addEventListener('click', () => this.reagera());
+    $('.rst', this.el).addEventListener('click', () => this.valj(this.k));
+    this.valj('kol');
+  }
+  valj(k) {
+    this.k = k; this.n = [...RX[k].def]; this.nollstall();
+    for (const b of $$('.sub', this.el)) b.setAttribute('aria-checked', String(b.dataset.k === k));
+    this.stegUI();
+  }
+  nollstall() {
+    const r = RX[this.k];
+    this.fore = [];
+    r.in.forEach((sp, i) => { for (let j = 0; j < this.n[i]; j++) this.fore.push({ sp }); });
+    this.anim = null; this.klar = false; this.ef = []; this.L = null;
+    this.ui();
+  }
+  stegUI() {
+    const r = RX[this.k], wrap = $('.steps', this.el); wrap.innerHTML = '';
+    r.in.forEach((sp, i) => {
+      const d = document.createElement('div'); d.className = 'step';
+      d.innerHTML = `<img alt="" src="${ICON[sp] || ''}" data-ikon="${sp}"><span class="lbl"></span><button type="button" class="pm">−</button><b></b><button type="button" class="pm">+</button>`;
+      const [m, p] = $$('.pm', d);
+      m.addEventListener('click', () => this.andra(i, -1)); p.addEventListener('click', () => this.andra(i, 1));
+      wrap.append(d);
+    });
+    this.stegVarden();
+  }
+  stegVarden() {
+    const r = RX[this.k];
+    $$('.step', this.el).forEach((d, i) => {
+      const sp = r.in[i], n = this.n[i], [m, p] = $$('.pm', d);
+      $('.lbl', d).innerHTML = `${plural(n, NAMN_IN[sp]).replace(/^./, s => s.toUpperCase())}<small>${fHTML(sp)}</small>`;
+      $('b', d).textContent = n; m.disabled = n <= 0; p.disabled = n >= r.max[i];
+      m.setAttribute('aria-label', `Färre ${NAMN_IN[sp][1]}`); p.setAttribute('aria-label', `Fler ${NAMN_IN[sp][1]}`);
+    });
+  }
+  andra(i, d) {
+    const r = RX[this.k], n = clamp(this.n[i] + d, 0, r.max[i]);
+    if (n === this.n[i]) return;
+    this.n[i] = n; this.nollstall(); this.stegVarden();
+  }
+  boxar() {
+    const S = this.S, H = S.H;
+    if (S.typ !== 'hog') { const top = 58, bot = H - 12; return { f: { x: 18, y: top, w: 412, h: bot - top }, e: { x: 530, y: top, w: 412, h: bot - top }, pil: { x0: 446, x1: 514, y: (top + bot) / 2, ned: false }, ky: top - 30 }; }
+    const top = 50, mid = H / 2;
+    return { f: { x: 16, y: top, w: 528, h: mid - top - 36 }, e: { x: 16, y: mid + 44, w: 528, h: H - 12 - mid - 44 }, pil: { x: 280, y0: mid - 26, y1: mid + 30, ned: true }, ky: mid };
+  }
+  reagera() {
+    if (this.anim || this.klar) return;
+    const R = this.S.R, r = RX[this.k], fuel = r.in[0], L = losning(this.k, this.n[0], this.n[1]);
+    const ef = [];
+    for (const sp of ['CO2', 'CO', 'H2O', 'MgO']) for (let i = 0; i < (L.ut[sp] || 0); i++) ef.push({ sp, kvar: false });
+    const kF = L.kvar[fuel] || 0, kO = L.kvar.O2 || 0;
+    for (let i = 0; i < kF; i++) ef.push({ sp: fuel, kvar: true });
+    for (let i = 0; i < kO; i++) ef.push({ sp: 'O2', kvar: true });
+    this.ef = ef; this.L = L;
+    const B = this.boxar(), PF = lagg(this.fore.length, B.f, 1), PE = lagg(ef.length, B.e, 7);
+    const fIdx = [], oIdx = [];
+    this.fore.forEach((m, i) => (m.sp === fuel ? fIdx : oIdx).push(i));
+    const kvarF = [...fIdx.slice(fIdx.length - kF), ...oIdx.slice(oIdx.length - kO)];
+    const kvarE = ef.map((m, i) => (m.kvar ? i : -1)).filter(i => i >= 0);
+    const kset = new Set(kvarF), flytt = kvarF.map((fi, j) => ({ fi, ei: kvarE[j] }));
+    const pos = (P, i, sp, j) => { const p = P[i], [, dx, dy] = MOL[sp].a[j], ca = Math.cos(p.a), sa = Math.sin(p.a); return { x: p.x + R * (dx * ca - dy * sa), y: p.y + R * (dx * sa + dy * ca) }; };
+    const src = [], dst = [];
+    this.fore.forEach((m, i) => { if (!kset.has(i)) MOL[m.sp].a.forEach(([e], j) => src.push({ e, fi: i, j, p: pos(PF, i, m.sp, j) })); });
+    ef.forEach((m, i) => { if (!m.kvar) MOL[m.sp].a.forEach(([e], j) => dst.push({ e, ei: i, j, p: pos(PE, i, m.sp, j) })); });
+    const par = [];
+    const ord = (a, b) => (this.S.typ === 'hog' ? a.p.x - b.p.x || a.p.y - b.p.y : a.p.y - b.p.y || a.p.x - b.p.x);
+    for (const e of new Set(src.map(s => s.e))) {
+      const A = src.filter(s => s.e === e).sort(ord), D = dst.filter(d => d.e === e).sort(ord);
+      A.forEach((a, k) => par.push({ e, fi: a.fi, j: a.j, ei: D[k].ei, jj: D[k].j, d: hash(k * 3 + a.fi) * 0.1, h: hash(k * 7 + a.j + 1) }));
+    }
+    this.anim = { t0: this.t, dur: 2.7, par, flytt, reag: !!src.length };
+    this.ui();
+  }
+  steg(dt) {
+    this.t += dt;
+    if (this.anim && this.t - this.anim.t0 >= this.anim.dur) { this.anim = null; this.klar = true; this.pop = this.t; this.ui(); }
+  }
+  ui() {
+    const el = this.el, r = RX[this.k], fuel = r.in[0];
+    const ordIn = `${MOL[fuel].ord} + syre`;
+    let ord, fx;
+    if (!this.klar) {
+      ord = `${ordIn} → ?`;
+      fx = `${koef(this.n[0])}${fHTML(fuel)} + ${koef(this.n[1])}${fHTML('O2')} → ?`;
+    } else {
+      const L = this.L, prod = ['CO2', 'CO', 'H2O', 'MgO'].filter(p => L.ut[p]);
+      if (!prod.length) { ord = 'Ingen reaktion'; fx = '–'; }
+      else {
+        ord = `${ordIn} → ${prod.map(p => ORDP[p]).join(' + ')}`;
+        fx = `${koef(L.anv[0])}${fHTML(fuel)} + ${koef(L.anv[1])}${fHTML('O2')} → ${prod.map(p => koef(L.ut[p]) + fHTML(p)).join(' + ')}`;
+        const kv = [[fuel, L.kvar[fuel]], ['O2', L.kvar.O2]].filter(([, n]) => n > 0);
+        if (kv.length) fx += ` <small>(${kv.map(([s, n]) => `${n} ${fHTML(s)}`).join(' och ')} blev över)</small>`;
+      }
+    }
+    $('.ord', el).textContent = ord;
+    const fxEl = $('.fx2', el); fxEl.innerHTML = fx; fxEl.hidden = !ui.formel;
+    // atomtabellen
+    const cnt = list => { const c = {}; for (const m of list) for (const [e] of MOL[m.sp].a) c[e] = (c[e] || 0) + 1; return c; };
+    const cf = cnt(this.fore), ce = cnt(this.ef);
+    $('.atab', el).innerHTML = `<thead><tr><th>Atomer</th><th>Före</th><th>Efter</th></tr></thead><tbody>${r.el.map(e => `<tr><td><img alt="" src="${ICON[e] || ''}" data-ikon="${e}">${EL[e].fl} (${e})</td><td>${cf[e] || 0}</td><td class="${this.klar ? 'ok' : 'q'}">${this.klar ? `${ce[e] || 0} ✓` : '?'}</td></tr>`).join('')}</tbody>`;
+    $('.go', el).disabled = !!this.anim || this.klar;
+    $('.cap', el).innerHTML = this.text();
+    this.S.cv.setAttribute('aria-label', `Före: ${this.n[0]} ${plural(this.n[0], NAMN_IN[fuel])} och ${this.n[1]} ${plural(this.n[1], NAMN_IN.O2)}. ${this.klar ? 'Efter: ' + ord + '.' : 'Efter: inte reagerat än.'}`);
+  }
+  text() {
+    const k = this.k, r = RX[k], fuel = r.in[0];
+    if (this.anim) return 'Bindningarna bryts. Atomerna byter partner och binds ihop på nya sätt.';
+    if (!this.klar) return {
+      kol: 'Kol och syre. Vad bildas? Det beror på hur mycket syre det finns. Tryck på <b>Reagera</b>.',
+      vate: 'Väte och syre. Kan du välja antal så att inga atomer blir över? Tryck på <b>Reagera</b>.',
+      metan: 'Metan innehåller både kol och väte. Vad bildas när det brinner? Tryck på <b>Reagera</b>.',
+      mg: 'Magnesium och syre. Vad bildas? Tryck på <b>Reagera</b>.',
+    }[k];
+    const L = this.L, prod = ['CO2', 'CO', 'H2O', 'MgO'].filter(p => L.ut[p]);
+    if (!prod.length) {
+      if (!this.n[0]) return 'Det finns inget bränsle, så inget kan brinna.';
+      if (!this.n[1]) return 'Inget hände. Utan <b>syre</b> kan inget brinna.';
+      if (k === 'metan') return 'Inget reagerade. Det finns för lite syre för att metanet ska kunna brinna.';
+      return `Inget reagerade. En syremolekyl har två syreatomer, och de räcker till två ${k === 'vate' ? 'vätgasmolekyler' : 'magnesiumatomer'}. Alla atomer måste sitta i hela molekyler efteråt. Prova med en ${k === 'vate' ? 'vätgasmolekyl' : 'magnesiumatom'} till.`;
+    }
+    let s = `Atomerna bytte partner och bildade ${prod.map(p => `<b>${ORDP[p]}</b>`).join(' och ')}.`;
+    if (L.ut.CO) s += L.ut.CO2 ? ' Det fanns <b>ont om syre</b>, så några kolatomer fick bara en syreatom.' : ' Det fanns <b>ont om syre</b>, så kolatomerna fick bara en syreatom var.';
+    s += ' Det är lika många atomer av varje sort före och efter. Därför väger det lika mycket.';
+    const kv = [[fuel, L.kvar[fuel]], ['O2', L.kvar.O2]].filter(([, n]) => n > 0);
+    if (kv.length) s += ` ${kv.map(([sp, n]) => `${n} ${plural(n, NAMN_IN[sp])}`).join(' och ')} blev över.`;
+    else s += ' Inget blev över.';
+    return s;
+  }
+  rita() {
+    const S = this.S; if (!S.begin()) return;
+    const c = S.c, t = this.t, R = S.R, B = this.boxar(), r = RX[this.k];
+    const PF = lagg(this.fore.length, B.f, 1), PE = lagg(this.ef.length, B.e, 7);
+    const bob = (i, s) => ({ y: Math.sin(t * 1.3 + i * 1.7 + s) * 2.4, a: Math.sin(t * 0.9 + i * 2.3 + s) * 0.1 });
+    // rutorna
+    for (const [bx, namn] of [[B.f, 'Före'], [B.e, 'Efter']]) {
+      rr(c, bx.x, bx.y, bx.w, bx.h, 14); c.fillStyle = '#f7fbfd'; c.fill();
+      c.lineWidth = 3; c.strokeStyle = INK;
+      if (namn === 'Efter' && !this.klar && !this.anim) { c.setLineDash([14, 10]); c.stroke(); c.setLineDash([]); c.font = `700 72px ${FONT}`; c.fillStyle = '#b8c7cf'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', bx.x + bx.w / 2, bx.y + bx.h / 2 + 4); }
+      else c.stroke();
+      c.font = `700 22px ${FONT}`; c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(namn, bx.x + 4, bx.y - 10);
+    }
+    // pilen
+    c.strokeStyle = this.anim ? '#0f4761' : INK; c.fillStyle = c.strokeStyle; c.lineWidth = 6; c.lineCap = 'round';
+    if (!B.pil.ned) { const { x0, x1, y } = B.pil; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1 - 14, y); c.stroke(); c.beginPath(); c.moveTo(x1, y); c.lineTo(x1 - 20, y - 13); c.lineTo(x1 - 20, y + 13); c.closePath(); c.fill(); }
+    else { const { x, y0, y1 } = B.pil; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1 - 14); c.stroke(); c.beginPath(); c.moveTo(x, y1); c.lineTo(x - 13, y1 - 20); c.lineTo(x + 13, y1 - 20); c.closePath(); c.fill(); }
+    // före
+    const fAl = this.anim || this.klar ? 0.3 : 1;
+    this.fore.forEach((m, i) => { const b = bob(i, 0), p = PF[i]; S.blit(m.sp, p.x, p.y + b.y, p.a + b.a, 1, fAl); });
+    if (this.anim) {
+      const A = this.anim, u = clamp((t - A.t0) / A.dur, 0, 1), pos = (P, i, sp, j, dyb, da) => { const p = P[i], [, dx, dy] = MOL[sp].a[j], a = p.a + da, ca = Math.cos(a), sa = Math.sin(a); return { x: p.x + R * (dx * ca - dy * sa), y: p.y + dyb + R * (dx * sa + dy * ca), cx: p.x, cy: p.y + dyb }; };
+      for (const q of A.par) {
+        const bf = bob(q.fi, 0), s0 = pos(PF, q.fi, this.fore[q.fi].sp, q.j, bf.y, bf.a), be = bob(q.ei, 5), s1 = pos(PE, q.ei, this.ef[q.ei].sp, q.jj, be.y, be.a);
+        const sp = ease(u / 0.2), ox = s0.x + (s0.x - s0.cx) * 0.45 * sp + Math.sin(t * 40 + q.h * 9) * 1.2 * sp * (u < 0.22 ? 1 : 0), oy = s0.y + (s0.y - s0.cy) * 0.45 * sp;
+        const v = ease(clamp((u - 0.2 - q.d) / 0.62, 0, 1));
+        const kx = B.pil.ned ? 280 + (q.h - 0.5) * 380 : (ox + s1.x) / 2 + (q.h - 0.5) * 60, ky = B.pil.ned ? B.ky + (q.h - 0.5) * 30 : B.ky - q.h * 40;
+        if (u > 0.93) continue;
+        S.blit(q.e, bez(ox, kx, s1.x, v), bez(oy, ky, s1.y, v), 0, 1, 1);
+      }
+      for (const q of A.flytt) {
+        const bf = bob(q.fi, 0), be = bob(q.ei, 5), p0 = PF[q.fi], p1 = PE[q.ei], v = ease(clamp((u - 0.2) / 0.62, 0, 1));
+        const x0 = p0.x, y0 = p0.y + bf.y, kx = B.pil.ned ? 280 : (x0 + p1.x) / 2, ky = B.pil.ned ? B.ky : B.ky - 20;
+        S.blit(this.ef[q.ei].sp, bez(x0, kx, p1.x, v), bez(y0, ky, p1.y + be.y, v), bez(p0.a + bf.a, (p0.a + p1.a) / 2, p1.a + be.a, v), 1, 1);
+      }
+      if (u < 0.25 && A.reag) for (const q of A.par) if (q.j === 0) { const p = PF[q.fi], e = u / 0.25; c.beginPath(); c.arc(p.x, p.y, 12 + 26 * e, 0, Math.PI * 2); c.strokeStyle = `rgba(255,165,0,${0.8 * (1 - e)})`; c.lineWidth = 3; c.stroke(); }
+      if (u > 0.93) this.ef.forEach((m, i) => { if (m.kvar) return; const b = bob(i, 5), p = PE[i], e = (u - 0.93) / 0.07; S.blit(m.sp, p.x, p.y + b.y, p.a + b.a, 1 + 0.15 * Math.sin(e * Math.PI), 1); });
+    }
+    if (this.klar) {
+      this.ef.forEach((m, i) => {
+        const b = bob(i, 5), p = PE[i], k = MOL[m.sp];
+        if (m.kvar) { c.save(); c.translate(p.x, p.y + b.y); c.rotate(p.a + b.a); rr(c, -k.w * R / 2 - 9, -k.h * R / 2 - 9, k.w * R + 18, k.h * R + 18, k.h * R / 2 + 9); c.setLineDash([6, 6]); c.lineWidth = 2; c.strokeStyle = '#8aa0ab'; c.stroke(); c.setLineDash([]); c.restore(); }
+        const e = clamp((t - this.pop) / 0.35, 0, 1);
+        if (e < 1 && !m.kvar) { c.beginPath(); c.arc(p.x, p.y + b.y, 16 + 24 * e, 0, Math.PI * 2); c.strokeStyle = `rgba(47,99,201,${0.6 * (1 - e)})`; c.lineWidth = 2.5; c.stroke(); }
+        S.blit(m.sp, p.x, p.y + b.y, p.a + b.a, 1, 1);
+      });
+      const kv = this.ef.some(m => m.kvar);
+      c.font = `700 15px ${FONT}`; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = kv ? '#6a7f89' : '#23803a';
+      c.fillText(kv ? 'streckad ring = blev över' : 'inget blev över', B.e.x + B.e.w - 4, B.e.y - 10);
+    }
+  }
+  uiTick() {}
+}
+
+// =====================================================================
+// LÄGE 3 – FAST, FLYTANDE, GAS
+// =====================================================================
+const FAS_ETI = { fast: ['i fast form (is)', 'i fast form (is)'], flyt: ['flytande (vatten)', 'flytande (vatten)'], gas: ['gas (vattenånga)', 'gas (vattenånga)'] };
+function fasIkon(typ) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d');
+  rr(c, 4, 4, 88, 88, 14); c.fillStyle = typ === 'fast' ? '#eef6fc' : typ === 'flyt' ? VATTEN : '#fff'; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+  const P = typ === 'fast' ? [[26, 26], [48, 26], [70, 26], [26, 48], [48, 48], [70, 48], [26, 70], [48, 70], [70, 70]]
+    : typ === 'flyt' ? [[22, 72], [44, 75], [67, 71], [33, 53], [56, 55], [76, 52], [20, 50]] : [[24, 26], [70, 34], [44, 62], [74, 74]];
+  for (const [x, y] of P) { c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fillStyle = '#d62f26'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); }
+  return cv.toDataURL();
+}
+class Faser {
+  constructor() {
+    this.el = $('#F'); this.N = 30; this.hl = new Set(); this.ariaT = 0;
+    this.S = new Scen($('canvas', this.el), 10, (w, h) => (w / h >= 1.45 ? { typ: 'bred', SW: 960, Hmin: 380, Hmax: 560 } : { typ: 'smal', SW: 580, Hmin: 460, Hmax: 720 }));
+    this.S.H = 440; this.S.onLay = () => this.nyLay();
+    this.geom();
+    this.reglage = $('#temp', this.el);
+    this.reglage.addEventListener('input', () => { this.set = +this.reglage.value; this.visaSet(); });
+    $('.rst', this.el).addEventListener('click', () => this.reset());
+    const leg = $('.leg', this.el); this.legB = {};
+    for (const k of ['fast', 'flyt', 'gas']) {
+      const b = chip(null, '', 0); $('img', b).src = fasIkon(k); $('img', b).style.height = '1.9rem'; delete b.dataset.ikon;
+      b.addEventListener('click', () => { if (this.hl.has(k)) this.hl.delete(k); else this.hl.add(k); b.setAttribute('aria-pressed', String(this.hl.has(k))); });
+      leg.append(b); this.legB[k] = b;
+    }
+    this.reset();
+  }
+  geom() {
+    const S = this.S;
+    if (S.typ === 'smal') { this.x0 = 50; this.x1 = 410; this.tx = 484; } else { this.x0 = 330; this.x1 = 690; this.tx = 800; }
+    this.rim = 86; this.yb = S.H - 58; this.cxj = (this.x0 + this.x1) / 2;
+    this.sites = [];
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) this.sites.push({ x: this.cxj + (c - 2.5) * 54, y: this.yb - 22 - r * 40 });
+  }
+  nyLay() {
+    if (!this.ps) { this.geom(); return; }
+    const gx0 = this.x0, gx1 = this.x1, gyb = this.yb, grim = this.rim; this.geom();
+    for (const p of this.ps) {
+      p.x = this.x0 + ((p.x - gx0) / (gx1 - gx0)) * (this.x1 - this.x0);
+      p.y = p.st === 'gas' ? this.rim + ((p.y - grim) / (gyb - grim)) * (this.yb - this.rim) : this.yb - (gyb - p.y);
+    }
+    this.ytaV = null;
+  }
+  reset() {
+    this.t = 0; this.T = -10; this.set = -10; this.reglage.value = -10; this.acc = 0; this.proc = null; this.procT = -9; this.senast = null;
+    this.ps = this.sites.map((s, i) => ({ x: s.x, y: s.y, vx: 0, vy: 0, a: 0, va: 0, st: 'fast', site: i, ph: rnd(0, 6.28), bub: 0 }));
+    this.ytaV = null; this.ringar = []; this.hl.clear();
+    for (const k in this.legB) this.legB[k].setAttribute('aria-pressed', 'false');
+    this.visaSet();
+  }
+  visaSet() { $('#tval').textContent = `${minus(this.set)} °C`; }
+  antal() { let s = 0, l = 0, g = 0; for (const p of this.ps) { if (p.st === 'fast' || p.st === 'frys') s++; else if (p.st === 'flyt') l++; else g++; } return { s, l, g }; }
+  geq(T) { return T <= 0 ? 0 : Math.round(this.N * 0.1 * Math.pow(Math.min(T, 100) / 100, 2)); }
+  yta() {
+    const nl = this.ps.filter(p => p.st === 'flyt' || p.st === 'bubbla').length;
+    if (!nl) return this.yb;
+    const W = this.x1 - this.x0, A = nl * 1500, S = this.ps.filter(p => p.st === 'fast' || p.st === 'frys');
+    if (S.length) {
+      let mnx = Infinity, mxx = -Infinity, mny = Infinity;
+      for (const p of S) { const s = this.sites[p.site]; mnx = Math.min(mnx, s.x); mxx = Math.max(mxx, s.x); mny = Math.min(mny, s.y); }
+      const bw = mxx - mnx + 56, bh = this.yb - mny + 22, hs = A / Math.max(60, W - bw);
+      return this.yb - (hs < bh ? hs : (A + bw * bh) / W);
+    }
+    return this.yb - A / W;
+  }
+  markera(p) { this.senast = p; this.procT = this.t; }
+  smalt() {
+    const S = this.ps.filter(p => p.st === 'fast'); if (!S.length) return;
+    let my = Infinity; for (const p of S) my = Math.min(my, this.sites[p.site].y);
+    const p = pick(S.filter(q => this.sites[q.site].y < my + 2));
+    p.st = 'flyt'; p.site = -1; p.vx = gauss() * 40; p.vy = -rnd(0, 30); this.markera('smalter');
+  }
+  frys() {
+    const used = new Set(this.ps.filter(p => p.site >= 0).map(p => p.site));
+    let si = -1; for (let i = 0; i < this.sites.length; i++) if (!used.has(i)) { si = i; break; }
+    const L = this.ps.filter(p => p.st === 'flyt'); if (si < 0 || !L.length) return;
+    const s = this.sites[si]; let best = L[0], bd = Infinity;
+    for (const p of L) { const d = (p.x - s.x) ** 2 + (p.y - s.y) ** 2; if (d < bd) { bd = d; best = p; } }
+    best.st = 'frys'; best.site = si; best.t0 = this.t; best.fx = best.x; best.fy = best.y; best.fa = ((best.a % 6.283) + 9.425) % 6.283 - 3.1416;
+    this.markera('fryser');
+  }
+  koka() {
+    const L = this.ps.filter(p => p.st === 'flyt'); if (!L.length) return;
+    L.sort((a, b) => b.y - a.y);
+    const p = pick(L.slice(0, Math.max(1, Math.ceil(L.length / 3))));
+    p.st = 'bubbla'; p.bub = 0; p.bubT = 0; p.vy = -30; this.markera('kokar');
+  }
+  avdunsta() {
+    const L = this.ps.filter(p => p.st === 'flyt'); if (!L.length) return;
+    let p = L[0]; for (const q of L) if (q.y < p.y) p = q;
+    p.st = 'gas'; p.vy = -rnd(160, 230); p.vx = gauss() * 60; this.markera('avdunstar');
+  }
+  kond(markera) {
+    const G = this.ps.filter(p => p.st === 'gas'); if (!G.length) return;
+    let p = G[0]; for (const q of G) if (q.y > p.y) p = q;
+    p.st = 'flyt'; p.vy = 60; if (markera !== false) this.markera('kondenserar');
+  }
+  termik(dt) {
+    const Ts = this.set, { s, l, g } = this.antal(), T = this.T;
+    let Tn = T + (Ts - T) * (1 - Math.exp(-dt / 1.6)), proc = null;
+    if (s > 0 && Tn > 0) { Tn = 0; if (Ts > 0) { proc = 'smalter'; this.acc += 0.075 * Ts * dt; while (this.acc >= 1) { this.acc -= 1; this.smalt(); } } }
+    else if (l > 0 && Tn < 0) { Tn = 0; if (Ts < 0) { proc = 'fryser'; this.acc += 0.11 * -Ts * dt; while (this.acc >= 1) { this.acc -= 1; this.frys(); } } }
+    else if (l > 0 && Tn > 100) { Tn = 100; if (Ts > 100) { proc = 'kokar'; this.acc += 0.12 * (Ts - 100) * dt; while (this.acc >= 1) { this.acc -= 1; this.koka(); } } }
+    else if (g > this.geq(100) && Tn < 100 && T >= 99.5) { Tn = 100; if (Ts < 100) { proc = 'kondenserar'; this.acc += 0.07 * (100 - Ts) * dt; while (this.acc >= 1) { this.acc -= 1; this.kond(); } } }
+    if (proc !== this.proc) { if (!proc) this.acc = 0; this.proc = proc; }
+    if (proc !== 'kokar' && proc !== 'kondenserar') {
+      const eq = this.geq(Tn), n = this.antal();
+      if (n.l > 0 && n.g < eq && Math.random() < 0.7 * dt) this.avdunsta();
+      else if (n.g > eq && Tn < 100 && Math.random() < 1.2 * dt) this.kond(!proc);
+    }
+    this.T = Tn;
+  }
+  steg(dt) {
+    this.t += dt; this.termik(dt); this.rorelse(dt);
+    for (let i = this.ringar.length - 1; i >= 0; i--) if (this.t - this.ringar[i].t0 > 0.6) this.ringar.splice(i, 1);
+  }
+  rorelse(dt) {
+    const t = this.t, sq = Math.sqrt(dt), T = this.T, L0 = this.x0 + 4, R0 = this.x1 - 4, B0 = this.yb - 4, top = this.rim + 4;
+    const surf = this.yta(); this.ytaV = this.ytaV == null ? surf : this.ytaV + (surf - this.ytaV) * Math.min(1, dt * 3);
+    const nl = this.ps.some(p => p.st === 'flyt'), amp = 0.5 + 2.6 * clamp((T + 30) / 30, 0, 1), vg = 175 * Math.sqrt((T + 273) / 373);
+    for (const p of this.ps) {
+      if (p.st === 'fast') { const s = this.sites[p.site]; p.x = s.x + Math.sin(t * 13 + p.ph) * amp; p.y = s.y + Math.cos(t * 11.3 + p.ph * 1.7) * amp; p.a = Math.sin(t * 9 + p.ph) * 0.03 * amp; continue; }
+      if (p.st === 'frys') { const u = ease((t - p.t0) / 0.5), s = this.sites[p.site]; p.x = p.fx + (s.x - p.fx) * u; p.y = p.fy + (s.y - p.fy) * u; p.a = p.fa * (1 - u); if (u >= 1) { p.st = 'fast'; p.a = 0; } continue; }
+      if (p.st === 'flyt') {
+        p.vx += -1.6 * p.vx * dt + 80 * sq * gauss(); p.vy += -1.6 * p.vy * dt + 80 * sq * gauss();
+        if (p.y < surf + 15) p.vy += ((surf + 15 - p.y) * 14 + 280) * dt;
+        p.va += -2 * p.va * dt + 2.4 * sq * gauss(); p.a += p.va * dt;
+      } else if (p.st === 'gas') {
+        const v = Math.hypot(p.vx, p.vy) || 1, f = 1 + (vg / v - 1) * Math.min(1, dt * 2); p.vx *= f; p.vy *= f;
+        p.va += -0.5 * p.va * dt + 3 * sq * gauss(); p.a += p.va * dt;
+      } else if (p.st === 'bubbla') {
+        p.bub = Math.min(1, p.bub + dt * 2.2); p.bubT += dt; p.vy += (-110 - p.vy) * Math.min(1, dt * 3); p.vx *= 0.92; p.a += dt * 2;
+        if (this.proc !== 'kokar' && T < 99.5) { p.st = 'flyt'; p.bub = 0; }
+        else if (p.y < surf + 6 || p.bubT > 3) { p.st = 'gas'; p.vy = -rnd(170, 240); p.vx = gauss() * 70; this.ringar.push({ x: p.x, t0: t }); }
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      const hw = 23, hh = 15;
+      if (p.x < L0 + hw) { p.x = L0 + hw; p.vx = Math.abs(p.vx); } else if (p.x > R0 - hw) { p.x = R0 - hw; p.vx = -Math.abs(p.vx); }
+      if (p.y > B0 - hh) { p.y = B0 - hh; p.vy = -Math.abs(p.vy); }
+      if (p.y < top + hh) { p.y = top + hh; p.vy = Math.abs(p.vy); }
+      if (p.st === 'gas' && nl && p.y > surf - hh) { p.y = surf - hh; p.vy = -Math.abs(p.vy); }
+    }
+    this.krock(this.ps.filter(p => p.st !== 'gas' && p.st !== 'bubbla'), 20);
+    this.krock(this.ps.filter(p => p.st === 'gas'), 24);
+  }
+  krock(L, r0) {
+    for (let i = 0; i < L.length; i++) {
+      const p = L[i], fp = p.st === 'fast' || p.st === 'frys', rp = r0 + (p.st === 'bubbla' ? p.bub * 20 : 0);
+      for (let j = i + 1; j < L.length; j++) {
+        const q = L[j], fq = q.st === 'fast' || q.st === 'frys';
+        if (fp && fq) continue;
+        const md = rp + r0 + (q.st === 'bubbla' ? q.bub * 20 : 0), dx = q.x - p.x, dy = q.y - p.y;
+        if (dx > md || dx < -md || dy > md || dy < -md) continue;
+        const d2 = dx * dx + dy * dy; if (d2 >= md * md) continue;
+        const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d, o = md - d;
+        const wp = fp ? 0 : fq ? 1 : 0.5, wq = 1 - wp;
+        p.x -= nx * o * wp; p.y -= ny * o * wp; q.x += nx * o * wq; q.y += ny * o * wq;
+        const rv = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny;
+        if (rv < 0) { if (!fp) { p.vx += rv * nx * (fq ? 2 : 1); p.vy += rv * ny * (fq ? 2 : 1); } if (!fq) { q.vx -= rv * nx * (fp ? 2 : 1); q.vy -= rv * ny * (fp ? 2 : 1); } }
+      }
+    }
+  }
+  tillstand() {
+    const { s, l, g } = this.antal(), N = this.N, d = [];
+    if (s) d.push(s === N ? 'Is' : 'is');
+    if (l) d.push(l === N ? 'Vatten' : 'vatten');
+    if (g) d.push(g === N ? 'Vattenånga' : 'vattenånga');
+    const namn = d.join(d.length > 2 ? ', ' : ' och ').replace(/^./, x => x.toUpperCase()).replace(/, (?=[^,]*$)/, ' och ');
+    return namn;
+  }
+  procNu() { return this.t - this.procT < 1.4 ? this.senast : null; }
+  rita() {
+    const S = this.S; if (!S.begin()) return;
+    const c = S.c, t = this.t, x0 = this.x0, x1 = this.x1, yb = this.yb, rim = this.rim, T = this.T, H = S.H;
+    const { s, l, g } = this.antal(), surf = this.ytaV == null ? yb : this.ytaV;
+    c.fillStyle = '#f7fbfd'; c.fillRect(x0, rim, x1 - x0, yb - rim);
+    if (l || this.ps.some(p => p.st === 'bubbla')) {
+      c.fillStyle = VATTEN; c.beginPath(); c.moveTo(x0, yb);
+      for (let x = x0; x <= x1; x += 10) c.lineTo(x, surf + Math.sin(x / 23 + t * 2.4) * 2.2);
+      c.lineTo(x1, yb); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(47,99,201,.55)'; c.lineWidth = 2; c.beginPath();
+      for (let x = x0; x <= x1; x += 10) { const y = surf + Math.sin(x / 23 + t * 2.4) * 2.2; if (x === x0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.stroke();
+    }
+    const SP = this.ps.filter(p => p.st === 'fast' || p.st === 'frys');
+    if (SP.length) {
+      let a = Infinity, b = -Infinity, cc = Infinity, d = -Infinity;
+      for (const p of SP) { const st = this.sites[p.site]; a = Math.min(a, st.x); b = Math.max(b, st.x); cc = Math.min(cc, st.y); d = Math.max(d, st.y); }
+      rr(c, a - 30, cc - 23, b - a + 60, d - cc + 44, 10); c.fillStyle = 'rgba(238,246,252,.95)'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#9cc3dd'; c.stroke();
+    }
+    for (const r of this.ringar) { const e = (t - r.t0) / 0.6; c.beginPath(); c.ellipse(r.x, surf, 6 + 26 * e, 2 + 6 * e, 0, 0, Math.PI * 2); c.strokeStyle = `rgba(47,99,201,${0.6 * (1 - e)})`; c.lineWidth = 1.6; c.stroke(); }
+    const hlMap = { fast: ['fast', 'frys'], flyt: ['flyt'], gas: ['gas', 'bubbla'] };
+    const hlSet = new Set(); for (const k of this.hl) for (const st of hlMap[k]) hlSet.add(st);
+    for (const p of this.ps) {
+      if (p.st === 'bubbla') {
+        const rb = 8 + 22 * p.bub; c.beginPath(); c.arc(p.x, p.y, rb, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.85)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(47,99,201,.7)'; c.stroke();
+      }
+      if (hlSet.has(p.st)) { c.beginPath(); c.arc(p.x, p.y, 27, 0, Math.PI * 2); c.fillStyle = `rgba(255,200,30,${0.55 + 0.15 * Math.sin(performance.now() / 240)})`; c.fill(); }
+      S.blit('H2O', p.x, p.y, p.a, p.st === 'bubbla' ? 0.55 + 0.25 * p.bub : 1, 1);
+    }
+    // plattan
+    const dT = this.set - T, px0 = x0 - 26, pw = x1 - x0 + 52, py = yb + 10;
+    rr(c, px0, py, pw, 22, 6);
+    c.fillStyle = dT > 1.5 ? mix('#c9d1d6', '#f06a2a', clamp(dT / 40, 0.3, 1)) : dT < -1.5 ? mix('#c9d1d6', '#5aa0e6', clamp(-dT / 40, 0.3, 1)) : '#c9d1d6';
+    c.fill(); c.lineWidth = 2.2; c.strokeStyle = INK; c.stroke();
+    c.font = `700 13px ${FONT}`; c.fillStyle = dT > 1.5 || dT < -1.5 ? '#fff' : INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(dT > 1.5 ? 'värmer' : dT < -1.5 ? 'kyler' : 'samma temperatur', px0 + pw / 2, py + 11.5);
+    // burken med lock
+    c.strokeStyle = INK; c.lineWidth = 4.5; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0 - 8, rim - 2); c.lineTo(x0, rim + 6); c.lineTo(x0, yb - 12); c.quadraticCurveTo(x0, yb, x0 + 12, yb);
+    c.lineTo(x1 - 12, yb); c.quadraticCurveTo(x1, yb, x1, yb - 12); c.lineTo(x1, rim + 6); c.lineTo(x1 + 8, rim - 2); c.stroke();
+    rr(c, x0 - 20, rim - 14, x1 - x0 + 40, 12, 4); c.fillStyle = 'rgba(200,224,240,.95)'; c.fill(); c.lineWidth = 2.4; c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 5; c.beginPath(); c.moveTo(x0 + 12, rim + 20); c.lineTo(x0 + 12, yb - 24); c.stroke();
+    // termometern
+    const tx = this.tx, tt = rim - 4, tb = yb - 6, ty = v => tb - ((clamp(v, -20, 140) + 20) / 160) * (tb - tt - 10);
+    rr(c, tx - 10, tt - 8, 20, tb - tt + 18, 10); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = '#d62f26'; c.fillRect(tx - 5, ty(T), 10, tb + 14 - ty(T));
+    c.beginPath(); c.arc(tx, tb + 22, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    for (let v = -20; v <= 140; v += 20) {
+      const y = ty(v), k = v === 0 || v === 100;
+      c.lineWidth = k ? 2.5 : 1.6; c.strokeStyle = k ? INK : '#86a0ad'; c.beginPath(); c.moveTo(tx + 12, y); c.lineTo(tx + (k ? 26 : 19), y); c.stroke();
+      c.font = `${k ? 700 : 400} ${k ? 15 : 13}px ${FONT}`; c.fillStyle = k ? INK : MUTED; c.fillText(k ? `${v} °C` : minus(v), tx + 30, y);
+    }
+    c.font = `700 22px ${FONT}`; c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(`${komma(T, 0)} °C`, tx, tt - 18);
+    // tillstånd och vad som händer
+    const lx = S.typ === 'smal' ? 18 : 36, pr = this.procNu() || this.proc;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = INK; c.font = `700 ${S.typ === 'smal' ? 22 : 26}px ${FONT}`;
+    c.fillText(this.tillstand(), lx, S.typ === 'smal' ? 32 : 54);
+    const ordP = { smalter: 'Isen smälter', fryser: 'Vattnet fryser', kokar: 'Vattnet kokar', kondenserar: 'Vattenångan kondenserar', avdunstar: 'Vatten avdunstar' }[pr];
+    const form = s === this.N ? 'fast form' : l === this.N ? 'flytande form' : g === this.N ? 'gasform' : '';
+    c.font = `400 16px ${FONT}`; c.fillStyle = ordP ? '#c2410c' : MUTED;
+    c.fillText(ordP || form, lx, S.typ === 'smal' ? 56 : 82);
+    if (S.typ !== 'smal') {
+      const ix = 165, iy = clamp(H * 0.55, 230, 330), ir = 78;
+      c.beginPath(); c.arc(ix, iy, ir, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#c3d0d7'; c.stroke();
+      c.save(); c.translate(ix, iy - 4); ritaMol(c, 'H2O', 24); c.restore();
+      c.textAlign = 'center'; c.fillStyle = INK; c.font = `700 17px ${FONT}`; c.fillText('En vattenmolekyl', ix, iy + ir + 26);
+      c.font = `400 15px ${FONT}`; c.fillStyle = MUTED;
+      c.fillText('Samma molekyl i is,', ix, iy + ir + 48); c.fillText('vatten och vattenånga.', ix, iy + ir + 68);
+    }
+  }
+  uiTick() {
+    const { s, l, g } = this.antal();
+    satt(this.legB.fast, s, FAS_ETI.fast[0]); satt(this.legB.flyt, l, FAS_ETI.flyt[0]); satt(this.legB.gas, g, FAS_ETI.gas[0]);
+    const fv = $('.fv', this.el); if (fv._n !== this.N) { fv._n = this.N; fv.innerHTML = `<b>${this.N}</b> – lika många hela tiden`; }
+    const cap = this.text();
+    if (this._cap !== cap) { this._cap = cap; $('.cap', this.el).innerHTML = cap; }
+    if (performance.now() - this.ariaT > 900) {
+      this.ariaT = performance.now();
+      this.S.cv.setAttribute('aria-label', `Sluten burk med ${this.N} vattenmolekyler vid ${komma(this.T, 0)} °C: ${s} i fast form, ${l} flytande och ${g} som gas.`);
+    }
+  }
+  text() {
+    const pr = this.procNu() || this.proc, { s, l, g } = this.antal(), N = this.N;
+    const fys = ' Det är samma vattenmolekyler hela tiden, så det är en <b>fysikalisk förändring</b>.';
+    switch (pr) {
+      case 'smalter': return 'Isen <b>smälter</b>. Molekylerna lämnar mönstret och börjar flytta sig. Temperaturen står still på 0 °C tills all is har smält.' + (s < N / 2 ? fys : '');
+      case 'fryser': return 'Vattnet <b>fryser</b> (stelnar). Molekylerna ställer sig i ett fast mönster.' + fys;
+      case 'kokar': return 'Vattnet <b>kokar</b> vid 100 °C. Det bildas bubblor av vattenånga inne i vattnet.' + fys;
+      case 'kondenserar': return 'Vattenångan <b>kondenserar</b>. Molekylerna kommer nära varandra igen och blir flytande vatten.';
+      case 'avdunstar': return 'Vattnet kokar inte, men några molekyler lämnar ytan ändå. Vattnet <b>avdunstar</b>.';
+    }
+    if (s === N) return '<b>Is</b> (fast form). Molekylerna sitter i ett fast mönster och vibrerar på sina platser. Dra reglaget åt höger så värms isen.';
+    if (g === N) return '<b>Vattenånga</b> (gasform). Molekylerna är långt ifrån varandra och rör sig snabbt. Kyl ner så kondenserar ångan.';
+    if (l === N || (l && !s)) return `<b>Vatten</b> (flytande form). Molekylerna är nära varandra men flyttar sig hela tiden.${g ? ' Några molekyler har avdunstat.' : ''}`;
+    if (s && l) return 'Is och vatten. Lika varmt som 0 °C, så isen varken smälter eller växer.';
+    return 'Ställ in temperaturen med reglaget.';
+  }
+}
+
+// =====================================================================
+// START
+// =====================================================================
+function bygg() {
+  for (const k in MOL) ICON[k] = sprite(k, 12, 3).cv.toDataURL();
+  for (const img of $$('img[data-ikon]')) img.src = ICON[img.dataset.ikon] || '';
+  for (const b of $$('.cnt[data-ikon]')) $('img', b).src = ICON[b.dataset.ikon] || '';
+}
+bygg();
+const A = new Burk('A', 'kol', false), B = new Burk('B', 'kol', true), RXN = new Reaktion(), FAS = new Faser();
+bygg();
+const VY = [[A, B], [RXN], [FAS]], SCEN = [A.S, B.S, RXN.S, FAS.S], HASH = ['forbranning', 'fore-och-efter', 'fast-flytande-gas'];
+const tabs = $$('.tab'), vyer = ['v1', 'v2', 'v3'].map(id => document.getElementById(id));
+let vy = 0;
+function byt(i, fokus) {
+  vy = i;
+  tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+  vyer.forEach((v, j) => { v.hidden = j !== i; });
+  for (const el of $$('[data-vy]')) el.hidden = el.dataset.vy !== String(i + 1);
+  if (fokus) tabs[i].focus();
+  try { history.replaceState(null, '', '#' + HASH[i]); } catch (e) { /* inbäddad sida */ }
+}
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => byt(i));
+  b.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); byt((i + d + tabs.length) % tabs.length, true); }
+  });
+});
+const start = HASH.indexOf(location.hash.slice(1));
+byt(start > 0 ? start : 0);
+window.addEventListener('hashchange', () => { const i = HASH.indexOf(location.hash.slice(1)); if (i >= 0 && i !== vy) byt(i); });
+
+const toast = $('#toast'); let toastT = 0;
+function visaToast(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
+function sattPaus(v) { ui.paused = v; const b = $('#bPause'); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'Fortsätt' : 'Paus'; }
+function koppla(id, key, fn) { const el = $(id); el.checked = ui[key]; el.addEventListener('change', () => { ui[key] = el.checked; if (fn) fn(); }); return el; }
+const tN = koppla('#tN2', 'n2', () => { A.uiFast(); B.uiFast(); });
+const tF = koppla('#tForm', 'formel', () => RXN.ui());
+const tS = koppla('#tSlow', 'slow');
+if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { ui.slow = true; tS.checked = true; }
+$('#bPause').addEventListener('click', () => sattPaus(!ui.paused));
+$('#bFull').addEventListener('click', async () => {
+  try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+  catch (e) { visaToast('Helskärm går inte här. Tryck F11.'); }
+});
+const INFO = [
+  `<ul>
+  <li><b>Atomerna har samma färger som i boken:</b> kol svart, syre röd, väte vit, kväve blå och magnesium grå.</li>
+  <li><b>Förbränning</b> är en kemisk reaktion med syre. Atomerna i bränslet binds till syreatomer. Inga atomer försvinner.</li>
+  <li><b>Brandtriangeln:</b> det behövs bränsle, syre och värme. Ta bort en av dem så slocknar elden.</li>
+  <li><b>Luft är mest kväve</b>, ungefär 4 av 5 molekyler. Kväve brinner inte. Slå på <i>Kväve i luften</i> för att se det.</li>
+  <li><b>Burk med lock:</b> ingen ny luft kommer in. När det blir ont om syre får kolatomerna bara en syreatom var, och det bildas <b>koloxid</b>, en giftig gas. I den öppna burken kommer det hela tiden in ny luft.</li>
+  <li><b>Imma:</b> vattenånga från lågan kondenserar på det kalla glaset.</li>
+  <li>Modellen har mycket färre molekyler än verkligheten. En riktig eld slocknar redan när ungefär en fjärdedel av syret har gått åt.</li>
+  <li><b>Metan</b> är den enklaste molekylen av kol och väte. Stearin, olja och bensin har större molekyler men ger också koldioxid och vatten när de brinner.</li>
+  <li><b>Vågen</b> väger det som ligger på brickan. Magnesiumoxid är egentligen inga molekyler. Den ritas som par av en magnesiumatom och en syreatom.</li>
+  </ul>`,
+  `<ul>
+  <li>Vid en <b>kemisk reaktion</b> byter atomerna partner. Det bildas nya ämnen, men atomerna är desamma.</li>
+  <li>Det är <b>lika många atomer</b> av varje sort före och efter. Därför väger det lika mycket före och efter.</li>
+  <li>Siffran framför en formel visar hur många molekyler det är. 2 H<sub>2</sub>O betyder två vattenmolekyler.</li>
+  <li>Finns det för lite syre bildas <b>koloxid</b> i stället för koldioxid.</li>
+  <li>Hela molekyler reagerar. Därför kan det bli molekyler över om antalen inte passar ihop.</li>
+  </ul>`,
+  `<ul>
+  <li><b>Is, vatten och vattenånga</b> består av samma vattenmolekyler. När vatten smälter, kokar, kondenserar eller fryser är det en fysikalisk förändring.</li>
+  <li><b>Fast form:</b> molekylerna sitter i ett mönster och vibrerar. <b>Flytande:</b> nära varandra men flyttar sig. <b>Gas:</b> långt ifrån varandra och rör sig snabbt.</li>
+  <li>Medan isen smälter eller vattnet kokar står temperaturen still.</li>
+  <li>Vatten <b>avdunstar</b> också under 100 °C: några molekyler lämnar ytan.</li>
+  <li>I verkligheten är avståndet mellan molekylerna i vattenånga mycket större än i bilden, och riktig is flyter på vatten.</li>
+  </ul>`,
+];
+const dlg = $('#info');
+$('#bInfo').addEventListener('click', () => {
+  $('#infoT').textContent = `Om modellen – ${tabs[vy].textContent.replace(/^\d/, '').trim()}`;
+  $('#infoB').innerHTML = INFO[vy];
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
+$('#bClose').addEventListener('click', () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (dlg.open && e.key !== 'Escape')) return;
+  if (e.target && (e.target.tagName === 'INPUT' && e.target.type === 'range')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'p' || (k === ' ' && (e.target === document.body || e.target.tagName === 'CANVAS'))) { e.preventDefault(); sattPaus(!ui.paused); }
+  else if (k === 's') { tS.checked = !tS.checked; ui.slow = tS.checked; }
+  else if (k === 'k' && vy === 0) { tN.checked = !tN.checked; ui.n2 = tN.checked; A.uiFast(); B.uiFast(); }
+  else if (k === 'f' && vy === 1) { tF.checked = !tF.checked; ui.formel = tF.checked; RXN.ui(); }
+  else if (k === '1' || k === '2' || k === '3') byt(+k - 1, true);
+});
+function nyttTypsnitt() { bygg(); for (const s of SCEN) if (s.sc) s.bygg(); A.legFor = B.legFor = null; RXN.stegUI(); RXN.ui(); }
+if (document.fonts) {
+  document.fonts.load('700 20px "Andika"').then(nyttTypsnitt, () => {});
+  if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', nyttTypsnitt);
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const real = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  const dt = ui.paused ? 0 : real * (ui.slow ? 0.3 : 1);
+  for (const o of VY[vy]) {
+    try { if (dt > 0) o.steg(dt); o.uiTick(real); o.rita(); }
+    catch (e) { if (!o.fel) { o.fel = true; console.error(e); } }
+  }
+}
+requestAnimationFrame(frame);
+window.simulering = { A, B, RXN, FAS, ui, byt, MOL };
+}
+</script>
+</body>
+</html>
