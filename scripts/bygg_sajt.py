@@ -108,6 +108,51 @@ def kort(s: dict) -> str:
     </a>"""
 
 
+# Knappen "Meny" som byggs in i varje simulering (bara i den publicerade kopian).
+MENY_CSS = """<style id="simhem-stil">
+.simhem{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1.5px solid #d3dee4;border-radius:50%;background:#fff;color:#0f4761;text-decoration:none}
+.simhem:hover{border-color:#0f4761}
+.simhem:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.simhem svg{width:22px;height:22px}
+@media print{.simhem{display:none}}
+</style>
+"""
+MENY_KNAPP = (
+    '<a class="simhem" href="../" title="Alla simuleringar" aria-label="Alla simuleringar">'
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" '
+    'stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/>'
+    '<path d="M10 20v-6h4v6"/></svg></a>\n  ')
+MENY_JS = """<script id="simhem-js">
+// Öppnad i ny flik från startsidan (t.ex. i Google Sites): stäng fliken så att man
+// kommer tillbaka till menyn. Annars: gå till startsidan.
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest("a.simhem");
+  if (!a) return;
+  var fran = document.referrer, start = new URL(a.href, location.href).href;
+  if (history.length <= 1 && fran && fran.indexOf(start) === 0) {
+    e.preventDefault();
+    window.close();
+    setTimeout(function () { location.href = a.href; }, 300);
+  }
+});
+</script>
+"""
+
+
+def lagg_in_meny(html_text: str) -> str:
+    if "simhem-stil" in html_text:
+        return html_text
+    text = html_text.replace("</head>", MENY_CSS + "</head>", 1)
+    i = text.find("<h1")
+    if i == -1:  # ingen rubrik: lägg knappen först i body
+        j = text.find(">", text.find("<body")) + 1
+        text = text[:j] + '\n<div style="padding:.5rem 1rem">' + MENY_KNAPP + "</div>" + text[j:]
+    else:
+        text = text[:i] + MENY_KNAPP + text[i:]
+    k = text.rfind("</body>")
+    return text[:k] + MENY_JS + text[k:] if k != -1 else text + MENY_JS
+
+
 def startsida(sims: list[dict]) -> str:
     korten = "".join(kort(s) for s in sims) or '<p class="tom">Inga simuleringar ännu.</p>'
     uppdaterad = datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d")
@@ -173,6 +218,8 @@ def main() -> None:
     UT.mkdir()
     for s in sims:
         shutil.copytree(ROT / s["slug"], UT / s["slug"])
+        sida = UT / s["slug"] / "index.html"
+        sida.write_text(lagg_in_meny(sida.read_text(encoding="utf-8")), encoding="utf-8")
     (UT / "index.html").write_text(startsida(sims), encoding="utf-8")
     (UT / "simuleringar.json").write_text(
         json.dumps(sims, ensure_ascii=False, indent=2), encoding="utf-8")

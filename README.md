@@ -19,7 +19,7 @@ Den bäddas in på Google Sites-sidan *Fabians simuleringar*, så allt som hamna
 4. Valfritt: lägg en bild `bild.png` (16:9) i mappen. Annars tar bygget en skärmbild av simuleringen till kortet.
 5. Pusha till en egen gren och öppna en pull request mot `main`. När den mergas byggs startsidan om och sajten publiceras (GitHub Actions, ca 1 minut).
 
-Startsidan skrivs aldrig för hand. Den byggs av `scripts/bygg_sajt.py` från mapparna.
+Startsidan skrivs aldrig för hand. Den byggs av `scripts/bygg_sajt.py` från mapparna. Bygget lägger också in en husknapp (tillbaka till menyn) före `<h1>` i varje simulering, så den behöver inte finnas i filen.
 
 Testa lokalt:
 ```sh
