@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Syror och baser i vatten</title>
-<meta name="claude:search" content="Interaktiv simulering i partikelmodellen av syror och baser i vatten. Två bägare sida vid sida där man tillsätter saltsyra, ättiksyra, natriumhydroxid eller ammoniak, ser molekylerna dela sig i joner, späder ut med vatten och följer pH på en färgad pH-skala. Ser ut som en levande sida ur ett kemihäfte för högstadiet och är gjord för att visas på projektor.">
-<meta name="description" content="Tillsätt saltsyra, ättiksyra, natriumhydroxid eller ammoniak i vatten, se molekylerna dela sig i joner, späd ut och följ pH.">
+<title>Syror och baser</title>
+<meta name="claude:search" content="Interaktiv simulering i partikelmodellen av syror och baser för högstadiet, i två lägen. I vatten: två bägare sida vid sida där man tillsätter saltsyra, ättiksyra, natriumhydroxid eller ammoniak, ser molekylerna dela sig i joner, späder ut med vatten och följer pH på en färgad pH-skala. Neutralisering: man droppar natriumhydroxid i saltsyra med BTB, rödkålssaft eller universalindikator, ser vätejoner och hydroxidjoner bli vatten, räknar dropparna tills färgen slår om och ser natriumjoner och kloridjoner bli kvar som salt. Ser ut som en levande sida ur ett kemihäfte och är gjord för att visas på projektor.">
+<meta name="description" content="Tillsätt syror och baser i vatten, se molekylerna dela sig i joner och följ pH – och neutralisera saltsyra med natriumhydroxid, droppe för droppe.">
 <meta name="arskurs" content="7">
 <meta name="amne" content="Kemi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,15 +17,21 @@
    PICTURE två stora bägare sida vid sida där molekyler droppar ner och delar sig i joner
    COLOUR vitt papper, bläck #10232d, häftets rubrikblå #0f4761; pH-färgerna bär surt och basiskt
    TYPE   Andika (gjord för läsning, tydliga l, I och 0) 700 för rubrik, siffror och knappar, 400 för text
-   LAYOUT en skärm: rubrikrad, två lika paneler (bägare, knappar, pH-skala, räknare); staplas under 900 px */
+   LAYOUT en skärm per läge: rubrikrad med lägen, två lika paneler (bägare, knappar, pH-skala, räknare); staplas under 900 px */
 :root{color-scheme:light;--bg:#fff;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--acid:#d8312a;--base:#2f63c9;--hl:#ffd23f;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{font-size:clamp(15px,.55vw + 9px,21px);height:100%;background:var(--bg)}
 body{margin:0;min-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:1rem/1.35 var(--font);overflow-x:clip}
 button{font:inherit;color:inherit}
 sub,sup{font-size:.7em;line-height:0}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1.2rem;padding:.5rem max(16px,1.2vw);border-bottom:3px solid var(--accent)}
-h1{margin:0 auto 0 0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+[hidden]{display:none!important}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem 1rem;padding:.5rem max(16px,1.2vw);border-bottom:3px solid var(--accent)}
+h1{margin:0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:1.05;letter-spacing:-.015em;color:var(--accent)}
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;margin-right:auto}
+.tab{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 1rem 0 .5rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.95rem;cursor:pointer;white-space:nowrap}
+.tab .n{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:var(--soft);color:var(--accent);font-size:.8rem}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab[aria-selected=true] .n{background:#fff}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
 .sw{display:inline-flex;align-items:center;gap:.45rem;min-height:44px;padding:0 .75rem 0 .55rem;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;user-select:none;font-weight:700;font-size:.88rem;background:#fff}
 .sw input{appearance:none;-webkit-appearance:none;margin:0;flex:none;width:2.1rem;height:1.2rem;border-radius:999px;background:#c3d0d7;position:relative;cursor:pointer;transition:background .15s}
@@ -35,8 +41,11 @@ h1{margin:0 auto 0 0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:
 .sw:has(input:checked){border-color:var(--accent);background:var(--soft)}
 .tb{min-height:44px;padding:0 .95rem;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-weight:700;font-size:.88rem;cursor:pointer}
 .tb[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.tb:hover,.sw:hover,.sub:hover,.cnt:hover{border-color:var(--accent)}
+.tb.ik{display:inline-flex;align-items:center;gap:.4rem;padding:0 .95rem 0 .75rem}
+.tb.ik svg{width:1.15rem;height:1.15rem;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover,.tb:hover,.sw:hover,.sub:hover,.cnt:hover{border-color:var(--accent)}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+main{flex:1 0 auto;display:flex;flex-direction:column}
 .lab{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .panel{display:grid;grid-template-rows:auto minmax(200px,1fr) auto auto auto auto;gap:.5rem;padding:.6rem max(16px,1.2vw) .7rem;min-height:0}
 .panel+.panel{border-left:2px solid var(--line)}
@@ -74,6 +83,10 @@ h1{margin:0 auto 0 0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:
 .cnt b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
 .cnt small{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
 .cnt[aria-pressed=true]{border-color:#d99a00;background:#fff4cf;box-shadow:inset 0 0 0 2px var(--hl)}
+.leg .lg{display:flex;flex-wrap:wrap;gap:.4rem}
+#v2 .cap{min-height:4.05em}
+.acts:has(.dun:not([hidden])) .rst{width:46px;padding:0;justify-content:center}
+.acts:has(.dun:not([hidden])) .rst span{display:none}
 .frac{display:grid;gap:.2rem;justify-items:end;text-align:right}
 .frac .fl{font-size:.8rem;font-weight:700;color:var(--muted)}
 .frac .fv{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}
@@ -83,6 +96,14 @@ h1{margin:0 auto 0 0;font-size:clamp(1.45rem,1.1vw + .9rem,2.05rem);line-height:
 .tal.base i.on{background:var(--base)}
 .cap{margin:0;font-size:1rem;min-height:2.7em}
 .cap b{color:var(--accent)}
+/* läge 2: neutralisering */
+.sub.ind i{width:1.2rem;height:1.2rem;border:1.5px solid var(--ink)}
+.sub[data-i=btb] i{background:conic-gradient(#f2d230 0 120deg,#3fae4a 0 240deg,#2f63c9 0)}
+.sub[data-i=rodkal] i{background:conic-gradient(#d8312a 0 120deg,#8a4fb5 0 240deg,#3fae4a 0)}
+.sub[data-i=uni] i{background:conic-gradient(#d8312a,#f3912e,#f2d230,#3fae4a,#2a9ab5,#2f63c9,#5a3189,#d8312a)}
+.btn.drp{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn.drp svg{stroke-width:2}
+@media (min-width:900px) and (max-width:1139px){.btn.drp .vb{display:none}}
 dialog{width:min(40rem,calc(100% - 32px));border:0;border-radius:1rem;padding:1.3rem 1.5rem;color:var(--ink);background:#fff;box-shadow:0 24px 60px -20px rgba(16,35,45,.55)}
 dialog::backdrop{background:rgba(16,35,45,.45)}
 dialog h2{margin:0 0 .6rem;font-size:1.45rem;line-height:1.1;color:var(--accent)}
@@ -91,27 +112,33 @@ dialog .keys{margin:.9rem 0 0;font-size:.86rem;color:var(--muted)}
 dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
 .toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.6rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-@media (min-width:900px) and (min-height:600px){body{height:100%}.lab{flex:1 1 0;min-height:0}}
+@media (min-width:900px) and (min-height:600px){body{height:100%}main{flex:1 1 0;min-height:0}.lab{flex:1 1 0;min-height:0}}
 @media (min-width:900px) and (max-height:599px){.fig{aspect-ratio:640/440}}
-@media (max-width:899px){.lab{grid-template-columns:minmax(0,1fr)}.panel+.panel{border-left:0;border-top:3px solid var(--line)}.fig{aspect-ratio:640/440}.cap{min-height:0}}
-@media (max-width:560px){.btn{padding:0 .8rem}.btn.rst span{display:none}.frac{justify-items:start;text-align:left}.tal{justify-content:flex-start}}
+@media (max-width:899px){.lab{grid-template-columns:minmax(0,1fr)}.panel+.panel{border-left:0;border-top:3px solid var(--line)}.fig{aspect-ratio:640/440}.cap,#v2 .cap{min-height:0}#v2 .fig{aspect-ratio:640/380}}
+@media (max-width:560px){.btn{padding:0 .8rem}.btn.rst span{display:none}.btn.drp .vb{display:none}.frac{justify-items:start;text-align:left}.tal{justify-content:flex-start}}
+@media (max-width:1499px){.tb.ik{width:44px;padding:0;justify-content:center}.tb.ik span{display:none}h1{font-size:clamp(1.3rem,.9vw + .85rem,1.75rem)}}
 @media (prefers-reduced-motion:reduce){.sw input,.sw input::after,.toast{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Syror och baser i vatten</h1>
+  <h1>Syror och baser</h1>
+  <div class="tabs" role="tablist" aria-label="Läge">
+    <button type="button" class="tab" role="tab" id="t1" aria-controls="v1" aria-selected="true"><span class="n">1</span>I vatten</button>
+    <button type="button" class="tab" role="tab" id="t2" aria-controls="v2" aria-selected="false" tabindex="-1"><span class="n">2</span>Neutralisering</button>
+  </div>
   <div class="tools">
     <label class="sw"><input type="checkbox" id="tWater"><span>Vattenmolekyler</span></label>
-    <label class="sw"><input type="checkbox" id="tInd"><span>Universalindikator</span></label>
+    <label class="sw" data-vy="1"><input type="checkbox" id="tInd"><span>Universalindikator</span></label>
     <label class="sw"><input type="checkbox" id="tSlow"><span>Sakta</span></label>
     <button type="button" class="tb" id="bPause" aria-pressed="false">Paus</button>
-    <button type="button" class="tb" id="bFull">Helskärm</button>
-    <button type="button" class="tb" id="bInfo">Om modellen</button>
+    <button type="button" class="tb ik" id="bFull" title="Helskärm" aria-label="Helskärm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Helskärm</span></button>
+    <button type="button" class="tb ik" id="bInfo" title="Om modellen" aria-label="Om modellen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.4v.2"/></svg><span>Om modellen</span></button>
   </div>
 </header>
 
-<main class="lab">
+<main>
+<section class="lab" id="v1" role="tabpanel" aria-labelledby="t1">
   <section class="panel" id="A" aria-label="Bägare A">
     <div class="subs" role="radiogroup" aria-label="Ämne i bägare A">
       <button type="button" class="sub" role="radio" data-k="hcl"><i></i><span><b>Saltsyra</b><small>stark syra</small></span></button>
@@ -147,10 +174,50 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
     <div class="read"><div class="leg"></div><div class="frac"><span class="fl"></span><span class="fv"></span><span class="tal"></span></div></div>
     <p class="cap" aria-live="polite"></p>
   </section>
+</section>
+
+<section class="lab" id="v2" role="tabpanel" aria-labelledby="t2" hidden>
+  <section class="panel" id="nA" aria-label="Bägare A, neutralisering">
+    <div class="subs" role="radiogroup" aria-label="Indikator i bägare A">
+      <button type="button" class="sub ind" role="radio" data-i="btb"><i></i><span><b>BTB</b><small>gul · grön · blå</small></span></button>
+      <button type="button" class="sub ind" role="radio" data-i="rodkal"><i></i><span><b>Rödkålssaft</b><small>röd · violett · grön</small></span></button>
+      <button type="button" class="sub ind" role="radio" data-i="uni"><i></i><span><b>Universalindikator</b><small>en färg för varje pH</small></span></button>
+    </div>
+    <div class="fig"><canvas role="img" aria-label="Bägare A"></canvas></div>
+    <div class="acts">
+      <button type="button" class="btn drp dpa" aria-label="Droppa HCl" title="Håll inne för att droppa flera"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9d95" d="M12 3.5c3.4 4.1 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-2.9 2.4-6.1 5.8-10.2z"/></svg><span><span class="vb">Droppa </span>HCl</span></button>
+      <button type="button" class="btn drp dpb" aria-label="Droppa NaOH" title="Håll inne för att droppa flera"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a9c8ff" d="M12 3.5c3.4 4.1 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-2.9 2.4-6.1 5.8-10.2z"/></svg><span><span class="vb">Droppa </span>NaOH</span></button>
+      <button type="button" class="btn dil dun" title="Låt vattnet avdunsta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13c-1.6-1.8 1.6-3.2 0-5M12 11c-1.6-1.8 1.6-3.2 0-5M16 13c-1.6-1.8 1.6-3.2 0-5"/><path d="M4 17h16"/><path d="M6 20.5h12"/></svg><span>Avdunsta</span></button>
+      <button type="button" class="btn rst" aria-label="Börja om" title="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+    </div>
+    <div class="ph"><div class="ph-bar"></div><div class="ph-num"></div><div class="ph-pin"></div><div class="ph-val">pH 7,0</div></div>
+    <div class="read"><div class="leg"></div></div>
+    <p class="cap" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="nB" aria-label="Bägare B, neutralisering">
+    <div class="subs" role="radiogroup" aria-label="Indikator i bägare B">
+      <button type="button" class="sub ind" role="radio" data-i="btb"><i></i><span><b>BTB</b><small>gul · grön · blå</small></span></button>
+      <button type="button" class="sub ind" role="radio" data-i="rodkal"><i></i><span><b>Rödkålssaft</b><small>röd · violett · grön</small></span></button>
+      <button type="button" class="sub ind" role="radio" data-i="uni"><i></i><span><b>Universalindikator</b><small>en färg för varje pH</small></span></button>
+    </div>
+    <div class="fig"><canvas role="img" aria-label="Bägare B"></canvas></div>
+    <div class="acts">
+      <button type="button" class="btn drp dpa" aria-label="Droppa HCl" title="Håll inne för att droppa flera"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff9d95" d="M12 3.5c3.4 4.1 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-2.9 2.4-6.1 5.8-10.2z"/></svg><span><span class="vb">Droppa </span>HCl</span></button>
+      <button type="button" class="btn drp dpb" aria-label="Droppa NaOH" title="Håll inne för att droppa flera"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#a9c8ff" d="M12 3.5c3.4 4.1 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0c0-2.9 2.4-6.1 5.8-10.2z"/></svg><span><span class="vb">Droppa </span>NaOH</span></button>
+      <button type="button" class="btn dil dun" title="Låt vattnet avdunsta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13c-1.6-1.8 1.6-3.2 0-5M12 11c-1.6-1.8 1.6-3.2 0-5M16 13c-1.6-1.8 1.6-3.2 0-5"/><path d="M4 17h16"/><path d="M6 20.5h12"/></svg><span>Avdunsta</span></button>
+      <button type="button" class="btn rst" aria-label="Börja om" title="Börja om"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>Börja om</span></button>
+    </div>
+    <div class="ph"><div class="ph-bar"></div><div class="ph-num"></div><div class="ph-pin"></div><div class="ph-val">pH 7,0</div></div>
+    <div class="read"><div class="leg"></div></div>
+    <p class="cap" aria-live="polite"></p>
+  </section>
+</section>
 </main>
 
 <dialog id="info" aria-labelledby="infoT">
   <h2 id="infoT">Om modellen</h2>
+  <div data-vy="1">
   <ul>
     <li><b>Samma bilder som i häftet.</b> Hela molekyler är avlånga. Joner är runda och har laddning, + eller −.</li>
     <li><b>Stark eller svag.</b> En stark syra eller bas delar sig helt i vattnet. En svag delar sig bara lite. I modellen delar sig 1 av 5 molekyler, så att det syns. I verkligheten är det ännu färre, för ättiksyra ungefär 1 av 100.</li>
@@ -158,7 +225,19 @@ dialog .row{display:flex;justify-content:flex-end;margin-top:1rem}
     <li><b>pH</b> räknas från hur många vätejoner eller hydroxidjoner det finns per 100 ml i modellen. Värdena är ungefärliga.</li>
     <li><b>Vatten</b> består av mycket fler vattenmolekyler än modellen visar. I verkligheten sitter vätejonen fast på en vattenmolekyl, H<sub>3</sub>O<sup>+</sup>. Här visas den som i boken, H<sup>+</sup>.</li>
   </ul>
-  <p class="keys">Tangenter: P paus, S sakta, V vattenmolekyler, I universalindikator. Klicka på en räknare under bägaren för att markera de partiklarna.</p>
+  <p class="keys">Tangenter: 1 och 2 byter läge. P paus, S sakta, V vattenmolekyler, I universalindikator. Klicka på en räknare under bägaren för att markera de partiklarna.</p>
+  </div>
+  <div data-vy="2" hidden>
+  <ul>
+    <li><b>Neutralisering.</b> När en syra och en bas blandas tar de ut varandra. En vätejon, H<sup>+</sup>, och en hydroxidjon, OH<sup>−</sup>, blir tillsammans en vattenmolekyl: H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O.</li>
+    <li><b>Kvar blir ett salt.</b> Natriumjonerna, Na<sup>+</sup>, och kloridjonerna, Cl<sup>−</sup>, är kvar i vattnet. Det är natriumklorid, vanligt salt. Saltsyra + natriumhydroxid → natriumklorid + vatten.</li>
+    <li><b>Indikatorer.</b> BTB är gul i surt, grön i neutralt och blå i basiskt. Rödkålssaft är röd i surt, violett i neutralt och grön i basiskt. Universalindikatorn har en färg för varje pH.</li>
+    <li><b>Räkna dropparna.</b> I modellen innehåller en droppe saltsyra en HCl och en droppe natriumhydroxid en NaOH. Därför behövs lika många droppar av båda för att det ska bli neutralt. Mer syra i bägaren betyder fler droppar bas.</li>
+    <li><b>Färgen slår om på en droppe.</b> Så länge det finns en vätejon kvar är lösningen sur. När den sista har blivit vatten är lösningen neutral, och en droppe till gör den basisk. Droppa försiktigt i slutet.</li>
+    <li><b>De nya vattenmolekylerna</b> ritas tydligare än det andra vattnet, så att de går att räkna. De är vanliga vattenmolekyler. I verkligheten finns det miljarder joner i varje droppe, och pH-värdena i modellen är ungefärliga.</li>
+  </ul>
+  <p class="keys">Tangenter: 1 och 2 byter läge. P paus, S sakta, V vattenmolekyler. Håll inne en droppknapp för att droppa flera. Klicka på en räknare under bägaren för att markera de partiklarna.</p>
+  </div>
   <div class="row"><button type="button" class="btn" id="bClose">Stäng</button></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
@@ -172,6 +251,7 @@ const PH_FARG = ['#d8312a', '#e3462a', '#ee6a2a', '#f3912e', '#f6b531', '#f2d230
 const K = 0.0025;        // modellens skala: 1 partikel per 100 ml motsvarar 0,0025 mol/L
 const ANDEL = 0.2;       // svag syra eller bas: 1 av 5 delar sig i modellen
 const DROPP = 5, MAXN = 20, MAXV = 2, R0 = 12.5, SW = 640, VPER = 15;
+const MAXD = 20, PXA = 352, PXB = 484, DUNST = 4;   // neutralisering: högst 20 droppar per pipett, pipetternas x, sekunder för avdunstning
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -200,7 +280,9 @@ const SP = {
   NH3: { typ: 'mol', txt: 'NH3', en: 'hel molekyl', fl: 'hela molekyler' },
   NaOH: { typ: 'par', txt: 'NaOH', a: 'Na', b: 'OH', en: 'ej upplöst', fl: 'ej upplösta' },
   W: { typ: 'vatten', txt: 'H2O', en: 'vattenmolekyl', fl: 'vattenmolekyler' },
+  W2: { typ: 'vatten', ny: true, txt: 'H2O', en: 'ny vattenmolekyl', fl: 'nya vattenmolekyler' },
 };
+const SPLIT = { HCl: ['H', 'Cl'], HAc: ['H', 'Ac'], NaOH: ['Na', 'OH'] };   // vad en molekyl delar sig i
 
 const AMNEN = {
   hcl: { namn: 'Saltsyra', sort: 'acid', stark: true, mol: 'HCl', plus: 'H', minus: 'Cl', klar: 'Cl', nyckel: 'H', fl: '#fff0a6',
@@ -296,11 +378,11 @@ function ritaPartikel(c, k) {
   const s = SP[k];
   if (s.typ === 'jon') return jon(c, s, 0, 0);
   if (s.typ === 'par') { jon(c, SP[s.a], -s.w / 2 + s.ra, 0); jon(c, SP[s.b], s.w / 2 - s.rb, 0); return; }
-  const v = s.typ === 'vatten';
+  const v = s.typ === 'vatten' && !s.ny;   // nya vattenmolekyler (neutralisering) ritas tydligare
   rr(c, -s.w / 2, -s.h / 2, s.w, s.h, s.h / 2);
-  c.fillStyle = v ? '#f7fbfe' : '#e7e7e7'; c.fill();
-  c.lineWidth = v ? 1.4 : 1.8; c.strokeStyle = v ? '#7ea9c9' : INK; c.stroke();
-  drawF(c, s.txt, 0, 0, s.fs, v ? '#46779c' : INK);
+  c.fillStyle = s.ny ? '#cfe8f8' : v ? '#f7fbfe' : '#e7e7e7'; c.fill();
+  c.lineWidth = v ? 1.4 : 1.8; c.strokeStyle = s.ny ? '#1d5a85' : v ? '#7ea9c9' : INK; c.stroke();
+  drawF(c, s.txt, 0, 0, s.fs, s.ny ? '#0f3f62' : v ? '#46779c' : INK);
 }
 function sprite(k, scale) {
   const s = SP[k], pad = 3, w = s.w + pad * 2, h = s.h + pad * 2;
@@ -334,13 +416,29 @@ function mix(a, b, t) { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i)
 function phFarg(ph) { const v = clamp(ph, 0, 14), i = Math.min(13, Math.floor(v)); return mix(PH_FARG[i], PH_FARG[i + 1], v - i); }
 function tint(ph) { const m = phFarg(ph).match(/\d+/g).map(Number), w = hex(VATTEN); return `rgb(${w.map((v, i) => Math.round(v + (m[i] - v) * 0.55)).join(',')})`; }
 
+// Indikatorer i läge 2. Färgerna som i häftet: BTB gul – grön – blå, rödkål röd – violett – grön.
+const IND = {
+  btb: { namn: 'BTB', Namn: 'BTB', farg: ['gul', 'grön', 'blå'],
+    stopp: [[0, '#f2d230'], [6, '#f2d230'], [6.6, '#a8c93a'], [7, '#3fae4a'], [7.4, '#2f8fa5'], [7.8, '#2f63c9'], [14, '#2f63c9']] },
+  rodkal: { namn: 'rödkålssaften', Namn: 'Rödkålssaften', farg: ['röd', 'violett', 'grön'],
+    stopp: [[0, '#d8312a'], [2.8, '#d8312a'], [4.2, '#d1356f'], [5.6, '#a5469f'], [7, '#8a4fb5'], [8.2, '#4f5bc2'], [9.6, '#2b92a0'], [10.8, '#3fae4a'], [13, '#3fae4a'], [14, '#b5cd33']] },
+  uni: { namn: 'universalindikatorn', Namn: 'Universalindikatorn', farg: ['röd', 'grön', 'blå'] },
+};
+function indFarg(ind, ph) {
+  const s = IND[ind].stopp, v = clamp(ph, 0, 14);
+  if (!s) return phFarg(ph);
+  for (let i = 1; i < s.length; i++) if (v <= s[i][0]) return mix(s[i - 1][1], s[i][1], (v - s[i - 1][0]) / (s[i][0] - s[i - 1][0]));
+  return mix(s[s.length - 1][1], s[s.length - 1][1], 0);
+}
+function indTint(ind, ph) { const m = indFarg(ind, ph).match(/\d+/g).map(Number), w = hex(VATTEN); return `rgb(${w.map((v, i) => Math.round(v + (m[i] - v) * 0.62)).join(',')})`; }
+
 // ---------- en bägare
 class Bagare {
-  constructor(id, amne) {
-    this.el = document.getElementById(id); this.bok = id;
+  constructor(id, amne, bok) {
+    this.el = document.getElementById(id); this.bok = bok || id;
     this.box = $('.fig', this.el); this.cv = $('canvas', this.el); this.c = this.cv.getContext('2d');
     this.hl = new Set(); this.H = 440; this.sc = 0; this.ox = 0; this.oy = 0; this.dpr = 1; this.spr = null;
-    this.phVis = 7; this.phT = 7; this.legFor = null; this.ariaT = 0;
+    this.phVis = 7; this.phT = 7; this.legFor = null; this.ariaT = 0; this.drag = 150;
     this.geom();
     this.byggSkala();
     this.knappar();
@@ -349,7 +447,9 @@ class Bagare {
     this.ro.observe(this.box);
   }
   get S() { return AMNEN[this.amne]; }
-  geom() { this.x0 = 28; this.x1 = SW - 28; this.rim = 80; this.yb = this.H - 12; this.hU = (this.yb - this.rim - 24) / MAXV; }
+  get kap() { return MAXV; }    // bägaren rymmer 200 ml
+  get hMin() { return 380; }
+  geom() { this.x0 = 28; this.x1 = SW - 28; this.rim = 80; this.yb = this.H - 12; this.hU = (this.yb - this.rim - 24) / this.kap; }
   yta(v = this.vNu) { return this.yb - this.hU * v; }
 
   byggSkala() {
@@ -372,10 +472,12 @@ class Bagare {
     $('.rst', this.el).addEventListener('click', () => this.reset());
   }
   resize() {
-    const r = this.box.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
+    const r = this.box.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;   // dolt läge: behåll måtten tills det visas igen
+    const w = r.width, h = r.height;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
-    const H = Math.round(clamp((SW * h) / w, 380, 560));
+    const H = Math.round(clamp((SW * h) / w, this.hMin, 560));
     if (H !== this.H) {
       const oyb = this.yb, ohU = this.hU;
       this.H = H; this.geom();
@@ -422,9 +524,9 @@ class Bagare {
 
   // ---- reaktioner
   dela(p) {   // stark syra, svag syra, natriumhydroxid: molekylen delar sig i två joner
-    const S = this.S, s = SP[p.sp], ca = Math.cos(p.a), sa = Math.sin(p.a), par = s.typ === 'par';
+    const [plus, minus] = SPLIT[p.sp], s = SP[p.sp], ca = Math.cos(p.a), sa = Math.sin(p.a), par = s.typ === 'par';
     const d1 = par ? s.w / 2 - s.ra : s.w * 0.24, d2 = par ? s.w / 2 - s.rb : s.w * 0.24;
-    const A = this.ny(S.plus, p.x - ca * d1, p.y - sa * d1, !par), B = this.ny(S.minus, p.x + ca * d2, p.y + sa * d2, !par);
+    const A = this.ny(plus, p.x - ca * d1, p.y - sa * d1, !par), B = this.ny(minus, p.x + ca * d2, p.y + sa * d2, !par);
     const k = 85;
     A.vx = p.vx - ca * k; A.vy = p.vy - sa * k; B.vx = p.vx + ca * k; B.vy = p.vy + sa * k;
     if (!par) this.spoke(p);
@@ -502,9 +604,9 @@ class Bagare {
 
   // ---- ett tidssteg
   steg(dt) {
-    this.t += dt; const t = this.t, S = this.S;
+    this.t += dt; const t = this.t;
     while (this.ko.length && this.ko[0].at <= t) {
-      const q = this.ko.shift(), p = this.ny(q.sp, SW / 2 + rnd(-3, 3), 76, false);
+      const q = this.ko.shift(), p = this.ny(q.sp, (q.x || SW / 2) + rnd(-3, 3), 76, false);
       p.st = 'fall'; p.vx = rnd(-70, 70); p.vy = rnd(40, 110); this.ps.push(p);
     }
     if (this.kram > 0) this.kram = Math.max(0, this.kram - dt * 2.2);
@@ -531,16 +633,14 @@ class Bagare {
         if (p.y >= ys + 2) {
           p.st = 'liq'; p.tin = t; p.vy *= 0.15; p.vx = p.vx * 0.3 + rnd(-200, 200); this.hold = null;
           this.krusning(p.x); this.turb = Math.max(this.turb, 0.12);
-          if (S.stark) p.split = t + rnd(0.25, 0.85);
+          this.landar(p);
         }
         continue;
       }
+      if (p.st !== 'liq') continue;   // läge 2: kristall och vattenånga sköts för sig
       p.vx += -p.vx * dt + sig * sq * gauss();
       p.vy += -p.vy * dt + sig * sq * gauss();
-      if (p.partner) {
-        const q = p.partner, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
-        p.vx += (dx / d) * 150 * dt; p.vy += (dy / d) * 150 * dt;
-      }
+      if (p.partner) this.dra(p, dt);
       p.x += p.vx * dt; p.y += p.vy * dt;
       vagg(p, ys, L0, R0x, B0);
       if (s.typ !== 'jon') { p.va += (-1.4 * p.va - 1.6 * p.a) * dt + sq * gauss(); p.a = clamp(p.a + p.va * dt, -0.38, 0.38); }
@@ -581,11 +681,20 @@ class Bagare {
 
     for (const p of this.ps) if (!p.dead && p.st === 'liq') vagg(p, ys, L0, R0x, B0);
 
-    if (S.stark) { for (const p of L) if (p.sp === S.mol && !p.dead && p.split && t >= p.split) this.dela(p); }
-    else this.jamvikt(L);
+    this.kemi(L);
 
     for (let i = this.fx.length - 1; i >= 0; i--) if (t - this.fx[i].t0 >= this.fx[i].dur) this.fx.splice(i, 1);
     if (this.ps.some(p => p.dead)) this.ps = this.ps.filter(p => !p.dead);
+  }
+  dra(p, dt) {   // ett jonpar dras mot varandra
+    const q = p.partner, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1;
+    p.vx += (dx / d) * this.drag * dt; p.vy += (dy / d) * this.drag * dt;
+  }
+  landar(p) { if (this.S.stark) p.split = this.t + rnd(0.25, 0.85); }   // en molekyl har nått vattnet
+  kemi(L) {   // vad som händer i vattnet efter rörelserna
+    const S = this.S, t = this.t;
+    if (S.stark) { for (const p of L) if (p.sp === S.mol && !p.dead && p.split && t >= p.split) this.dela(p); }
+    else this.jamvikt(L);
   }
 
   // ---- rita
@@ -603,21 +712,21 @@ class Bagare {
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height);
     if (!this.spr || !s) return;
     c.setTransform(s * d, 0, 0, s * d, this.ox * d, this.oy * d);
-    const S = this.S, ys = this.yta(), x0 = this.x0, x1 = this.x1, yb = this.yb, t = this.t;
+    const ys = this.yta(), x0 = this.x0, x1 = this.x1, yb = this.yb, t = this.t;
 
-    c.fillStyle = ui.ind ? tint(this.phVis) : VATTEN;
+    c.fillStyle = this.vatskeFarg();
     c.fillRect(x0, ys, x1 - x0, yb - ys);
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 5; c.lineCap = 'round';
     c.beginPath(); c.moveTo(x0 + 13, ys + 16); c.lineTo(x0 + 13, yb - 26); c.stroke();
     c.lineWidth = 1.5; c.strokeStyle = '#86a0ad'; c.fillStyle = '#5f7a87';
     c.font = `700 13px ${FONT}`; c.textAlign = 'right'; c.textBaseline = 'bottom';
-    for (let i = 1; i <= MAXV * 2; i++) {
+    for (let i = 1; i <= Math.floor(this.kap * 2); i++) {
       const v = i / 2, y = this.yta(v), hel = i % 2 === 0;
       c.beginPath(); c.moveTo(x1 - (hel ? 26 : 13), y); c.lineTo(x1 - 3, y); c.stroke();
       if (hel) c.fillText(`${v * 100} ml`, x1 - 5, y - 4);
     }
     c.strokeStyle = 'rgba(47,99,201,.5)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(x0, ys); c.lineTo(x1, ys); c.stroke();
+    if (this.vNu > 0.01) { c.beginPath(); c.moveTo(x0, ys); c.lineTo(x1, ys); c.stroke(); }
     for (const f of this.fx) if (f.k === 'r') {
       const e = (t - f.t0) / f.dur;
       c.strokeStyle = `rgba(47,99,201,${0.55 * (1 - e)})`; c.lineWidth = 1.6;
@@ -628,13 +737,13 @@ class Bagare {
     if (this.hl.size) {
       c.fillStyle = `rgba(255,200,30,${0.55 + 0.15 * Math.sin(performance.now() / 240)})`;
       for (const p of this.ps) {
-        if (p.st !== 'liq' || !this.hl.has(p.sp)) continue;
+        if (p.st === 'fall' || p.st === 'anga' || !this.hl.has(p.sp)) continue;
         const s2 = SP[p.sp];
         if (s2.typ === 'jon') { c.beginPath(); c.arc(p.x, p.y, s2.r + 7, 0, Math.PI * 2); c.fill(); }
         else { c.save(); c.translate(p.x, p.y); c.rotate(p.a); rr(c, -s2.w / 2 - 7, -s2.h / 2 - 7, s2.w + 14, s2.h + 14, s2.h / 2 + 7); c.fill(); c.restore(); }
       }
     }
-    for (const p of this.ps) if (p.sp !== 'W') this.ritaP(p, 1);
+    for (const p of this.ps) if (p.sp !== 'W') this.ritaP(p, this.alfa(p));
     for (const f of this.fx) {
       const e = (t - f.t0) / f.dur;
       if (f.k === 'g') this.blit(f.sp, f.x, f.y, f.a, 1 + 0.35 * e, f.al * (1 - e));
@@ -655,17 +764,24 @@ class Bagare {
     c.quadraticCurveTo(x0, yb, x0 + 10, yb); c.lineTo(x1 - 10, yb); c.quadraticCurveTo(x1, yb, x1, yb - 10);
     c.lineTo(x1, this.rim); c.lineTo(x1 + 6, this.rim - 6); c.stroke();
 
-    // pipetten med ämnet
-    const px = SW / 2, k = this.kram;
+    this.ritaTopp(c, ys, x1, t);
+  }
+  vatskeFarg() { return ui.ind ? tint(this.phVis) : VATTEN; }
+  ritaPipett(c, px, mol, namn, fl, k) {
     c.save(); c.translate(px, 30); c.scale(1 + 0.22 * k, 1 - 0.18 * k);
     rr(c, -13, -26, 26, 29, 11); c.fillStyle = '#4b5966'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); c.restore();
     c.beginPath(); c.moveTo(px - 7, 30); c.lineTo(px - 7, 57); c.lineTo(px - 2.5, 71); c.lineTo(px + 2.5, 71); c.lineTo(px + 7, 57); c.lineTo(px + 7, 30); c.closePath();
     c.fillStyle = '#fff'; c.fill();
-    c.save(); c.clip(); c.fillStyle = S.fl; c.fillRect(px - 8, 41 + 9 * k, 16, 40); c.restore();
+    c.save(); c.clip(); c.fillStyle = fl; c.fillRect(px - 8, 41 + 9 * k, 16, 40); c.restore();
     c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-    drawF(c, SP[S.mol].txt, px + 22, 30, 19, INK, true);
+    drawF(c, SP[mol].txt, px + 22, 30, 19, INK, true);
     c.font = `700 13px ${FONT}`; c.fillStyle = '#566b75'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText(S.namn.toLowerCase(), px + 22, 52);
+    c.fillText(namn.toLowerCase(), px + 22, 52);
+  }
+  ritaTopp(c, ys, x1, t) {
+    const S = this.S;
+    // pipetten med ämnet
+    this.ritaPipett(c, SW / 2, S.mol, S.namn, S.fl, this.kram);
 
     // spolflaska med vatten
     const bx = x1 - 52, by = 10, nx = x1 - 92;
@@ -707,16 +823,32 @@ class Bagare {
   legend() {
     this.legFor = this.amne;
     const leg = $('.leg', this.el); leg.innerHTML = ''; this.legB = {};
-    for (const k of this.S.leg) {
-      const s = SP[k], b = document.createElement('button');
-      b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', String(this.hl.has(k))); b.title = 'Markera i bägaren';
-      b.innerHTML = `<img alt="" width="${Math.round((s.w + 6) * 1.15)}" height="${Math.round((s.h + 6) * 1.15)}" style="height:${((s.h + 6) * 0.066).toFixed(2)}rem;width:auto"><span><b>0</b><small>${s.fl}</small></span>`;
-      $('img', b).src = ICON[k] || '';
-      b.addEventListener('click', () => { if (this.hl.has(k)) this.hl.delete(k); else this.hl.add(k); b.setAttribute('aria-pressed', String(this.hl.has(k))); });
-      leg.append(b); this.legB[k] = b;
-    }
+    for (const k of this.S.leg) leg.append(this.raknarknapp(k));
+  }
+  raknarknapp(k) {   // räknare som också markerar partiklarna i bägaren
+    const s = SP[k], b = document.createElement('button');
+    b.type = 'button'; b.className = 'cnt'; b.setAttribute('aria-pressed', String(this.hl.has(k))); b.title = 'Markera i bägaren';
+    b.innerHTML = `<img alt="" width="${Math.round((s.w + 6) * 1.15)}" height="${Math.round((s.h + 6) * 1.15)}" style="height:${((s.h + 6) * 0.066).toFixed(2)}rem;width:auto"><span><b>0</b><small>${s.fl}</small></span>`;
+    $('img', b).src = ICON[k] || '';
+    b.addEventListener('click', () => { if (this.hl.has(k)) this.hl.delete(k); else this.hl.add(k); b.setAttribute('aria-pressed', String(this.hl.has(k))); });
+    this.legB[k] = b;
+    return b;
   }
   raknare() { const c = {}; for (const p of this.ps) if (p.st === 'liq' && !p.dead) c[p.sp] = (c[p.sp] || 0) + 1; return c; }
+  visaPH(real) {   // pH-värdet glider mot phT; nålen och siffran på pH-skalan
+    const el = this.el;
+    this.phVis += (this.phT - this.phVis) * (1 - Math.exp(-real / 0.3));
+    if (Math.abs(this.phVis - this.phT) < 0.004) this.phVis = this.phT;
+    const ph = this.phVis, txt = komma(ph), ord = ph < 6.95 ? 'surt' : ph > 7.05 ? 'basiskt' : 'neutralt';
+    const val = $('.ph-val', el), pin = $('.ph-pin', el);
+    if (val._t !== txt + ord) { val._t = txt + ord; val.innerHTML = `pH ${txt}<small>${ord}</small>`; val._w = val.offsetWidth; }
+    if (!this.tw) this.mat();
+    const pad = this.pad, tw = this.tw;
+    const x = pad + (clamp(ph, 0, 14) / 14) * tw;
+    pin.style.left = x + 'px';
+    val.style.left = clamp(x - (val._w || 0) / 2, 0, Math.max(0, tw + 2 * pad - (val._w || 0))) + 'px';
+    return txt;
+  }
   uiTick(real) {
     const S = this.S, el = this.el;
     if (this.hold && this.t - this.holdT > 2.5) this.hold = null;
@@ -733,16 +865,7 @@ class Bagare {
       tal.innerHTML = Array.from({ length: tot }, (_, i) => `<i${i < klar ? ' class="on"' : ''}></i>`).join('');
     }
     this.phT = phAv(S.sort, cnt[S.nyckel] || 0, this.vNu);
-    this.phVis += (this.phT - this.phVis) * (1 - Math.exp(-real / 0.3));
-    if (Math.abs(this.phVis - this.phT) < 0.004) this.phVis = this.phT;
-    const ph = this.phVis, txt = komma(ph), ord = ph < 6.95 ? 'surt' : ph > 7.05 ? 'basiskt' : 'neutralt';
-    const val = $('.ph-val', el), pin = $('.ph-pin', el);
-    if (val._t !== txt + ord) { val._t = txt + ord; val.innerHTML = `pH ${txt}<small>${ord}</small>`; val._w = val.offsetWidth; }
-    if (!this.tw) this.mat();
-    const pad = this.pad, tw = this.tw;
-    const x = pad + (clamp(ph, 0, 14) / 14) * tw;
-    pin.style.left = x + 'px';
-    val.style.left = clamp(x - (val._w || 0) / 2, 0, Math.max(0, tw + 2 * pad - (val._w || 0))) + 'px';
+    const txt = this.visaPH(real);
     const cap = this.N || tot ? S.text + (this.V > 1 ? ' Lösningen är <b>utspädd</b>: samma antal partiklar finns i mer vatten.' : '')
       : 'Rent vatten är neutralt, pH 7. Tryck på <b>Tillsätt</b>.';
     if (this._cap !== cap) { this._cap = cap; $('.cap', el).innerHTML = cap; }
@@ -754,9 +877,280 @@ class Bagare {
   }
 }
 
+// ---------- läge 2: neutralisering. Saltsyra och natriumhydroxid droppas i samma bägare.
+// En droppe = en HCl eller en NaOH. H+ och OH- som möts blir en ny vattenmolekyl (W2).
+const NLEG = ['H', 'OH', 'W2', 'Cl', 'Na'];
+const st = (n, en, fl) => `${n} ${n === 1 ? en : fl}`;
+function halla(btn, fn) {   // klick = en droppe, håll inne = droppa vidare
+  let t1 = 0, t2 = 0;
+  const stopp = () => { clearTimeout(t1); clearInterval(t2); t1 = t2 = 0; };
+  btn.addEventListener('pointerdown', e => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || btn.disabled) return;
+    stopp(); fn();
+    t1 = setTimeout(() => { t2 = setInterval(() => { if (!fn()) stopp(); }, 170); }, 420);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) btn.addEventListener(ev, stopp);
+  btn.addEventListener('click', e => { if (e.detail === 0) fn(); });   // tangentbordet: Enter och mellanslag
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+class Neutral extends Bagare {
+  constructor(id, bok, ind, start) {
+    super(id, 'hcl', bok);
+    this.ind = ind; this.start = start; this.startad = false; this.drag = 260;
+    this.uiFast();
+  }
+  get kap() { return 1.25; }   // ingen utspädning här: vattnet fyller mer av bägaren
+  get hMin() { return 320; }
+  knappar() {
+    const subs = [...this.el.querySelectorAll('.sub')];
+    subs.forEach((b, i) => {
+      b.addEventListener('click', () => { this.ind = b.dataset.i; this.uiFast(); });
+      b.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); const n = subs[(i + d + subs.length) % subs.length]; n.focus(); n.click();
+      });
+    });
+    halla($('.dpa', this.el), () => this.droppa('HCl'));
+    halla($('.dpb', this.el), () => this.droppa('NaOH'));
+    $('.dun', this.el).addEventListener('click', () => this.avdunsta());
+    $('.rst', this.el).addEventListener('click', () => this.reset());
+  }
+  reset() {
+    this.amne = 'hcl';
+    this.ps = []; this.fx = []; this.ko = []; this.tok = []; this.later = [];
+    this.N = 0; this.V = 1; this.vNu = 1; this.hall = null; this.kram = 0; this.turb = 0;
+    this.t = 0; this.nextSwap = Infinity; this.vila = 0; this.pend = 0; this.hold = null;
+    this.nA = 0; this.nB = 0; this.forst = null; this.kr = { HCl: 0, NaOH: 0 }; this.sistT = { HCl: -9, NaOH: -9 };
+    this.torr = 0; this.d0 = 0; this._dun = null;   // torr: 0 vatten, 1 avdunstar, 2 bara salt kvar
+    this.hl.clear();
+    this.vatten(this.yta(), this.yb, VPER);
+    this.uiFast();
+  }
+  forval() {   // första gången läget visas droppar saltsyran ner av sig själv
+    if (this.startad) return;
+    this.startad = true;
+    if (!this.nA && !this.nB) for (let i = 0; i < this.start; i++) this.droppa('HCl');
+  }
+  droppa(mol) {
+    const syra = mol === 'HCl';
+    if ((syra ? this.nA : this.nB) >= MAXD || this.torr) return false;
+    if (syra) this.nA++; else this.nB++;
+    if (!this.forst) this.forst = mol;
+    const sist = this.ko.length ? this.ko[this.ko.length - 1].at : 0;
+    this.ko.push({ at: Math.max(this.t + 0.06, sist + 0.15), sp: mol, x: syra ? PXA : PXB });
+    this.kr[mol] = 1; this.sistT[mol] = this.t;
+    this.uiFast();
+    return true;
+  }
+  steg(dt) {
+    for (const k in this.kr) if (this.kr[k] > 0) this.kr[k] = Math.max(0, this.kr[k] - dt * 2.2);
+    super.steg(dt);
+    if (this.torr === 1) this.stegDunst(dt);
+  }
+  avdunsta() {   // bara när lösningen är neutral: vattnet avdunstar och jonerna packas till en saltkristall
+    if (this.torr || !this._dun) return;
+    this.torr = 1; this.d0 = this.t;
+    const joner = this.ps.filter(p => !p.dead && p.st === 'liq' && (p.sp === 'Na' || p.sp === 'Cl'));
+    const n = joner.length, d = SP.Cl.r * 2 + 1;
+    let kol = Math.max(3, Math.ceil(Math.sqrt(n * 2.2)));
+    if (kol % 2 === 0) kol++;   // udda antal kolumner: varannan Na+ och Cl- både i raden och uppåt
+    const x0 = SW / 2 - ((kol - 1) * d) / 2, y0 = this.yb - 6 - SP.Cl.r;
+    const fri = { Na: joner.filter(p => p.sp === 'Na'), Cl: joner.filter(p => p.sp === 'Cl') };
+    for (let k = 0; k < n; k++) {
+      const rad = Math.floor(k / kol), x = x0 + (k % kol) * d, y = y0 - rad * d, lista = fri[k % 2 ? 'Cl' : 'Na'];
+      if (!lista.length) continue;
+      let bi = 0, bd = Infinity;
+      lista.forEach((p, i) => { const dd = (p.x - x) ** 2 + (p.y - y) ** 2; if (dd < bd) { bd = dd; bi = i; } });
+      const p = lista.splice(bi, 1)[0];
+      Object.assign(p, { st: 'fast', x0: p.x, y0: p.y, tx: x, ty: y, fd: 0.3 + rad * 0.35 + rnd(0, 0.3), partner: null });
+    }
+    this.uiFast();
+  }
+  stegDunst(dt) {
+    const t = this.t, e = clamp((t - this.d0) / DUNST, 0, 1), sq = Math.sqrt(dt);
+    this.vNu = 1 - ease(e);
+    const ys = this.yta();
+    for (const p of this.ps) {
+      if (p.dead) continue;
+      if (p.st === 'liq' && (p.sp === 'W' || p.sp === 'W2') && p.y - SP[p.sp].h / 2 < ys + 3) {   // ytan når molekylen: den blir vattenånga
+        p.st = 'anga'; p.angT = t; p.vy = -rnd(70, 130); p.vx = rnd(-25, 25);
+      }
+      if (p.st === 'anga') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx += gauss() * 40 * sq; if (t - p.angT > 1.2) p.dead = true; }
+      else if (p.st === 'fast') { const k = ease((t - this.d0 - p.fd) / 2.2); p.x = p.x0 + (p.tx - p.x0) * k; p.y = p.y0 + (p.ty - p.y0) * k; p.a = 0; }
+    }
+    if (e >= 1) { this.torr = 2; this.vNu = 0; for (const p of this.ps) if (p.sp === 'W' || p.sp === 'W2') p.dead = true; this.uiFast(); }
+  }
+  alfa(p) { const a = super.alfa(p); return p.st === 'anga' ? a * clamp(1 - (this.t - p.angT) / 1.2, 0, 1) : a; }
+  raknare() { const c = {}; for (const p of this.ps) if (!p.dead && (p.st === 'liq' || p.st === 'fast')) c[p.sp] = (c[p.sp] || 0) + 1; return c; }
+  landar(p) { if (SPLIT[p.sp]) p.split = this.t + rnd(0.2, 0.45); }   // HCl och NaOH delar sig snabbt
+  dra(p, dt) {   // vätejonen och hydroxidjonen styr mot varandra, så att de hinner mötas inom någon sekund
+    const q = p.partner, dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, 5 * dt);
+    p.vx += ((dx / d) * this.drag - p.vx) * k; p.vy += ((dy / d) * this.drag - p.vy) * k;
+  }
+  kemi(L) {
+    const t = this.t;
+    for (const p of L) if (!p.dead && p.split && t >= p.split && SPLIT[p.sp]) this.dela(p);
+    // varje ny vätejon eller hydroxidjon dras mot närmaste jon av den andra sorten
+    const fri = { H: [], OH: [] };
+    for (const p of this.ps) if (!p.dead && p.st === 'liq' && !p.partner && (p.sp === 'H' || p.sp === 'OH')) fri[p.sp].push(p);
+    if (fri.H.length && fri.OH.length) {
+      for (const p of fri.H.concat(fri.OH).sort((a, b) => b.tin - a.tin)) {   // den nyaste först: den kom med droppen
+        if (p.partner) continue;
+        let q = null, bd = Infinity;
+        for (const o of p.sp === 'H' ? fri.OH : fri.H) if (!o.partner) { const d = (o.x - p.x) ** 2 + (o.y - p.y) ** 2; if (d < bd) { bd = d; q = o; } }
+        if (!q) continue;
+        p.partner = q; q.partner = p; p.busy = q.busy = true; p.pairT = q.pairT = t;
+        (p.tin >= q.tin ? p : q).pend = true;   // den nya jonen räknas inte i pH förrän paret har blivit vatten
+      }
+    }
+    for (const p of this.ps) {   // jonerna som möts blir vatten
+      if (p.dead || !p.partner) continue;
+      const q = p.partner;
+      if (q.dead) { p.partner = null; p.busy = p.pend = false; continue; }
+      if (p.sp === 'H' && Math.hypot(q.x - p.x, q.y - p.y) < (SP.H.r + SP.OH.r) * 1.05) this.bildaVatten(p, q);
+    }
+  }
+  bildaVatten(h, o) {
+    const x = (h.x + o.x) / 2, y = (h.y + o.y) / 2;
+    this.spoke(h); this.spoke(o); h.dead = o.dead = true;
+    const w = this.ny('W2', x, y, true); w.vx = (h.vx + o.vx) / 2; w.vy = (h.vy + o.vy) / 2;
+    this.ps.push(w); this.blixt(x, y, true);
+  }
+
+  vatskeFarg() { return indTint(this.ind || 'btb', this.phVis); }
+  ritaTopp(c) {
+    this.ritaPipett(c, PXA, 'HCl', 'saltsyra', AMNEN.hcl.fl, this.kr.HCl);
+    this.ritaPipett(c, PXB, 'NaOH', 'natriumhydroxid', AMNEN.naoh.fl, this.kr.NaOH);
+    // hörnet: bokstav och en rad droppar per pipett – lika långa rader blir neutralt
+    c.beginPath(); c.arc(30, 30, 19, 0, Math.PI * 2); c.fillStyle = '#0f4761'; c.fill();
+    c.fillStyle = '#fff'; c.font = `700 22px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(this.bok, 30, 31);
+    c.textBaseline = 'middle'; c.fillStyle = INK;
+    if (!this.nA && !this.nB) {
+      c.textAlign = 'left'; c.font = `700 19px ${FONT}`; c.fillText('Rent vatten', 60, 25);
+      c.font = `400 15px ${FONT}`; c.fillStyle = '#566b75'; c.fillText('100 ml', 60, 48);
+      return;
+    }
+    const rad = (y, n, mol, farg) => {
+      drawF(c, SP[mol].txt, 60, y, 15, INK, true);
+      c.font = `700 17px ${FONT}`; c.fillStyle = INK; c.textAlign = 'right'; c.fillText(String(n), 133, y + 1);
+      for (let i = 0; i < n; i++) {
+        const ny = i === n - 1 ? 1 + 0.6 * (1 - ease((this.t - this.sistT[mol]) / 0.35)) : 1;
+        c.save(); c.translate(146 + i * 9.4, y + 1); c.scale(ny, ny);
+        c.beginPath(); c.moveTo(0, -7); c.bezierCurveTo(2.6, -3.2, 4.4, -0.6, 4.4, 1.9); c.arc(0, 1.9, 4.4, 0, Math.PI); c.bezierCurveTo(-4.4, -0.6, -2.6, -3.2, 0, -7); c.closePath();
+        c.fillStyle = farg; c.fill(); c.lineWidth = 1.2; c.strokeStyle = INK; c.stroke(); c.restore();
+      }
+    };
+    rad(21, this.nA, 'HCl', '#d8312a'); rad(45, this.nB, 'NaOH', '#2f63c9');
+    c.textAlign = 'left'; c.font = `700 12px ${FONT}`; c.fillStyle = '#566b75'; c.fillText('droppar', 104, 65);
+  }
+
+  uiFast() {
+    const el = this.el, ind = this.ind || 'btb';
+    for (const b of el.querySelectorAll('.sub')) b.setAttribute('aria-checked', String(b.dataset.i === ind));
+    $('.dpa', el).disabled = this.nA >= MAXD || this.torr > 0;
+    $('.dpb', el).disabled = this.nB >= MAXD || this.torr > 0;
+    if (this.legFor !== 'n') this.legend();
+    this._cap = null;
+  }
+  legend() {   // två grupper: jonerna som blir vatten, och jonerna som blir kvar
+    this.legFor = 'n';
+    const leg = $('.leg', this.el); leg.innerHTML = ''; this.legB = {};
+    for (const grupp of [['H', 'OH', 'W2'], ['Cl', 'Na']]) {
+      const g = document.createElement('div'); g.className = 'lg';
+      for (const k of grupp) g.append(this.raknarknapp(k));
+      leg.append(g);
+    }
+  }
+  text(net, h, oh, lugn) {
+    const I = IND[this.ind || 'btb'], f = I.farg, nA = this.nA, nB = this.nB, syraForst = this.forst === 'HCl';
+    if (this.torr === 1) return 'Vattnet <b>avdunstar</b>. Vattenmolekylerna lämnar ytan som vattenånga. Jonerna kan inte avdunsta – de blir kvar och packas tätt.';
+    if (this.torr === 2) return 'Allt vatten har avdunstat. Kvar på botten ligger <b>natriumklorid</b> – vanligt salt. Saltet är byggt av natriumjoner och kloridjoner som sitter tätt i ett mönster.';
+    const reakt = syraForst ? 'Varje hydroxidjon tar en vätejon.' : 'Varje vätejon tar en hydroxidjon.';
+    const ekv = ' Tillsammans blir de vatten: <b>H<sup>+</sup> + OH<sup>−</sup> → H<sub>2</sub>O</b>.';
+    if (!nA && !nB) return `Rent vatten är <b>neutralt</b>. ${I.Namn} är ${f[1]} i neutralt. Droppa saltsyra eller natriumhydroxid i bägaren.`;
+    if (!nB) return h ? `Saltsyran gör vattnet <b>surt</b>. Det finns ${st(h, 'vätejon', 'vätejoner')}, H<sup>+</sup>. ${I.Namn} är ${f[0]} i surt. Droppa natriumhydroxid, en droppe i taget.`
+      : 'Saltsyran droppar ner i vattnet.';
+    if (!nA) return oh ? `Natriumhydroxiden gör vattnet <b>basiskt</b>. Det finns ${st(oh, 'hydroxidjon', 'hydroxidjoner')}, OH<sup>−</sup>. ${I.Namn} är ${f[2]} i basiskt. Droppa saltsyra, en droppe i taget.`
+      : 'Natriumhydroxiden droppar ner i vattnet.';
+    if (net > 0) return syraForst ? `${reakt}${ekv} ${st(net, 'vätejon', 'vätejoner')} kvar – det är fortfarande <b>surt</b>.`
+      : `<b>För mycket syra!</b> Alla hydroxidjoner har blivit vatten, och ${st(net, 'vätejon', 'vätejoner')} blev över. Lösningen är sur och ${I.namn} blir ${f[0]}.`;
+    if (net < 0) return syraForst ? `<b>För mycket bas!</b> Alla vätejoner har blivit vatten, och ${st(-net, 'hydroxidjon', 'hydroxidjoner')} blev över. Lösningen är basisk och ${I.namn} blir ${f[2]}.`
+      : `${reakt}${ekv} ${st(-net, 'hydroxidjon', 'hydroxidjoner')} kvar – det är fortfarande <b>basiskt</b>.`;
+    if (!lugn || h || oh) return `${reakt}${ekv}`;
+    return `<b>Neutralt!</b> Alla ${syraForst ? 'vätejoner' : 'hydroxidjoner'} har blivit vatten och ${I.namn} är ${f[1]}. Det behövdes lika många droppar av båda: ${nA}. Kvar finns Na<sup>+</sup> och Cl<sup>−</sup> – natriumklorid, vanligt salt.`;
+  }
+  visaPH(real) {   // utan vatten finns inget pH: nålen göms och rutan säger det
+    const el = this.el, val = $('.ph-val', el), pin = $('.ph-pin', el), torr = this.torr === 2;
+    if (pin.hidden !== torr) pin.hidden = torr;
+    if (!torr) return super.visaPH(real);
+    if (val._t !== 'torr') { val._t = 'torr'; val.innerHTML = 'Inget pH<small>inget vatten</small>'; val._w = val.offsetWidth; }
+    if (!this.tw) this.mat();
+    val.style.left = Math.max(0, (this.tw + 2 * this.pad - (val._w || 0)) / 2) + 'px';
+    return '';
+  }
+  uiTick(real) {
+    const el = this.el, cnt = this.raknare();
+    let h = 0, oh = 0, olost = 0, par = 0;
+    for (const p of this.ps) {
+      if (p.dead) continue;
+      if (p.sp === 'HCl' || p.sp === 'NaOH') { olost++; continue; }
+      if (p.partner) par++;
+      if (p.pend) continue;
+      if (p.sp === 'H') h++; else if (p.sp === 'OH') oh++;
+    }
+    const net = h - oh;
+    this.phT = net > 0 ? phAv('acid', net, this.vNu) : net < 0 ? phAv('base', -net, this.vNu) : 7;
+    const txt = this.visaPH(real);
+    for (const k of NLEG) {
+      const n = cnt[k] || 0, b = this.legB && this.legB[k];
+      if (b && b._n !== n) { b._n = n; $('b', b).textContent = n; $('small', b).textContent = n === 1 ? SP[k].en : SP[k].fl; }
+    }
+    const lugn = !this.ko.length && !olost && !par;
+    const kan = !this.torr && this.nA > 0 && net === 0 && !(cnt.H || cnt.OH) && lugn;
+    if (this._dun !== kan) { this._dun = kan; $('.dun', el).hidden = !kan; }
+    const cap = this.text(net, cnt.H || 0, cnt.OH || 0, lugn);
+    if (this._cap !== cap) { this._cap = cap; $('.cap', el).innerHTML = cap; }
+    if (performance.now() - this.ariaT > 800) {
+      this.ariaT = performance.now();
+      const I = IND[this.ind || 'btb'], ph = this.phVis, farg = I.farg[ph < 6.95 ? 0 : ph > 7.05 ? 2 : 1];
+      const delar = NLEG.map(k => `${cnt[k] || 0} ${(cnt[k] || 0) === 1 ? SP[k].en : SP[k].fl}`).join(', ');
+      this.cv.setAttribute('aria-label', `Bägare ${this.bok}: ${st(this.nA, 'droppe', 'droppar')} saltsyra och ${st(this.nB, 'droppe', 'droppar')} natriumhydroxid. ${delar}. ${this.torr === 2 ? 'Allt vatten har avdunstat, kvar ligger natriumklorid.' : `pH ${txt}. ${I.Namn} är ${farg}.`}`);
+    }
+  }
+}
+
 // ---------- start
 bygg();
-const A = new Bagare('A', 'hcl'), B = new Bagare('B', 'hac'), ALLA = [A, B];
+const A = new Bagare('A', 'hcl'), B = new Bagare('B', 'hac');
+const NA = new Neutral('nA', 'A', 'btb', 10), NB = new Neutral('nB', 'B', 'btb', 5), ALLA = [A, B, NA, NB];
+
+// lägen: 1 I vatten, 2 Neutralisering (adressen #neutralisering öppnar läge 2 direkt)
+const VY = [[A, B], [NA, NB]], HASH = ['i-vatten', 'neutralisering'], NAMN = ['I vatten', 'Neutralisering'];
+const tabs = [...document.querySelectorAll('.tab')], vyer = ['v1', 'v2'].map(id => document.getElementById(id));
+let vy = 0;
+function byt(i, fokus) {
+  vy = i;
+  tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+  vyer.forEach((v, j) => { v.hidden = j !== i; });
+  for (const el of document.querySelectorAll('[data-vy]')) el.hidden = el.dataset.vy !== String(i + 1);
+  for (const b of VY[i]) { b.resize(); b.mat(); }
+  if (i === 1) setTimeout(() => { NA.forval(); NB.forval(); }, 350);
+  if (fokus) tabs[i].focus();
+  try { history.replaceState(null, '', '#' + HASH[i]); } catch (e) { /* inbäddad sida */ }
+}
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => byt(i));
+  b.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { e.preventDefault(); byt((i + d + tabs.length) % tabs.length, true); }
+  });
+});
+const startVy = HASH.indexOf(location.hash.slice(1));
+byt(startVy > 0 ? startVy : 0);
+window.addEventListener('hashchange', () => { const i = HASH.indexOf(location.hash.slice(1)); if (i >= 0 && i !== vy) byt(i); });
+
 const toast = $('#toast'); let toastT = 0;
 function visa(msg) { toast.textContent = msg; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('on'), 2600); }
 function sattPaus(v) { ui.paused = v; const b = $('#bPause'); b.setAttribute('aria-pressed', String(v)); b.textContent = v ? 'Fortsätt' : 'Paus'; }
@@ -771,7 +1165,10 @@ $('#bFull').addEventListener('click', async () => {
   } catch (e) { visa('Helskärm går inte här. Tryck F11.'); }
 });
 const dlg = $('#info');
-$('#bInfo').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); });
+$('#bInfo').addEventListener('click', () => {
+  $('#infoT').textContent = `Om modellen – ${NAMN[vy].toLowerCase()}`;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
 $('#bClose').addEventListener('click', () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); });
 document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || (dlg.open && e.key !== 'Escape')) return;
@@ -779,7 +1176,8 @@ document.addEventListener('keydown', e => {
   if (k === 'p' || (k === ' ' && (e.target === document.body || e.target.tagName === 'CANVAS'))) { e.preventDefault(); sattPaus(!ui.paused); }
   else if (k === 's') { tS.checked = !tS.checked; ui.slow = tS.checked; }
   else if (k === 'v') { tW.checked = !tW.checked; ui.water = tW.checked; }
-  else if (k === 'i') { tI.checked = !tI.checked; ui.ind = tI.checked; }
+  else if (k === 'i' && vy === 0) { tI.checked = !tI.checked; ui.ind = tI.checked; }
+  else if (k === '1' || k === '2') byt(+k - 1, true);
 });
 function nyttTypsnitt() { bygg(); for (const b of ALLA) { b.nyaSprites(); b.legFor = null; b.uiFast(); } }
 if (document.fonts) {
@@ -794,7 +1192,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const real = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   const dt = ui.paused ? 0 : real * (ui.slow ? 0.3 : 1);
-  for (const b of ALLA) {
+  for (const b of VY[vy]) {
     try { if (dt > 0) b.steg(dt); b.uiTick(real); b.rita(); }
     catch (e) { if (!b.fel) { b.fel = true; console.error(e); } }
   }
@@ -802,7 +1200,7 @@ function frame(now) {
 requestAnimationFrame(frame);
 setTimeout(() => { A.tillsatt(); B.tillsatt(); }, 600);
 setTimeout(() => { A.tillsatt(); B.tillsatt(); }, 1400);
-window.simulering = { A, B, ui };
+window.simulering = { A, B, NA, NB, ui, byt };
 }
 </script>
 </body>
