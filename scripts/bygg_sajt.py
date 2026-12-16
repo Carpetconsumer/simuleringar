@@ -20,6 +20,9 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ds27  # noqa: E402  DS27-stilen (typsnitt, färger) som alla sidor delar
+
 ROT = Path(__file__).resolve().parent.parent
 UT = ROT / "_site"
 HOPPA_OVER = {"scripts", "_site", "mall", "node_modules"}
@@ -93,15 +96,15 @@ def hitta_simuleringar() -> list[dict]:
 
 def kort(s: dict) -> str:
     e = html.escape
-    ak = f'<span class="chip">Åk {e(s["arskurs"])}</span>' if s["arskurs"] else ""
-    amne = f'<span class="chip amne">{e(s["amne"])}</span>' if s["amne"] else ""
+    delar = [d for d in (s["amne"], f'Åk {s["arskurs"]}' if s["arskurs"] else "") if d]
+    over = " · ".join(e(d) for d in delar)
     bild = (f'<img src="{e(s["slug"])}/{e(s["bild"])}" alt="" loading="lazy">'
             if s["bild"] else f'<div class="ph" aria-hidden="true">{e(s["titel"][:1])}</div>')
     return f"""
     <a class="kort" href="{e(s["slug"])}/" data-sim>
       {bild}
       <div class="txt">
-        <div class="chips">{ak}{amne}</div>
+        <div class="over">{over}</div>
         <h2>{e(s["titel"])}</h2>
         <p>{e(s["beskrivning"])}</p>
       </div>
@@ -110,9 +113,9 @@ def kort(s: dict) -> str:
 
 # Knappen "Meny" som byggs in i varje simulering (bara i den publicerade kopian).
 MENY_CSS = """<style id="simhem-stil">
-.simhem{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1.5px solid #d3dee4;border-radius:50%;background:#fff;color:#0f4761;text-decoration:none}
-.simhem:hover{border-color:#0f4761}
-.simhem:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.simhem{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border:1.5px solid #8C8C8C;border-radius:4px;background:#fff;color:#0F4761;text-decoration:none}
+.simhem:hover{border-color:#0F4761;background:#E6EDF2}
+.simhem:focus-visible{outline:3px solid #0F4761;outline-offset:2px}
 .simhem svg{width:22px;height:22px}
 @media print{.simhem{display:none}}
 </style>
@@ -163,35 +166,37 @@ def startsida(sims: list[dict]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fabians simuleringar</title>
 <meta name="description" content="Interaktiva simuleringar i kemi och biologi för högstadiet.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap">
 <style>
-:root{{color-scheme:light;--ink:#10232d;--muted:#566b75;--line:#d3dee4;--soft:#edf4f7;--accent:#0f4761;--font:"Andika","Segoe UI",system-ui,-apple-system,sans-serif}}
+{ds27.font_face()}
+:root{{color-scheme:light;--ink:{ds27.TEXT};--muted:{ds27.GRA};--line:{ds27.LINJE};--rule:{ds27.STRECK};--soft:{ds27.TON};--accent:{ds27.ACCENT};--font:{ds27.FONT};--font-rubrik:{ds27.FONT_RUBRIK}}}
 *{{box-sizing:border-box}}
 html{{font-size:clamp(15px,.45vw + 10px,20px)}}
 body{{margin:0;background:#fff;color:var(--ink);font:1rem/1.4 var(--font)}}
-header{{padding:1.1rem max(18px,4vw) .8rem;border-bottom:3px solid var(--accent)}}
-h1{{margin:0;font-size:clamp(1.6rem,1.6vw + 1rem,2.5rem);line-height:1.05;color:var(--accent);letter-spacing:-.015em}}
-header p{{margin:.3rem 0 0;color:var(--muted)}}
-main{{padding:1.2rem max(18px,4vw) 2rem}}
+.over,.hv,footer{{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}}
+header{{padding:.8rem max(18px,4vw) .75rem}}
+.hv{{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.35rem;margin-bottom:.6rem;border-bottom:2px solid var(--accent);color:var(--accent)}}
+.hv b{{font-weight:700}}
+h1{{margin:0;font-family:var(--font-rubrik);font-size:clamp(1.6rem,1.6vw + 1rem,2.5rem);line-height:1.05;color:var(--accent);letter-spacing:-.01em}}
+header p{{margin:.3rem 0 0;color:var(--ink)}}
+main{{padding:.4rem max(18px,4vw) 1.6rem}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:1rem}}
-.kort{{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:.9rem;overflow:hidden;color:inherit;text-decoration:none;background:#fff;transition:border-color .15s,transform .15s}}
-.kort:hover{{border-color:var(--accent);transform:translateY(-2px)}}
-.kort:focus-visible{{outline:3px solid #e0a100;outline-offset:2px}}
+.kort{{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:4px;overflow:hidden;color:inherit;text-decoration:none;background:#fff;transition:border-color .15s}}
+.kort:hover{{border-color:var(--accent)}}
+.kort:hover h2{{text-decoration:underline;text-underline-offset:3px}}
+.kort:focus-visible{{outline:3px solid var(--accent);outline-offset:2px}}
 .kort img,.ph{{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--soft);border-bottom:1.5px solid var(--line)}}
 .ph{{display:grid;place-items:center;font-size:3rem;font-weight:700;color:var(--accent)}}
-.txt{{padding:.7rem .9rem .9rem}}
-.chips{{display:flex;gap:.35rem;flex-wrap:wrap}}
-.chip{{font-size:.75rem;font-weight:700;padding:.1rem .55rem;border-radius:999px;background:var(--accent);color:#fff}}
-.chip.amne{{background:var(--soft);color:var(--accent)}}
-h2{{margin:.45rem 0 .25rem;font-size:1.2rem;line-height:1.15;color:var(--accent)}}
-.txt p{{margin:0;color:var(--muted);font-size:.92rem}}
-footer{{padding:0 max(18px,4vw) 1.5rem;color:var(--muted);font-size:.8rem}}
+.txt{{flex:1;padding:.6rem .9rem .85rem;background:var(--soft)}}
+.over{{color:var(--accent);font-weight:700}}
+h2{{margin:.3rem 0 .25rem;font-family:var(--font-rubrik);font-size:1.2rem;line-height:1.15;color:var(--accent)}}
+.txt p{{margin:0;color:var(--ink);font-size:.92rem}}
+footer{{display:flex;justify-content:space-between;gap:1rem;margin:0 max(18px,4vw) 1.4rem;padding-top:.4rem;border-top:1px solid var(--accent);color:var(--muted)}}
+@media (prefers-reduced-motion:reduce){{.kort{{transition:none}}}}
 </style>
 </head>
 <body>
 <header>
+  <div class="hv"><span>Kemi och biologi · Årskurs 7–9</span><b>Simuleringar</b></div>
   <h1>Fabians simuleringar</h1>
   <p>Interaktiva simuleringar i kemi och biologi för högstadiet. Klicka på en simulering för att öppna den.</p>
 </header>
@@ -199,7 +204,7 @@ footer{{padding:0 max(18px,4vw) 1.5rem;color:var(--muted);font-size:.8rem}}
   <div class="grid">{korten}
   </div>
 </main>
-<footer>Uppdaterad {uppdaterad}.</footer>
+<footer><span>Fabians simuleringar · DS27</span><span>Uppdaterad {uppdaterad}</span></footer>
 <script>
 // Inbäddad (t.ex. i Google Sites): öppna simuleringen i en ny flik så att den får hela skärmen.
 if (window.self !== window.top) {{
@@ -219,7 +224,11 @@ def main() -> None:
     for s in sims:
         shutil.copytree(ROT / s["slug"], UT / s["slug"])
         sida = UT / s["slug"] / "index.html"
-        sida.write_text(lagg_in_meny(sida.read_text(encoding="utf-8")), encoding="utf-8")
+        text = sida.read_text(encoding="utf-8")
+        if not ds27.har_ds27(text):  # ny simulering utan DS27: publiceras ändå i DS27
+            print(f"  OBS: {s['slug']} saknar DS27 i källan – läggs in i den publicerade kopian")
+            text = ds27.anvand(text)
+        sida.write_text(lagg_in_meny(text), encoding="utf-8")
     (UT / "index.html").write_text(startsida(sims), encoding="utf-8")
     (UT / "simuleringar.json").write_text(
         json.dumps(sims, ensure_ascii=False, indent=2), encoding="utf-8")

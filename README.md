@@ -26,6 +26,22 @@ Testa lokalt:
 python3 scripts/bygg_sajt.py && python3 -m http.server -d _site
 ```
 
+## Utseende: DS27
+
+Alla simuleringar och startsidan följer DS27, samma designsystem som häften, prov och quiz:
+Aptos (med Inter som reserv där Aptos saknas), svart text, blå accent `#0F4761`,
+tonad yta `#E6EDF2` för det eleven får (förklaringar), vita ytor med linjer för det eleven gör
+(knappar och val), raka hörn. Kemins egna färger (pH, joner, atomer) ändras inte.
+
+Stilen ligger i `scripts/ds27.py` och läggs in i varje `index.html` (filen förblir fristående,
+typsnittet är inbäddat). Efter en ändring i `ds27.py`, eller för en ny simulering:
+```sh
+python3 scripts/ds27.py          # uppdaterar alla simuleringar
+python3 scripts/ds27.py --kolla  # visar vilka som saknar DS27
+```
+Saknar en simulering DS27 lägger bygget in det i den publicerade kopian ändå.
+Typsnittet byggs med `scripts/typsnitt/bygg_typsnitt.py` (Inter, SIL OFL, lilla l med svans så att Cl inte läses som CI).
+
 ## Regel: inget om elever
 
 Repot är publikt. Inga elevnamn, initialer, klasskoder, resultat eller annat om elever, varken i filer eller i commit-meddelanden. Bygget stoppar om en fil innehåller en klasskod (t.ex. `Sh7e`, `12E`).
