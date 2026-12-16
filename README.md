@@ -40,6 +40,10 @@ python3 scripts/ds27.py          # uppdaterar alla simuleringar
 python3 scripts/ds27.py --kolla  # visar vilka som saknar DS27
 ```
 Saknar en simulering DS27 lägger bygget in det i den publicerade kopian ändå.
+
+Spelet *Från tallrik till toalett* har DS27 inbyggt i sin egen stil och ritar husknappen själv
+(`<meta name="ds27" content="egen">` och `<meta name="simhem" content="egen">`), eftersom det byggs
+från egen källkod (Fabians zip i Aktuellt\Matspjälkningen, `python3 build.py`). Byt bara ut `index.html` mot det nya bygget.
 Typsnittet byggs med `scripts/typsnitt/bygg_typsnitt.py` (Inter, SIL OFL, lilla l med svans så att Cl inte läses som CI).
 
 ## Regel: inget om elever

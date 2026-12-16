@@ -128,12 +128,17 @@ def _rot_tokens(m: re.Match) -> str:
     return re.sub(r'--font:"Andika"[^;}]*', "--font:" + FONT, rad)
 
 
+EGEN = '<meta name="ds27" content="egen">'  # simuleringen har DS27 inbyggt i sin egen stil (t.ex. spelet)
+
+
 def har_ds27(text: str) -> bool:
-    return MARK_START in text
+    return MARK_START in text or EGEN in text
 
 
 def anvand(text: str) -> str:
     """Lägger in (eller byter ut) DS27-blocket och de små JS-bytena. Idempotent."""
+    if EGEN in text:
+        return text
     text = ANDIKA_LANK.sub("", text)
     if har_ds27(text):
         a = text.index(MARK_START)
