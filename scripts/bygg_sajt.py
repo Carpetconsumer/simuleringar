@@ -143,8 +143,12 @@ document.addEventListener("click", function (e) {
 
 
 def lagg_in_meny(html_text: str) -> str:
-    if "simhem-stil" in html_text:
+    if "simhem-stil" in html_text or "simhem-js" in html_text:
         return html_text
+    if '<meta name="simhem" content="egen">' in html_text:
+        # Simuleringen ritar husknappen själv (t.ex. spelet): bara skriptet som stänger fliken.
+        k = html_text.rfind("</body>")
+        return html_text[:k] + MENY_JS + html_text[k:]
     text = html_text.replace("</head>", MENY_CSS + "</head>", 1)
     i = text.find("<h1")
     if i == -1:  # ingen rubrik: lägg knappen först i body
